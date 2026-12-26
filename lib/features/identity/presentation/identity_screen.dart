@@ -14,6 +14,8 @@ import 'identity_view_model.dart';
 
 enum _Mode { signIn, register, reset }
 
+const _deletionEnabled = bool.fromEnvironment('CAKAR_ACCOUNT_DELETION_ENABLED');
+
 class IdentityScreen extends ConsumerStatefulWidget {
   const IdentityScreen({super.key});
 
@@ -76,6 +78,28 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     _email.clear();
     _select(_Mode.signIn);
     await model.signOut();
+  }
+
+  Future<void> _deleteAccount(
+    AppLocalizations strings,
+    IdentityViewModel model,
+  ) async {
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => const _DeleteAccountDialog(),
+    );
+    if (password == null || !mounted) return;
+
+    final accepted = await model.requestDeletion(password);
+    if (!mounted) return;
+    if (accepted) _email.clear();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          accepted ? strings.deletionAccepted : strings.deletionUnavailable,
+        ),
+      ),
+    );
   }
 
   Future<void> _submit(
@@ -203,6 +227,12 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                           ],
                           IdentityStage.profile => [
                             Text(view.email!),
+                            if (_deletionEnabled)
+                              TextButton.icon(
+                                onPressed: () => _deleteAccount(strings, model),
+                                icon: Icon(CakarIcons.resolve('trash-2')),
+                                label: Text(strings.deleteAccount),
+                              ),
                             TextButton(
                               onPressed: () => _signOut(model),
                               child: Text(strings.signOut),
@@ -351,4 +381,63 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
       ],
     ),
   );
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  final _form = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(strings.deleteAccount),
+      content: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(strings.deletionWarning),
+            TextFormField(
+              controller: _password,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(labelText: strings.passwordLabel),
+              validator: (value) =>
+                  (value?.isEmpty ?? true) ? strings.passwordRequired : null,
+            ),
+          ],
+        ),
+      ),
+      scrollable: true,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings.cancelDeletion),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_form.currentState?.validate() ?? false) {
+              Navigator.of(context).pop(_password.text);
+            }
+          },
+          child: Text(strings.confirmDeletion),
+        ),
+      ],
+    );
+  }
 }

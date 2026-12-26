@@ -131,6 +131,24 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
 
   Future<void> signOut() => _change((repository) => repository.auth.signOut());
 
+  Future<bool> requestDeletion(String password) async {
+    if (state.isLoading || state.asData?.value.stage != IdentityStage.profile) {
+      return false;
+    }
+    state = const AsyncLoading();
+    try {
+      final repository = await ref.read(identityRepositoryProvider.future);
+      await repository.requestDeletion(password);
+      return true;
+    } on Exception {
+      return false;
+    } on StateError {
+      return false;
+    } finally {
+      if (ref.mounted) ref.invalidateSelf();
+    }
+  }
+
   Future<void> reset(String email) async {
     final repository = await ref.read(identityRepositoryProvider.future);
     try {

@@ -63,6 +63,51 @@ class IdentityRepository {
   final FirebaseAuth auth;
   final Dio _dio;
   final _provisionKeys = <String, String>{};
+  final _deletionKeys = <String, String>{};
+
+  Future<void> requestDeletion(String password) async {
+    final user = auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null || !user.emailVerified) {
+      throw StateError('Verified session required.');
+    }
+    await user.reauthenticateWithCredential(
+      EmailAuthProvider.credential(email: email, password: password),
+    );
+    final proof = await user.getIdTokenResult(true);
+    final token = proof.token;
+    final authTime = proof.authTime;
+    if (token == null ||
+        authTime == null ||
+        auth.currentUser?.uid != user.uid) {
+      throw StateError('Fresh identity required.');
+    }
+    final key = _deletionKeys.putIfAbsent(user.uid, const Uuid().v4);
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/me/deletion',
+      data: {
+        'confirm': true,
+        'reauthenticated_at': authTime.toUtc().toIso8601String(),
+      },
+      options: Options(
+        followRedirects: false,
+        headers: {
+          ...androidBuildHeaders,
+          'Authorization': 'Bearer $token',
+          'Idempotency-Key': key,
+        },
+      ),
+    );
+    final data = response.data?['data'];
+    if (response.statusCode != 202 ||
+        data is! Map ||
+        data['state'] != 'deleting') {
+      throw StateError('Deletion was not confirmed.');
+    }
+    _deletionKeys.remove(user.uid);
+    await auth.signOut();
+  }
+
   Future<String> profile(User user) async {
     Future<Response<Map<String, dynamic>>> load(bool forceRefresh) async {
       final token = await user.getIdToken(forceRefresh);

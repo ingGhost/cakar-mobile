@@ -30,5 +30,11 @@
   "updateLinkCopied": "Tautan pembaruan disalin.",
   "accountUnavailable": "Akun CAKAR belum tersedia.",
   "confirmPassword": "Konfirmasi kata sandi",
-  "passwordMismatch": "Kata sandi tidak sama."
+  "passwordMismatch": "Kata sandi tidak sama.",
+  "deleteAccount": "Hapus akun",
+  "deletionWarning": "Akses akun akan ditutup. Data keuangan dan foto struk akan dihapus. Penghapusan ini tidak dapat dibatalkan.",
+  "cancelDeletion": "Batal",
+  "confirmDeletion": "Konfirmasi penghapusan",
+  "deletionAccepted": "Permintaan diterima. Akses akun telah ditutup dan penghapusan dijadwalkan.",
+  "deletionUnavailable": "Status permintaan belum dapat dikonfirmasi. Periksa autentikasi atau coba lagi."
 }

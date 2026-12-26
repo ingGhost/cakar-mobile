@@ -34,7 +34,57 @@ final class OptionalUpdateModel extends IdentityViewModel {
   );
 }
 
+final class DeletionModel extends IdentityViewModel {
+  String? submitted;
+
+  @override
+  Future<IdentityView> build() async => (
+    stage: IdentityStage.profile,
+    registrationAllowed: false,
+    email: 'fixture@example.invalid',
+    signedIn: true,
+    access: config(),
+  );
+
+  @override
+  Future<bool> requestDeletion(String password) async {
+    submitted = password;
+    return true;
+  }
+}
+
 void main() {
+  testWidgets(
+    'Deletion stays gated and requires explicit password confirmation',
+    (tester) async {
+      const enabled = bool.fromEnvironment('CAKAR_ACCOUNT_DELETION_ENABLED');
+      final model = DeletionModel();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [identityViewModelProvider.overrideWith(() => model)],
+          child: screen,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final entry = find.widgetWithText(TextButton, 'Hapus akun');
+      if (!enabled) {
+        expect(entry, findsNothing);
+        return;
+      }
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      final confirm = find.text('Konfirmasi penghapusan');
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(model.submitted, isNull);
+      await tester.enterText(find.byType(TextFormField), 'synthetic only');
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(model.submitted, 'synthetic only');
+      expect(find.textContaining('Permintaan diterima'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'Maintenance wins before authentication and retry shows required update',
     (tester) async {
