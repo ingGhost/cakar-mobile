@@ -6,3 +6,15 @@ Copy to root after PO authorization. Read same package, screen-contracts, compon
 - Start with the [documentation index](docs/README.md) and apply the [authority order and PO clarifications](docs/development/DOCUMENTATION-AUTHORITY.md) before implementing.
 - Use the [API ownership notes](docs/api/README.md), [current status](docs/development/DEVELOPMENT-STATUS.md), and [workflow and completion gates](docs/development/DEVELOPMENT-WORKFLOW.md).
 - Use the [README](README.md) for setup and verification. Run `flutter analyze` and `flutter test` after activating the CAKAR toolchain in the README. Record executed tests and pending checks in the task handoff.
+
+## Kelanjutan lintas sesi
+
+- Mulai dari [Development Status](docs/development/DEVELOPMENT-STATUS.md) dan [Roadmap B00–B10](docs/development/Development-Roadmap.md). Pilih tugas belum selesai yang dependensinya terpenuhi. Baca bagian PRD, ADR, QA, desain dan kontrak yang relevan. Berlakukan urutan pada [Documentation Authority](docs/development/DOCUMENTATION-AUTHORITY.md).
+- Ikuti [workflow eksekusi](docs/development/DEVELOPMENT-WORKFLOW.md). Lanjutkan tugas siap dalam fase aktif sampai gate fase atau blocker yang nyata. Perbaiki kegagalan dan jalankan ulang tes yang terdampak. Catat bukti, deferment, hasil acceptance dan checkpoint. Jangan mengulang tugas atau migrasi yang sudah terverifikasi tanpa kebutuhan tugas baru.
+- Pertahankan main sebagai trunk dan branch pendek dengan Conventional Commits. Buat checkpoint lokal setelah verifikasi. Push, merge dan deployment mengikuti otorisasi masing-masing. Jangan rekam rahasia, data privat atau artefak build dalam Git.
+
+### Flutter
+
+- Ikuti Effective Dart, null safety, feature-first MVVM serta batas widget–provider/ViewModel–repository–data source. Gunakan Riverpod, GoRouter dan Dio. Pakai state dan DTO immutable jika relevan. Jangan panggil API langsung dari widget atau hitung nilai finansial otoritatif di perangkat.
+- Pakai komponen bersama, ARB id/en, token CAKAR, Manrope/Inter dan ikon registry dengan label aksesibel. Gunakan server sebagai otoritas untuk nilai dan akses. Perubahan state management atau arsitektur UI memerlukan persetujuan.
+- Quality gate: Dart format, Flutter analyze, unit/widget/integration, build Android, dan verifikasi perangkat untuk perubahan yang memerlukannya. Catat API/flavor yang benar-benar diperiksa.

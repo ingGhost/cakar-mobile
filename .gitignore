@@ -160,3 +160,5 @@ service-account*.json
 !/android/gradlew
 !/android/gradlew.bat
 !/android/gradle/wrapper/gradle-wrapper.jar
+
+/lib/l10n/generated/

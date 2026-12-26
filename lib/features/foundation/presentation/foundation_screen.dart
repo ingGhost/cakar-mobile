@@ -1,53 +1,43 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../design_system/brand_colors.dart';
+import '../../../design_system/cakar_card.dart';
+import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/cakar_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 class FoundationScreen extends StatelessWidget {
   const FoundationScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    final foreground = dark ? BrandColors.mint : BrandColors.ink;
-    return ColoredBox(
-      color: dark ? BrandColors.graphite : BrandColors.mint,
-      child: SafeArea(
+    final strings = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(
-                  width: 48,
-                  height: 4,
-                  child: ColoredBox(color: BrandColors.teal),
-                ),
-                const SizedBox(height: 16),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    'CAKAR',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: foreground,
-                      fontSize: 44,
-                      fontWeight: FontWeight.w700,
-                      inherit: false,
+            padding: const EdgeInsets.all(CakarGeometry.pagePadding),
+            child: CakarCard(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CakarIcon('wallet', label: strings.walletIconLabel),
+                  const SizedBox(height: 16),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      strings.appTitle,
+                      style: theme.textTheme.displaySmall,
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Catat Keuangan Harian',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 18,
-                    inherit: false,
+                  const SizedBox(height: 8),
+                  Text(
+                    strings.foundationSubtitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

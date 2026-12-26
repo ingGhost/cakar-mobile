@@ -17,6 +17,8 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   go_router: ^18.2.1
+  lucide_icons_flutter: ^4.0.5
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
@@ -27,3 +29,14 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
+  assets:
+    - assets/fonts/Manrope-OFL.txt
+    - assets/fonts/Inter-OFL.txt
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf

@@ -13,6 +13,8 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    # Immutable design reference copied from the approved package.
+    - docs/design/flutter-token-reference.dart
 
 linter:
   # The lint rules applied to this project can be customized in the

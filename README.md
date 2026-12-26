@@ -93,3 +93,15 @@ Tidak ada target Android pada keluaran `flutter devices`. Instalasi, peluncuran,
 ## Batas implementasi
 
 Dependensi Firebase tersedia untuk pekerjaan identitas berikutnya. Konfigurasi proyek, Firebase startup, login, dan kredensial belum disiapkan. Signing produksi juga ditunda. Font Manrope/Inter, registry ikon, lokalisasi penuh, dan komponen visual dijadwalkan pada B00-007. Aturan repository terdapat di [AGENTS.md](AGENTS.md).
+
+
+### Fondasi design system
+
+`lib/design_system` memuat tema Material untuk warna dan tipografi CAKAR, card dasar dan adapter Lucide. Locale Indonesia dan Inggris berasal dari `lib/l10n/*.arb`. Jalankan `flutter gen-l10n` setelah mengubah ARB. Source hasil generasi diabaikan Git. Flutter 3.50.4 memakai API Material dari paket `material_ui` 1.14.0. Ikon `lucide_icons_flutter` 4.0.5 dicek terhadap seluruh registry, kategori seed dan fallback dalam unit test.
+
+Manrope dan Inter dimuat dari asset lokal berlisensi OFL. Lisensi masing-masing ikut di APK dan tersedia melalui registry lisensi Flutter. [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) · [Inter](https://github.com/google/fonts/tree/main/ofl/inter)
+
+```text
+Manrope.ttf  3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6
+Inter.ttf    29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031
+```

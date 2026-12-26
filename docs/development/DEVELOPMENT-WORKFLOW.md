@@ -8,3 +8,11 @@
 6. CI/CD dan deployment otomatis ditunda. Rilis remote mengikuti mekanisme Docker Compose dan promosi manual sesuai [ADR-015](../architecture/adr/ADR-015.md) dan [ADR-016](../architecture/adr/ADR-016.md).
 
 Definisi selesai tiap tugas membutuhkan artefak, verifikasi yang berlaku, dan pelaporan keterbatasan. Personal release mengikuti seluruh kriteria MVP pada [ADR-017](../architecture/adr/ADR-017.md).
+
+## Siklus eksekusi dan laporan
+
+1. Buka status dan roadmap bersama. Periksa branch, checkpoint dan implementasi yang sudah ada. Ambil task siap dalam fase aktif serta acceptance dan referensi task tersebut.
+2. Implementasikan pada source dan jalur penggunaan normal. Jalankan formatting, lint/static check, build dan tes yang berlaku. Bila gagal, selidiki, perbaiki dan ulangi pemeriksaan terdampak. Jangan turunkan aturan atau skip tes yang gagal.
+3. Cocokkan acceptance satu per satu. Perbarui dokumentasi, status, utang teknis, tes tertunda dan bukti aktual. Sinkronkan roadmap/status bersama saat task lintas repo berubah. Pastikan snapshot paket tetap utuh.
+4. Stage lingkup yang telah direview, cek rahasia, dan buat checkpoint lokal. Laporkan ID, perubahan, hasil tes dan acceptance, blocker serta commit. Lanjutkan task siap lainnya pada fase aktif. Berhenti untuk review gate sebelum fase berikutnya.
+5. Eskalasi hanya untuk konflik persyaratan, perubahan arsitektur/scope, operasi database destruktif, biaya atau provisioning eksternal baru, perubahan keamanan, push/merge belum diotorisasi, serta deployment produksi atau rilis publik. Pada blocker, catat tindakan dan bukti yang masih dibutuhkan. Kerjakan bagian independen jika masih dalam fase dan otorisasi aktif.
