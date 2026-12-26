@@ -18,3 +18,7 @@ Roadmap, backlog, dan QA menerapkan baseline tersebut. Laporkan kontradiksi yang
 | Ikon | Ikon semantik wajib pada mobile dan Console sesuai registry dan kontrak. | [CR-002](../architecture/adr/CR-002-icons.md), [registry](../design/icon-registry.json). |
 | Personal release | Seluruh fitur MVP dan kriteria penerimaannya wajib selesai sebelum personal release. | [ADR-017](../architecture/adr/ADR-017.md), [PRD](../product/PRD-v1.1.md). |
 | Autentikasi | Identitas Super Admin, guard, dan MFA terpisah dari identitas mobile Firebase Auth. | [ADR-007](../architecture/adr/ADR-007.md). |
+
+## Klarifikasi kelanjutan B00 ke B01
+
+PO meminta melewati pemeriksaan pada perangkat fisik untuk fondasi B00 dan melanjutkan pengembangan. Bukti Android B00 berasal dari emulator API 26 dan API 37. Pemeriksaan manual TalkBack dan syarat perangkat untuk rilis personal pada ADR-017 tetap tercatat. Penerimaan akhir B00-006 oleh Software Architect belum dicatat sebagai diberikan.

@@ -1,6 +1,6 @@
 # Status pengembangan CAKAR
 
-**Fase aktif B00 — Fondasi.** [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi. B00-007 lulus pengujian emulator. B00-009 menunggu pemeriksaan visual pada perangkat fisik, TalkBack manual dan review fase. B01–B10 antre di belakang gate masing-masing. B00-008 sudah dapat dijalankan secara independen dan lulus.
+**Fase aktif B01 — Identitas dan kontrol aplikasi.** Product Owner meminta pengujian perangkat fisik B00 dilewati dan pekerjaan diteruskan. Bukti emulator dipakai untuk kelanjutan implementasi lokal. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
 
 | Tugas | Status | Bukti |
 |---|---|---|
@@ -10,15 +10,17 @@
 | B00-004 | Approved | Empat APK debug dapat dipasang berdampingan dan diluncurkan pada AVD Android 8.0 (API 26). ID paket berbeda; compile/target API 36. |
 | B00-005 | Approved | Kedua repo memiliki status, traceability dan checkpoint terpisah. |
 | B00-006 | Terverifikasi, penerimaan akhir arsitek tertunda | PostgreSQL 17.11, 41 migrasi dan 40 tabel pada tiap skema. Rollback/reapply hanya di cakar_test. 15 integrasi/88 assertion dan 4 smoke/12 assertion lulus pada checkpoint backend. |
-| B00-007 | Emulator lulus, pemeriksaan manual tertunda | Format/analyze dan 6 tes lokal lulus. Dua tes integrasi lulus pada masing-masing emulator API 26 dan API 37. APK debug `id.cakar.app.local` (min API 26; compile/target 36) berhasil diinstal dan diluncurkan di kedua emulator. |
+| B00-007 | Emulator lulus; uji fisik dikecualikan untuk B00 | Format/analyze dan 6 tes lokal lulus. Dua tes integrasi lulus pada masing-masing emulator API 26 dan API 37. APK debug `id.cakar.app.local` (min API 26; compile/target 36) berhasil diinstal dan diluncurkan di kedua emulator. |
 | B00-008 | Terverifikasi lokal | Redocly OAS 3.1, 70 operasi, cakupan backlog dan 5 validasi contoh lulus. Hash snapshot cocok dengan backend. |
-| B00-009 | Dalam review fondasi | Dependensi device/review tercatat di bawah. |
+| B00-009 | Kelanjutan lokal diizinkan PO | Uji perangkat fisik B00 dikecualikan. Penerimaan akhir B00-006 oleh Software Architect masih terbuka. |
+| B01-001 | Implementasi awal diuji; verifikasi database dan aktivasi tertahan | Guard admin, TOTP, pemisahan sesi, dan penyimpanan terenkripsi tersedia di backend. Akses Console tetap tertutup pada konfigurasi default. |
+| B01-002–B01-005 | Antre | Menunggu verifikasi B01-001 sesuai roadmap. |
 
 ## Bukti yang masih tertunda
 
-- **Berikutnya:** pemeriksaan visual pada perangkat Android fisik dan TalkBack manual untuk B00-007. Semantik ikon sudah lulus di emulator. Setelah bukti manual dan penerimaan akhir B00-006 tersedia, selesaikan review fase B00.
-- **Mobile:** coexistence empat flavor terverifikasi pada emulator API 26. Signing produksi dan verifikasi aplikasi personal dilakukan pada gate rilis.
-- **Backend:** worker queue end-to-end, guard/admin MFA, Firebase dan R2 nyata mengikuti tugas pemiliknya dan persetujuan provisioning. Isolasi PostgreSQL dibuktikan antara kedua database CAKAR. ACL database lain berada di luar cakupan.
+- **Berikutnya:** verifikasi login dan recovery sekali pakai di PostgreSQL `cakar_test` setelah migrasi aditif serta hak akses admin uji disetujui. Gunakan akun sintetis dan HTTPS lokal. Aktivasi Console, akun nyata, dan perubahan hak akses lokal memerlukan persetujuan tersendiri.
+- **Mobile:** coexistence empat flavor terverifikasi pada emulator API 26. Uji visual perangkat fisik B00 dilewati. Narasi dan urutan fokus TalkBack belum diuji secara manual. Signing produksi dan pengujian APK personal di perangkat target tetap mengikuti gate rilis.
+- **Backend:** worker queue end-to-end, aktivasi dan uji recovery admin dengan database, Firebase dan R2 nyata mengikuti tugas pemiliknya dan persetujuan provisioning. Isolasi PostgreSQL dibuktikan antara kedua database CAKAR. ACL database lain berada di luar cakupan.
 - **Kontrak:** tes endpoint aktual dan parsing DTO dilakukan per fitur; OAS v1.0.0 masih baseline. Pemeriksaan contoh saat ini mewakili alur terpilih. Runtime auth/revocation dan kontrak lengkap diverifikasi saat implementasi.
 - **Rilis:** seluruh QA MVP termasuk restore drill memerlukan bukti. Pemeriksaan perangkat, provider dan batas layanan tetap terlihat di review gate. Layanan domain keuangan belum aktif.
 
@@ -29,6 +31,10 @@
 - Empat APK debug hadir bersamaan pada AVD API 26. `adb install`, `am start -W`, hierarki UI dan inventaris package manager mengonfirmasi bootstrap untuk `id.cakar.app.local`, `id.cakar.app.dev`, `id.cakar.app.staging` dan `id.cakar.app`.
 - Peluncuran APK reguler via ADB terverifikasi di kedua emulator. Hierarki aksesibilitas Android menampilkan judul, subjudul dan label ikon. Tema gelap juga diperiksa secara visual setelah mengganti mode malam Android pada API 37. TalkBack terdeteksi pada emulator API 37. Narasi dan urutan fokus lewat TalkBack serta perangkat fisik belum diuji.
 
+## Bukti B01-001
+
+Composer validate, Pint dan Larastan lulus. Suite backend lulus 10 tes dan 55 assertion dengan provider admin sintetis dan database default dinonaktifkan. Pemeriksaan meliputi HTTPS/cookie, isolasi identitas web dan admin, penyimpanan kredensial, login TOTP, rotasi sesi, dan penolakan sesi usang. Recovery sekali pakai di PostgreSQL belum diuji. Approval untuk perubahan role dan aktivasi belum diberikan.
+
 ## Quality gate backend
 
 Larastan 3.16.0 dan PHPStan 2.4.1 ditambahkan hanya untuk development. `composer analyse` lulus pada level 5 dengan database dinonaktifkan. PHP lint lulus pada 68 file. Carbon diperbarui dari 3.16.1 ke 3.17.0; `composer audit --locked` tidak menemukan advisory setelah pembaruan. Uji regresi setelah perubahan dependensi meluluskan 4 smoke test (12 assertion) dan 15 tes PostgreSQL (88 assertion) di `cakar_test`.
@@ -37,4 +43,5 @@ Larastan 3.16.0 dan PHPStan 2.4.1 ditambahkan hanya untuk development. `composer
 
 - Backend B00-006 `c61a1ef1e74e3d23306f0cd77e862e90fe0b1a85` pada origin `chore/b00-006-database-foundation`.
 - Mobile B00-005 `dab0b60401fb58838c35000d66572434a40c014c` pada origin `chore/b00-005-foundation`.
-- Checkpoint workflow, B00-007 dan B00-008 berada pada branch lokal `chore/cakar-autonomous-workflow` di masing-masing repo. Gunakan `git log -1 --format='%H %s'` dari branch tersebut untuk hash terkini.
+- Checkpoint workflow B00 lokal adalah `051cd9705e3888c701ffd7551e371a87557e0341` (backend) dan `39798d7de7bd3b9f9229d2ae01b39cd47aa46724` (mobile).
+- Branch kerja B01 lokal adalah `feat/b01-admin-identity` (backend) dan `chore/b01-status` (mobile). Gunakan `git log -1 --format='%H %s'` pada branch terkait untuk hash terkini.
