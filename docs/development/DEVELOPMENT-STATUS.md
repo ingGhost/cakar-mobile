@@ -13,14 +13,16 @@
 | B00-007 | Emulator lulus; uji fisik dikecualikan untuk B00 | Format/analyze dan 6 tes lokal lulus. Dua tes integrasi lulus pada masing-masing emulator API 26 dan API 37. APK debug `id.cakar.app.local` (min API 26; compile/target 36) berhasil diinstal dan diluncurkan di kedua emulator. |
 | B00-008 | Terverifikasi lokal | Redocly OAS 3.1, 70 operasi, cakupan backlog dan 5 validasi contoh lulus. Hash snapshot cocok dengan backend. |
 | B00-009 | Kelanjutan lokal diizinkan PO | Uji perangkat fisik B00 dikecualikan. Penerimaan akhir B00-006 oleh Software Architect masih terbuka. |
-| B01-001 | Implementasi awal diuji; verifikasi database dan aktivasi tertahan | Guard admin, TOTP, pemisahan sesi, dan penyimpanan terenkripsi tersedia di backend. Akses Console tetap tertutup pada konfigurasi default. |
-| B01-002–B01-005 | Antre | Menunggu verifikasi B01-001 sesuai roadmap. |
+| B01-001 | Lulus di cakar_test; Console terkunci | Migrasi ke-42. Role admin NOLOGIN dengan hak minimum. Tiga tes dan 36 assertion memverifikasi penyimpanan, sekali pakai, konkurensi, dan ACL. |
+| B01-002 | Backend terverifikasi; integrasi mobile tertunda | Verifier Firebase, pemeriksaan pencabutan sesi, serta GET/PATCH profil dengan pembaruan idempoten. Auth Emulator dan profil PostgreSQL lulus. |
+| B01-003 | Bootstrap dan gate dasar terverifikasi | Konfigurasi publik, maintenance dan versi minimum; resolver paket, seed dan feature flag menunggu hak akses tambahan terpisah. |
+| B01-004–B01-005 | Antre | Provisioning, onboarding, dan purge menunggu penyelesaian fondasi identitas dan control plane. |
 
 ## Bukti yang masih tertunda
 
-- **Berikutnya:** verifikasi login dan recovery sekali pakai di PostgreSQL `cakar_test` setelah migrasi aditif serta hak akses admin uji disetujui. Gunakan akun sintetis dan HTTPS lokal. Aktivasi Console, akun nyata, dan perubahan hak akses lokal memerlukan persetujuan tersendiri.
+- **Berikutnya:** integrasikan alur Firebase Android dan selesaikan control plane B01-003. Pengujian paket, feature flag, dan provisioning memerlukan review grant tabel terkait. Kredensial nyata, akun admin, serta aktivasi Console dan perubahan ACL lokal memerlukan persetujuan terpisah.
 - **Mobile:** coexistence empat flavor terverifikasi pada emulator API 26. Uji visual perangkat fisik B00 dilewati. Narasi dan urutan fokus TalkBack belum diuji secara manual. Signing produksi dan pengujian APK personal di perangkat target tetap mengikuti gate rilis.
-- **Backend:** worker queue end-to-end, aktivasi dan uji recovery admin dengan database, Firebase dan R2 nyata mengikuti tugas pemiliknya dan persetujuan provisioning. Isolasi PostgreSQL dibuktikan antara kedua database CAKAR. ACL database lain berada di luar cakupan.
+- **Backend:** worker queue end-to-end, aktivasi Console admin, Firebase dan R2 nyata mengikuti tugas pemiliknya dan persetujuan provisioning. Isolasi PostgreSQL dibuktikan antara kedua database CAKAR. ACL database lain berada di luar cakupan.
 - **Kontrak:** tes endpoint aktual dan parsing DTO dilakukan per fitur; OAS v1.0.0 masih baseline. Pemeriksaan contoh saat ini mewakili alur terpilih. Runtime auth/revocation dan kontrak lengkap diverifikasi saat implementasi.
 - **Rilis:** seluruh QA MVP termasuk restore drill memerlukan bukti. Pemeriksaan perangkat, provider dan batas layanan tetap terlihat di review gate. Layanan domain keuangan belum aktif.
 
@@ -33,7 +35,7 @@
 
 ## Bukti B01-001
 
-Composer validate, Pint dan Larastan lulus. Suite backend lulus 10 tes dan 55 assertion dengan provider admin sintetis dan database default dinonaktifkan. Pemeriksaan meliputi HTTPS/cookie, isolasi identitas web dan admin, penyimpanan kredensial, login TOTP, rotasi sesi, dan penolakan sesi usang. Recovery sekali pakai di PostgreSQL belum diuji. Approval untuk perubahan role dan aktivasi belum diberikan.
+Composer validate, Pint dan Larastan lulus. Suite backend lulus 10 tes dan 55 assertion dengan provider admin sintetis dan database default dinonaktifkan. Pemeriksaan meliputi HTTPS/cookie, isolasi identitas web dan admin, penyimpanan kredensial, login TOTP, rotasi sesi, dan penolakan sesi usang. Recovery sekali pakai, persaingan dua sesi dan ACL lulus di PostgreSQL uji. Akses Console aktual tetap dinonaktifkan.
 
 ## Quality gate backend
 
