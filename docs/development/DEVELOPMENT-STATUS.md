@@ -15,13 +15,13 @@
 | B00-009 | Kelanjutan lokal diizinkan PO | Uji perangkat fisik B00 dikecualikan. Penerimaan akhir B00-006 oleh Software Architect masih terbuka. |
 | B01-001 | Login/MFA lulus dengan admin sintetis; Console tetap terkunci | Migrasi recovery ke-42 sudah dijalankan pada kedua target CAKAR. PostgreSQL uji meluluskan login/TOTP/logout, kode recovery sekali pakai, konkurensi, dan ACL. |
 | B01-002 | Firebase Development dan API terverifikasi | Token Email/Password nyata diterima untuk profil di `cakar_test`. Akses ditolak setelah identitas dinonaktifkan. UID sintetis dan fixture dibersihkan. APK dev dibangun. Login, provisioning, dan logout lulus pada emulator Android API 26 dengan Auth Emulator dan Laravel. |
-| B01-003 | Gate, entitlement baca, dan seed referensi terverifikasi | Widget gate lulus untuk maintenance, pembaruan wajib dan pembaruan opsional. Login, provisioning dan logout lulus kembali pada AVD API 26. Console aktual terkunci. Console untuk feature flag dan pemetaan fitur paket lulus di `cakar_test`. Metadata paket, penugasan pengguna, override dan kuota numerik masih terbuka. |
+| B01-003 | Metadata, penugasan, override dan guard kuota lulus di uji terisolasi | Console, profil dan resolver PostgreSQL terverifikasi. Kuota dompet diuji dengan dua sesi runtime; operasi dompet UI menyusul pada B02. |
 | B01-004 | Provisioning API terverifikasi | Pembuatan profil, kategori, preferensi, dan paket Free bersifat atomik dan dapat diulang. Onboarding wallet mengikuti B02. |
-| B01-005 | Terbuka | Konfirmasi/reauth, penonaktifan, retry queue, purge finansial dan media serta replay tombstone saat restore perlu bukti terpisah. |
+| B01-005 | HTTP, worker purge sintetis dan dialog Flutter lulus | PostgreSQL menguji penutupan akses, retry, purge jurnal/foto dan isolasi owner. Aktivasi, role request, Firebase/R2 nyata, restore dan replay tombstone tertunda. |
 
 ## Bukti yang masih tertunda
 
-- **Berikutnya:** lengkapi metadata paket, penugasan dan override pengguna, alur penghapusan, serta uji Flutter `dev` melalui endpoint HTTPS Development. Akses tambahan untuk `cakar_local_app`, aktivasi admin nyata, serta akses worker purge memerlukan persetujuan eksplisit.
+- **Gate B01:** tinjau bukti PostgreSQL/Flutter, pemisahan role dan batas aktivasi. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
 - **Mobile:** uji visual perangkat fisik B00 dilewati. Narasi dan urutan fokus TalkBack, signing produksi, dan pengujian APK personal tetap mengikuti gate rilis.
 - **Backend:** Console aktual masih terkunci. Hak profil, entitlement, dan provisioning tambahan diberikan hanya di `cakar_test`. Queue purge dan R2 belum diverifikasi. ACL database luar CAKAR berada di luar cakupan.
 - **Kontrak:** tes endpoint aktual dan parsing DTO dilakukan per fitur; OAS v1.0.0 masih baseline. Pemeriksaan contoh saat ini mewakili alur terpilih. Runtime auth/revocation dan kontrak lengkap diverifikasi saat implementasi.

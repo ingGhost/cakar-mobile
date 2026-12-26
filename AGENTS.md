@@ -11,7 +11,7 @@ Copy to root after PO authorization. Read same package, screen-contracts, compon
 
 - Mulai dari [Development Status](docs/development/DEVELOPMENT-STATUS.md) dan [Roadmap B00–B10](docs/development/Development-Roadmap.md). Pilih tugas belum selesai yang dependensinya terpenuhi. Baca bagian PRD, ADR, QA, desain dan kontrak yang relevan. Berlakukan urutan pada [Documentation Authority](docs/development/DOCUMENTATION-AUTHORITY.md).
 - Ikuti [workflow eksekusi](docs/development/DEVELOPMENT-WORKFLOW.md). Lanjutkan tugas siap dalam fase aktif sampai gate fase atau blocker yang nyata. Perbaiki kegagalan dan jalankan ulang tes yang terdampak. Catat bukti, deferment, hasil acceptance dan checkpoint. Jangan mengulang tugas atau migrasi yang sudah terverifikasi tanpa kebutuhan tugas baru.
-- Pertahankan main sebagai trunk dan branch pendek dengan Conventional Commits. Buat checkpoint lokal setelah verifikasi. Push, merge dan deployment mengikuti otorisasi masing-masing. Jangan rekam rahasia, data privat atau artefak build dalam Git.
+- Mulai setiap task dari `origin/development` terkini pada branch pendek. Setelah pemeriksaan relevan, buat Conventional Commit, push branch task, lalu gunakan proses review repo untuk merge ke `development`. Verifikasi merge, perbarui status, dan mulai task berikutnya dari `development` hasil merge. `main` hanya untuk checkpoint fase yang selesai direview dan siap rilis. Jika branch remote tidak ada atau izin/proteksi menghalangi merge, laporkan blocker sebelum mengubah pengaturan. Jangan force-push, menulis ulang riwayat, atau merekam rahasia, data privat maupun hasil build di Git.
 
 ### Flutter
 
