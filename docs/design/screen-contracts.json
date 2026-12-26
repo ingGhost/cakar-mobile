@@ -1,0 +1,4730 @@
+{
+  "version": "1.1",
+  "status": "accepted baseline + CR-001/002 targeted delta",
+  "note": "All visual block values are mock examples. No route/API names, DB schema or financial policy finalization. See PRD/IA.",
+  "screens": [
+    {
+      "id": "M-00",
+      "platform": "mobile",
+      "title": "Splash / bootstrap",
+      "flow": "MF-01",
+      "prdRequirements": "ADM-05–09, AUTH-02",
+      "layoutPattern": "guard",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C10",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "destinations": [
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-07",
+        "M-08",
+        "M-10"
+      ],
+      "fieldAndContextContract": "No input; config and session bootstrap",
+      "interactionAcceptance": "Cache/config retry; resolve auth/maintenance/version precedence per TDD; lock private content.",
+      "states": [
+        "loading",
+        "offline",
+        "maintenance",
+        "forceUpdate",
+        "authExpired"
+      ],
+      "uiQaIds": [
+        "UI-QA-01",
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Guard sebelum akses privat; arahkan ke M-01/M-02/M-03/M-07/M-08/M-10.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "center",
+          "text": "Logo CAKAR"
+        },
+        {
+          "kind": "hero",
+          "text": "Memuat CAKAR"
+        },
+        {
+          "kind": "info",
+          "text": "Memeriksa sesi, konfigurasi dan versi"
+        },
+        {
+          "kind": "progress",
+          "text": "Memuat..."
+        },
+        {
+          "kind": "link",
+          "text": "Coba lagi → M-00"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-01",
+      "platform": "mobile",
+      "title": "Maintenance",
+      "flow": "MF-01",
+      "prdRequirements": "ADM-06",
+      "layoutPattern": "system",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "destinations": [
+        "M-00"
+      ],
+      "fieldAndContextContract": "Maintenance message and retry",
+      "interactionAcceptance": "No protected write; retry bootstrap; no login/skip bypass.",
+      "states": [
+        "maintenance",
+        "offline",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-07",
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Pesan dari konfigurasi admin; protected write diblokir; bootstrap tetap tersedia.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "center",
+          "text": "CAKAR"
+        },
+        {
+          "kind": "hero",
+          "text": "Sedang dalam pemeliharaan"
+        },
+        {
+          "kind": "info",
+          "text": "Layanan sementara tidak tersedia. Data Anda tetap aman."
+        },
+        {
+          "kind": "button",
+          "text": "Coba lagi → M-00"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-02",
+      "platform": "mobile",
+      "title": "Pembaruan aplikasi",
+      "flow": "MF-01",
+      "prdRequirements": "ADM-07",
+      "layoutPattern": "system",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "M-00"
+      ],
+      "fieldAndContextContract": "Version policy and approved update link",
+      "interactionAcceptance": "Mandatory hides Later; optional can dismiss; no bypass server gate.",
+      "states": [
+        "forceUpdate",
+        "optionalUpdate",
+        "offline",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-07",
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Jika wajib, tidak ada tombol Nanti; URL update dari admin.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Versi baru tersedia"
+        },
+        {
+          "kind": "info",
+          "text": "Versi Anda 1.0.0 / versi terbaru 1.1.0"
+        },
+        {
+          "kind": "banner",
+          "text": "Wajib update jika di bawah minimum"
+        },
+        {
+          "kind": "button",
+          "text": "Perbarui aplikasi"
+        },
+        {
+          "kind": "link",
+          "text": "Nanti (hanya optional update)"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-03",
+      "platform": "mobile",
+      "title": "Masuk",
+      "flow": "MF-01",
+      "prdRequirements": "AUTH-01",
+      "layoutPattern": "auth",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "destinations": [
+        "M-00",
+        "M-04",
+        "M-06"
+      ],
+      "fieldAndContextContract": "Email*, password*",
+      "interactionAcceptance": "Authenticate Firebase and backend; validate format, safe generic auth error; no guest/social login MVP.",
+      "states": [
+        "validation",
+        "pending",
+        "error",
+        "authExpired",
+        "registrationClosed"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Firebase email/password, tanpa guest atau Google; validasi server.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "center",
+          "text": "Logo CAKAR"
+        },
+        {
+          "kind": "hero",
+          "text": "Selamat datang"
+        },
+        {
+          "kind": "field",
+          "text": "Email* = nama@email.com"
+        },
+        {
+          "kind": "field",
+          "text": "Password* = ••••••••"
+        },
+        {
+          "kind": "link",
+          "text": "Lupa password → M-06"
+        },
+        {
+          "kind": "button",
+          "text": "Masuk → M-00"
+        },
+        {
+          "kind": "link",
+          "text": "Belum punya akun? Daftar → M-04"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-04",
+      "platform": "mobile",
+      "title": "Daftar",
+      "flow": "MF-01",
+      "prdRequirements": "AUTH-01",
+      "layoutPattern": "auth",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "destinations": [
+        "M-05",
+        "M-03"
+      ],
+      "fieldAndContextContract": "Email*, password*, confirm password*, acceptance per final legal policy",
+      "interactionAcceptance": "Submit if registration enabled; verify next; no account-existence leak.",
+      "states": [
+        "validation",
+        "pending",
+        "registrationClosed",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Registrasi ditutup: banner dan CTA disabled. Jangan bocorkan akun.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Buat akun"
+        },
+        {
+          "kind": "field",
+          "text": "Email*"
+        },
+        {
+          "kind": "field",
+          "text": "Password*"
+        },
+        {
+          "kind": "field",
+          "text": "Konfirmasi password*"
+        },
+        {
+          "kind": "check",
+          "text": "Persetujuan kebijakan sesuai rilis"
+        },
+        {
+          "kind": "button",
+          "text": "Daftar → M-05"
+        },
+        {
+          "kind": "link",
+          "text": "Sudah punya akun? Masuk → M-03"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-05",
+      "platform": "mobile",
+      "title": "Verifikasi email",
+      "flow": "MF-01",
+      "prdRequirements": "AUTH-01",
+      "layoutPattern": "auth",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "destinations": [
+        "M-00",
+        "M-03"
+      ],
+      "fieldAndContextContract": "Email context, verification state",
+      "interactionAcceptance": "Resend with rate limit; recheck actual verified response; unverified cannot enter private shell.",
+      "states": [
+        "loading",
+        "pending",
+        "unverified",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Rate limit kirim ulang; akun belum verifikasi belum masuk shell.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Cek email Anda"
+        },
+        {
+          "kind": "info",
+          "text": "Link verifikasi dikirim ke nama@email.com"
+        },
+        {
+          "kind": "button",
+          "text": "Saya sudah verifikasi → M-00"
+        },
+        {
+          "kind": "link",
+          "text": "Kirim ulang link"
+        },
+        {
+          "kind": "link",
+          "text": "Kembali ke login → M-03"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-06",
+      "platform": "mobile",
+      "title": "Lupa password",
+      "flow": "MF-01",
+      "prdRequirements": "AUTH-01",
+      "layoutPattern": "auth",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "destinations": [
+        "M-03"
+      ],
+      "fieldAndContextContract": "Email*",
+      "interactionAcceptance": "Send reset request with generic response; no account existence leakage.",
+      "states": [
+        "validation",
+        "pending",
+        "success",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-06"
+      ],
+      "wireframeNotes": "Feedback generik; reset Firebase; tidak mengungkap keberadaan email.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Reset password"
+        },
+        {
+          "kind": "info",
+          "text": "Masukkan email untuk menerima link reset."
+        },
+        {
+          "kind": "field",
+          "text": "Email*"
+        },
+        {
+          "kind": "button",
+          "text": "Kirim link reset"
+        },
+        {
+          "kind": "link",
+          "text": "Kembali ke masuk → M-03"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-07",
+      "platform": "mobile",
+      "title": "Onboarding",
+      "flow": "MF-01",
+      "prdRequirements": "AUTH-04",
+      "layoutPattern": "form",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-10",
+        "M-42"
+      ],
+      "fieldAndContextContract": "Wallet name*, type*, opening amount*, effective date*; skip policy D-13",
+      "interactionAcceptance": "Create first wallet; opening balance not income; no wallet means no financial entry; default categories from server.",
+      "states": [
+        "validation",
+        "pending",
+        "error",
+        "empty"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Saldo awal bukan income; kategori default otomatis tersedia.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Mulai dengan wallet pertama"
+        },
+        {
+          "kind": "info",
+          "text": "Wallet adalah tempat Anda menyimpan uang."
+        },
+        {
+          "kind": "field",
+          "text": "Nama wallet* = BCA"
+        },
+        {
+          "kind": "field",
+          "text": "Tipe* = Bank"
+        },
+        {
+          "kind": "field",
+          "text": "Saldo awal* = Rp 5.000.000"
+        },
+        {
+          "kind": "field",
+          "text": "Tanggal efektif* = 26 Des 2026"
+        },
+        {
+          "kind": "button",
+          "text": "Buat wallet & lanjut → M-10"
+        },
+        {
+          "kind": "link",
+          "text": "Lewati (usulan, sebelum catat wajib wallet)"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-08",
+      "platform": "mobile",
+      "title": "App lock",
+      "flow": "MF-01/14",
+      "prdRequirements": "UX-05",
+      "layoutPattern": "lock",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "destinations": [
+        "M-03",
+        "M-00"
+      ],
+      "fieldAndContextContract": "Six digit PIN per proposal and secure recovery policy D-15",
+      "interactionAcceptance": "No private data visible; limited retries; reauth reset; no biometric MVP.",
+      "states": [
+        "locked",
+        "invalidPIN",
+        "rateLimited",
+        "authExpired"
+      ],
+      "uiQaIds": [
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "PIN opsional; layar terkunci tidak menampilkan data; percobaan dibatasi.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "center",
+          "text": "CAKAR"
+        },
+        {
+          "kind": "hero",
+          "text": "Masukkan PIN"
+        },
+        {
+          "kind": "pin",
+          "text": "● ● ○ ○ ○ ○"
+        },
+        {
+          "kind": "keypad",
+          "text": "1 2 3 / 4 5 6 / 7 8 9 / 0"
+        },
+        {
+          "kind": "link",
+          "text": "Lupa PIN? Verifikasi ulang → M-03"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-10",
+      "platform": "mobile",
+      "title": "Beranda",
+      "flow": "MF-12",
+      "prdRequirements": "REP-01–02",
+      "layoutPattern": "dashboard",
+      "componentIds": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C10",
+        "C13",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-11",
+        "M-40",
+        "M-50",
+        "M-60",
+        "M-70",
+        "M-21",
+        "M-30"
+      ],
+      "fieldAndContextContract": "Selected report month; current balance, income/expense, estimate, wallet, bills, debts, recent transactions",
+      "interactionAcceptance": "Period changes report only; estimates disclose unknown/overdue; hide balance; shortcuts reuse modules.",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "offline",
+        "masked",
+        "unknown"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Saldo aktual tidak berubah saat filter periode. Estimasi dari server, unknown/tunggakan jelas. Shortcut M-40/50/70/60/21.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "period",
+          "text": "Desember 2026"
+        },
+        {
+          "kind": "balance",
+          "text": "Total saldo saat ini = Rp 5.250.000"
+        },
+        {
+          "kind": "pair",
+          "text": "Pemasukan Rp 8.500.000 / Pengeluaran Rp 3.250.000"
+        },
+        {
+          "kind": "pair",
+          "text": "Estimasi saldo bebas Rp 4.900.000 / Belum dibayar Rp 350.000"
+        },
+        {
+          "kind": "tiles",
+          "text": "Wallet / Utang & piutang / Laporan"
+        },
+        {
+          "kind": "pair",
+          "text": "Utang Rp 600.000 / Piutang Rp 600.000"
+        },
+        {
+          "kind": "row",
+          "text": "Wi-Fi • belum dibayar = Rp 350.000"
+        },
+        {
+          "kind": "row",
+          "text": "Popok • Indomaret = −Rp 125.000"
+        },
+        {
+          "kind": "nav",
+          "text": "Beranda"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-11",
+      "platform": "mobile",
+      "title": "Pengumuman",
+      "flow": "MF-14",
+      "prdRequirements": "ADM-10",
+      "layoutPattern": "list",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C09",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "M-10"
+      ],
+      "fieldAndContextContract": "Active targeted announcement content and period",
+      "interactionAcceptance": "No expired/unmatched announcement; dismiss/return preserves dashboard state.",
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Hanya pesan aktif dan sesuai target; tidak membuat chat/inbox messaging.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Informasi CAKAR"
+        },
+        {
+          "kind": "row",
+          "text": "Jadwal pemeliharaan = 28 Des"
+        },
+        {
+          "kind": "info",
+          "text": "Pesan aktif yang ditargetkan kepada akun atau platform Anda."
+        },
+        {
+          "kind": "link",
+          "text": "Tutup → M-10"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-20",
+      "platform": "mobile",
+      "title": "Transaksi",
+      "flow": "MF-03",
+      "prdRequirements": "TRX-03",
+      "layoutPattern": "tabList",
+      "componentIds": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-21",
+        "M-43",
+        "M-30"
+      ],
+      "fieldAndContextContract": "Search text; period, wallet, category, type filters",
+      "interactionAcceptance": "Combine filters; date grouped records, totals per filter; show internal movement not expense; click source.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "error",
+        "offline"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Filter kombinasi, total sesuai filter; klik detail M-21. Transfer bukan expense.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "period",
+          "text": "Desember 2026"
+        },
+        {
+          "kind": "field",
+          "text": "Cari catatan / merchant"
+        },
+        {
+          "kind": "chips",
+          "text": "Semua / Income / Expense / Mutasi"
+        },
+        {
+          "kind": "chips",
+          "text": "Wallet / Kategori / Tanggal"
+        },
+        {
+          "kind": "pair",
+          "text": "Income Rp 8.500.000 / Expense Rp 3.250.000"
+        },
+        {
+          "kind": "row",
+          "text": "26 Des • Popok = −Rp 125.000"
+        },
+        {
+          "kind": "row",
+          "text": "26 Des • Transfer BCA → Tunai = Rp 500.000"
+        },
+        {
+          "kind": "row",
+          "text": "25 Des • Gaji = +Rp 8.500.000"
+        },
+        {
+          "kind": "nav",
+          "text": "Transaksi"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-21",
+      "platform": "mobile",
+      "title": "Detail transaksi",
+      "flow": "MF-02/03",
+      "prdRequirements": "TRX-02–03, BR-04",
+      "layoutPattern": "detail",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C14",
+        "C16",
+        "C19",
+        "C20"
+      ],
+      "destinations": [
+        "M-22",
+        "M-43",
+        "M-44",
+        "M-51",
+        "M-61",
+        "M-63"
+      ],
+      "fieldAndContextContract": "Transaction ID and authoritative source type; amount, wallet, category, date, merchant, note",
+      "interactionAcceptance": "Manual edit/void with review; linked item opens source, not arbitrary delete; source reverses effect atomically.",
+      "states": [
+        "loading",
+        "error",
+        "conflict",
+        "confirm",
+        "pending"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Mutasi linked hanya koreksi melalui sumber; edit/hapus atur ulang ledger/laporan.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "−Rp 125.000"
+        },
+        {
+          "kind": "row",
+          "text": "Jenis = Pengeluaran"
+        },
+        {
+          "kind": "row",
+          "text": "Kategori = Kebutuhan anak"
+        },
+        {
+          "kind": "row",
+          "text": "Wallet = BCA"
+        },
+        {
+          "kind": "row",
+          "text": "Tanggal = 26 Des 2026"
+        },
+        {
+          "kind": "row",
+          "text": "Merchant = Indomaret"
+        },
+        {
+          "kind": "row",
+          "text": "Catatan = Popok"
+        },
+        {
+          "kind": "button",
+          "text": "Edit → M-22"
+        },
+        {
+          "kind": "danger",
+          "text": "Hapus transaksi (konfirmasi)"
+        },
+        {
+          "kind": "link",
+          "text": "Buka sumber jika terkait"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "receiptRule": "Manual income/expense only; one optional private image; saved transaction independent of upload; retry/replace/delete audited."
+    },
+    {
+      "id": "M-22",
+      "platform": "mobile",
+      "title": "Catat transaksi",
+      "flow": "MF-02",
+      "prdRequirements": "TRX-01–02, UX-02–03",
+      "layoutPattern": "form",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C14",
+        "C18",
+        "C19",
+        "C20"
+      ],
+      "destinations": [
+        "M-23",
+        "M-24",
+        "M-25",
+        "M-20",
+        "M-21"
+      ],
+      "fieldAndContextContract": "Type*, positive amount*, valid category*, active wallet*, effective date*; merchant/note optional",
+      "interactionAcceptance": "No extra review for routine save; picker preserves draft; edit vs create, duplicate protection; server success only.",
+      "states": [
+        "validation",
+        "pending",
+        "uncertain",
+        "error",
+        "success",
+        "unsaved"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-06",
+        "UI-QA-10"
+      ],
+      "wireframeNotes": "Form rutin tanpa review tambahan; pertahankan draft ketika gagal, idempotent retry.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "chips",
+          "text": "Pengeluaran / Pemasukan"
+        },
+        {
+          "kind": "amount",
+          "text": "Rp 25.000"
+        },
+        {
+          "kind": "field",
+          "text": "Kategori* = Makanan → M-23"
+        },
+        {
+          "kind": "field",
+          "text": "Wallet* = BCA → M-24"
+        },
+        {
+          "kind": "field",
+          "text": "Tanggal* = Hari ini"
+        },
+        {
+          "kind": "field",
+          "text": "Merchant (opsional) → M-25"
+        },
+        {
+          "kind": "field",
+          "text": "Catatan (opsional)"
+        },
+        {
+          "kind": "button",
+          "text": "Simpan transaksi"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "receiptRule": "Manual income/expense only; one optional private image; saved transaction independent of upload; retry/replace/delete audited."
+    },
+    {
+      "id": "M-23",
+      "platform": "mobile",
+      "title": "Pilih kategori",
+      "flow": "MF-02/03",
+      "prdRequirements": "TRX-04, UX-03",
+      "layoutPattern": "picker",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C09",
+        "C14",
+        "C19",
+        "C20"
+      ],
+      "destinations": [
+        "M-22",
+        "M-81"
+      ],
+      "fieldAndContextContract": "Type context, category ID, search",
+      "interactionAcceptance": "Frequent own categories first subject to D-10; correct type; exclude archive; create returns selection preserving draft.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-10"
+      ],
+      "wireframeNotes": "Saran personal, jenis sesuai transaksi, arsip tidak muncul; kembali ke draft.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Cari kategori"
+        },
+        {
+          "kind": "label",
+          "text": "Sering digunakan"
+        },
+        {
+          "kind": "chips",
+          "text": "Makanan / Rokok / Transport"
+        },
+        {
+          "kind": "label",
+          "text": "Semua kategori pengeluaran"
+        },
+        {
+          "kind": "row",
+          "text": "Kebutuhan anak"
+        },
+        {
+          "kind": "row",
+          "text": "Belanja harian"
+        },
+        {
+          "kind": "row",
+          "text": "Tagihan"
+        },
+        {
+          "kind": "button",
+          "text": "+ Buat kategori → M-81"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "receiptRule": "Manual income/expense only; one optional private image; saved transaction independent of upload; retry/replace/delete audited.",
+      "categoryIconRule": "Required icon_key whitelist; picker/tag default; persists across rename/archive."
+    },
+    {
+      "id": "M-24",
+      "platform": "mobile",
+      "title": "Pilih wallet",
+      "flow": "MF-02/04",
+      "prdRequirements": "WAL-01, UX-03",
+      "layoutPattern": "picker",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C09",
+        "C14",
+        "C19",
+        "C20"
+      ],
+      "destinations": [
+        "M-22",
+        "M-42"
+      ],
+      "fieldAndContextContract": "Active wallet ID, current saldo helper",
+      "interactionAcceptance": "Exclude archive, choose last valid wallet if policy; new wallet returns draft; no cross-owner data.",
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-10"
+      ],
+      "wireframeNotes": "Saldo saat ini sebagai informasi; wallet arsip dikecualikan; kembali ke draft.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "label",
+          "text": "Terakhir digunakan"
+        },
+        {
+          "kind": "row",
+          "text": "BCA = Rp 4.000.000"
+        },
+        {
+          "kind": "label",
+          "text": "Wallet aktif"
+        },
+        {
+          "kind": "row",
+          "text": "Tunai = Rp 1.250.000"
+        },
+        {
+          "kind": "row",
+          "text": "E-wallet = Rp 0"
+        },
+        {
+          "kind": "button",
+          "text": "+ Buat wallet → M-42"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "receiptRule": "Manual income/expense only; one optional private image; saved transaction independent of upload; retry/replace/delete audited."
+    },
+    {
+      "id": "M-25",
+      "platform": "mobile",
+      "title": "Merchant / tempat",
+      "flow": "MF-02/03",
+      "prdRequirements": "TRX-05",
+      "layoutPattern": "picker",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C09",
+        "C14",
+        "C19",
+        "C20"
+      ],
+      "destinations": [
+        "M-22"
+      ],
+      "fieldAndContextContract": "Optional merchant name/free text and private suggestions",
+      "interactionAcceptance": "Select or type, skip without blocking save; no GPS or photo.",
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-10"
+      ],
+      "wireframeNotes": "Teks bebas tanpa GPS; saran akun sendiri; tidak ada foto struk MVP.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Nama tempat (opsional) = Indomaret"
+        },
+        {
+          "kind": "label",
+          "text": "Saran dari riwayat Anda"
+        },
+        {
+          "kind": "row",
+          "text": "Indomaret"
+        },
+        {
+          "kind": "row",
+          "text": "Warung Madura"
+        },
+        {
+          "kind": "row",
+          "text": "Alfamart"
+        },
+        {
+          "kind": "button",
+          "text": "Gunakan nama ini"
+        },
+        {
+          "kind": "link",
+          "text": "Lewati"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "receiptRule": "Manual income/expense only; one optional private image; saved transaction independent of upload; retry/replace/delete audited."
+    },
+    {
+      "id": "M-30",
+      "platform": "mobile",
+      "title": "Catat aktivitas",
+      "flow": "MF-02/05/06/07/09/10",
+      "prdRequirements": "UX-02, WAL-03–04, DEB-01, BIL-01/04",
+      "layoutPattern": "sheet",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C09",
+        "C11",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "M-22",
+        "M-43",
+        "M-44",
+        "M-52",
+        "M-62",
+        "M-60"
+      ],
+      "fieldAndContextContract": "Seven actions: expense, income, transfer, loan, new bill, pay bill, adjustment",
+      "interactionAcceptance": "Modal over existing tab; close/back restores tab, correct form type; no state mutation until submit.",
+      "states": [
+        "content",
+        "dismiss"
+      ],
+      "uiQaIds": [
+        "UI-QA-05"
+      ],
+      "wireframeNotes": "Bottom sheet, bukan tab; seluruh form adalah shared flow.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Pilih aktivitas"
+        },
+        {
+          "kind": "row",
+          "text": "Pengeluaran → M-22"
+        },
+        {
+          "kind": "row",
+          "text": "Pemasukan → M-22"
+        },
+        {
+          "kind": "row",
+          "text": "Transfer wallet → M-43"
+        },
+        {
+          "kind": "row",
+          "text": "Utang / piutang → M-52"
+        },
+        {
+          "kind": "row",
+          "text": "Tagihan baru → M-62"
+        },
+        {
+          "kind": "row",
+          "text": "Bayar tagihan → M-60"
+        },
+        {
+          "kind": "row",
+          "text": "Penyesuaian saldo → M-44"
+        },
+        {
+          "kind": "link",
+          "text": "Tutup / kembali ke tab asal"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-40",
+      "platform": "mobile",
+      "title": "Wallet saya",
+      "flow": "MF-04",
+      "prdRequirements": "WAL-01–02/05",
+      "layoutPattern": "list",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "M-41",
+        "M-42",
+        "M-43"
+      ],
+      "fieldAndContextContract": "Current total incl archived balance; active/archive filter",
+      "interactionAcceptance": "Archive list/history preserved; create, open detail or transfer.",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "masked"
+      ],
+      "uiQaIds": [
+        "UI-QA-08",
+        "UI-QA-10"
+      ],
+      "wireframeNotes": "Klik detail M-41; arsip tidak membuang saldo.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "balance",
+          "text": "Total termasuk arsip = Rp 5.250.000"
+        },
+        {
+          "kind": "chips",
+          "text": "Aktif / Arsip"
+        },
+        {
+          "kind": "row",
+          "text": "BCA • Bank = Rp 4.000.000"
+        },
+        {
+          "kind": "row",
+          "text": "Tunai • Cash = Rp 1.250.000"
+        },
+        {
+          "kind": "row",
+          "text": "E-wallet = Rp 0"
+        },
+        {
+          "kind": "button",
+          "text": "+ Tambah wallet → M-42"
+        },
+        {
+          "kind": "link",
+          "text": "Transfer → M-43"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-41",
+      "platform": "mobile",
+      "title": "Detail wallet",
+      "flow": "MF-04/05/06",
+      "prdRequirements": "WAL-01–05",
+      "layoutPattern": "detail",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "M-42",
+        "M-43",
+        "M-44",
+        "M-20"
+      ],
+      "fieldAndContextContract": "Wallet ID, actual balance and ledger history",
+      "interactionAcceptance": "Edit metadata, transfer, adjust, archive/restore policy; no raw saldo edit; view movements.",
+      "states": [
+        "loading",
+        "error",
+        "confirm",
+        "masked"
+      ],
+      "uiQaIds": [
+        "UI-QA-08",
+        "UI-QA-10"
+      ],
+      "wireframeNotes": "Edit → M-42; transfer M-43, adjust M-44; histori tetap utuh.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "balance",
+          "text": "BCA • saldo aktual = Rp 4.000.000"
+        },
+        {
+          "kind": "tiles",
+          "text": "Transfer / Koreksi / Edit"
+        },
+        {
+          "kind": "label",
+          "text": "Riwayat mutasi"
+        },
+        {
+          "kind": "row",
+          "text": "25 Des • Gaji = +Rp 8.500.000"
+        },
+        {
+          "kind": "row",
+          "text": "26 Des • Popok = −Rp 125.000"
+        },
+        {
+          "kind": "row",
+          "text": "26 Des • Transfer = −Rp 500.000"
+        },
+        {
+          "kind": "link",
+          "text": "Arsip wallet / aktifkan kembali"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-42",
+      "platform": "mobile",
+      "title": "Wallet baru / edit",
+      "flow": "MF-04",
+      "prdRequirements": "WAL-01",
+      "layoutPattern": "form",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-40",
+        "M-24",
+        "M-07"
+      ],
+      "fieldAndContextContract": "Name*, wallet type*, initial amount*, initial date* for create",
+      "interactionAcceptance": "Edit metadata; opening balance correction via domain; preserve caller context.",
+      "states": [
+        "validation",
+        "pending",
+        "error",
+        "success"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-10"
+      ],
+      "wireframeNotes": "Edit metadata; jangan overwrite saldo aktual. Koreksi saldo awal via domain.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Nama wallet* = BCA"
+        },
+        {
+          "kind": "field",
+          "text": "Tipe* = Bank"
+        },
+        {
+          "kind": "field",
+          "text": "Saldo awal* = Rp 5.000.000"
+        },
+        {
+          "kind": "field",
+          "text": "Tanggal efektif* = 1 Des 2026"
+        },
+        {
+          "kind": "banner",
+          "text": "Saldo awal tidak dihitung sebagai pemasukan."
+        },
+        {
+          "kind": "button",
+          "text": "Simpan wallet"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-43",
+      "platform": "mobile",
+      "title": "Transfer wallet",
+      "flow": "MF-05",
+      "prdRequirements": "WAL-03",
+      "layoutPattern": "reviewForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C08",
+        "C11",
+        "C14",
+        "C16",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-41",
+        "M-20"
+      ],
+      "fieldAndContextContract": "Source wallet*, destination wallet*, amount*, date*; fee/note optional",
+      "interactionAcceptance": "Different wallets; review debit/credit and fee, reverse source atomically; negative policy D-01.",
+      "states": [
+        "validation",
+        "confirm",
+        "pending",
+        "uncertain",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Asal != tujuan; hanya fee expense. Detail/batal mengoreksi kedua mutasi.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Wallet asal* = BCA"
+        },
+        {
+          "kind": "field",
+          "text": "Wallet tujuan* = Tunai"
+        },
+        {
+          "kind": "amount",
+          "text": "Rp 500.000"
+        },
+        {
+          "kind": "field",
+          "text": "Biaya admin (opsional) = Rp 2.500"
+        },
+        {
+          "kind": "field",
+          "text": "Tanggal* = Hari ini"
+        },
+        {
+          "kind": "field",
+          "text": "Catatan (opsional)"
+        },
+        {
+          "kind": "pair",
+          "text": "Debit Rp 502.500 / Kredit Rp 500.000"
+        },
+        {
+          "kind": "button",
+          "text": "Simpan transfer"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-44",
+      "platform": "mobile",
+      "title": "Penyesuaian saldo",
+      "flow": "MF-06",
+      "prdRequirements": "WAL-04",
+      "layoutPattern": "reviewForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C08",
+        "C11",
+        "C14",
+        "C16",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-41",
+        "M-20"
+      ],
+      "fieldAndContextContract": "Wallet*, actual target amount*, effective date*, reason*",
+      "interactionAcceptance": "Server delta before/after; stale review refresh; no income/expense; no direct saldo overwrite.",
+      "states": [
+        "validation",
+        "confirm",
+        "pending",
+        "conflict",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Server menghitung delta; perubahan stale minta review ulang; bukan expense.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Wallet* = Tunai"
+        },
+        {
+          "kind": "field",
+          "text": "Tanggal efektif* = Hari ini"
+        },
+        {
+          "kind": "balance",
+          "text": "Saldo tercatat pada tanggal = Rp 100.000"
+        },
+        {
+          "kind": "field",
+          "text": "Saldo aktual* = Rp 90.000"
+        },
+        {
+          "kind": "field",
+          "text": "Alasan* = Selisih uang tunai"
+        },
+        {
+          "kind": "banner",
+          "text": "Penyesuaian −Rp 10.000"
+        },
+        {
+          "kind": "button",
+          "text": "Konfirmasi koreksi"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-50",
+      "platform": "mobile",
+      "title": "Utang & piutang",
+      "flow": "MF-07/08",
+      "prdRequirements": "DEB-01–03",
+      "layoutPattern": "list",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "M-51",
+        "M-52"
+      ],
+      "fieldAndContextContract": "Type/status filters, total remaining and per-party amount",
+      "interactionAcceptance": "Separate debt/receivable; open/paid/overdue filters; history.",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "masked"
+      ],
+      "uiQaIds": [
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Klik M-51; pisahkan jenis dan sisa pokok, histori lunas tersedia.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "chips",
+          "text": "Utang / Piutang"
+        },
+        {
+          "kind": "pair",
+          "text": "Total utang Rp 600.000 / Piutang Rp 600.000"
+        },
+        {
+          "kind": "chips",
+          "text": "Aktif / Lunas / Tunggakan"
+        },
+        {
+          "kind": "row",
+          "text": "Dina • piutang = Rp 600.000"
+        },
+        {
+          "kind": "row",
+          "text": "Budi • utang = Rp 600.000"
+        },
+        {
+          "kind": "button",
+          "text": "+ Catat utang/piutang → M-52"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-51",
+      "platform": "mobile",
+      "title": "Detail piutang",
+      "flow": "MF-07/08",
+      "prdRequirements": "DEB-02–04",
+      "layoutPattern": "detail",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "M-52",
+        "M-53",
+        "M-20"
+      ],
+      "fieldAndContextContract": "Loan ID, party, initial and remaining principal, due date, history",
+      "interactionAcceptance": "New/existing effects visible; correct payment through source; no edit derived remaining.",
+      "states": [
+        "loading",
+        "error",
+        "confirm",
+        "conflict"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Sisa dari server; status partial/overdue terpisah; buka ledger source.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "balance",
+          "text": "Sisa pokok • Dina = Rp 600.000"
+        },
+        {
+          "kind": "row",
+          "text": "Pokok awal = Rp 1.000.000"
+        },
+        {
+          "kind": "row",
+          "text": "Diterima = Rp 400.000"
+        },
+        {
+          "kind": "row",
+          "text": "Jatuh tempo = 31 Des"
+        },
+        {
+          "kind": "label",
+          "text": "Histori pembayaran"
+        },
+        {
+          "kind": "row",
+          "text": "20 Des • BCA = +Rp 400.000"
+        },
+        {
+          "kind": "button",
+          "text": "Tambah pembayaran → M-53"
+        },
+        {
+          "kind": "link",
+          "text": "Edit / koreksi pembayaran"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-52",
+      "platform": "mobile",
+      "title": "Catat utang / piutang",
+      "flow": "MF-07",
+      "prdRequirements": "DEB-01/04",
+      "layoutPattern": "form",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-50",
+        "M-51"
+      ],
+      "fieldAndContextContract": "Type*, party*, principal*, new/existing*, date*; wallet* if new; due/note optional",
+      "interactionAcceptance": "New wallet movement correct direction; existing no initial mutation; principal not expense/income.",
+      "states": [
+        "validation",
+        "pending",
+        "error",
+        "success"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Pinjaman lama tanpa mutasi kas; baru utang masuk/piutang keluar; pokok bukan income/expense.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "chips",
+          "text": "Utang / Piutang"
+        },
+        {
+          "kind": "field",
+          "text": "Nama pihak* = Dina"
+        },
+        {
+          "kind": "amount",
+          "text": "Rp 1.000.000"
+        },
+        {
+          "kind": "chips",
+          "text": "Baru / Sudah ada"
+        },
+        {
+          "kind": "field",
+          "text": "Wallet* jika baru = BCA"
+        },
+        {
+          "kind": "field",
+          "text": "Tanggal* = Hari ini"
+        },
+        {
+          "kind": "field",
+          "text": "Tempo / Catatan (opsional)"
+        },
+        {
+          "kind": "button",
+          "text": "Simpan"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-53",
+      "platform": "mobile",
+      "title": "Pembayaran pinjaman",
+      "flow": "MF-08",
+      "prdRequirements": "DEB-02/04",
+      "layoutPattern": "reviewForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C08",
+        "C11",
+        "C14",
+        "C16",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-51"
+      ],
+      "fieldAndContextContract": "Loan ID*, positive principal payment*, wallet*, date*; fee/interest optional",
+      "interactionAcceptance": "Amount <= remaining; reverse linked effects; paid iff zero after authoritative commit.",
+      "states": [
+        "validation",
+        "confirm",
+        "pending",
+        "uncertain",
+        "conflict",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-09"
+      ],
+      "wireframeNotes": "Utang keluar/piutang masuk; biaya terpisah. Jangan melebihi sisa; koreksi dari detail.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "balance",
+          "text": "Sisa pokok = Rp 600.000"
+        },
+        {
+          "kind": "field",
+          "text": "Pokok dibayar* = Rp 200.000"
+        },
+        {
+          "kind": "field",
+          "text": "Wallet* = BCA"
+        },
+        {
+          "kind": "field",
+          "text": "Tanggal* = Hari ini"
+        },
+        {
+          "kind": "field",
+          "text": "Biaya/bunga (opsional) = Rp 0"
+        },
+        {
+          "kind": "banner",
+          "text": "Sisa setelah bayar Rp 400.000"
+        },
+        {
+          "kind": "button",
+          "text": "Konfirmasi pembayaran"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-60",
+      "platform": "mobile",
+      "title": "Tagihan",
+      "flow": "MF-09/10",
+      "prdRequirements": "BIL-03/09",
+      "layoutPattern": "tabList",
+      "componentIds": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C10",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-61",
+        "M-62",
+        "M-63",
+        "M-64",
+        "M-65",
+        "M-30"
+      ],
+      "fieldAndContextContract": "Month/year, status, known/unknown total, outstanding and overdue",
+      "interactionAcceptance": "Checkbox opens review; no auto paid; each month own occurrence, unknown distinct, past due visible.",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "unknown",
+        "overdue"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-09"
+      ],
+      "wireframeNotes": "Centang menuju M-63, bukan paid langsung. Unknown terpisah; historis dari periode asal.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "period",
+          "text": "Desember 2026"
+        },
+        {
+          "kind": "pair",
+          "text": "Terbayar Rp 150.000 / Belum Rp 350.000"
+        },
+        {
+          "kind": "progress",
+          "text": "1 dari 2 nominal diketahui lunas"
+        },
+        {
+          "kind": "row",
+          "text": "✓ Listrik • lunas = Rp 150.000"
+        },
+        {
+          "kind": "row",
+          "text": "□ Wi-Fi • belum bayar = Rp 350.000"
+        },
+        {
+          "kind": "row",
+          "text": "SPayLater 2/6 • unknown"
+        },
+        {
+          "kind": "link",
+          "text": "Lihat tunggakan / jadwal"
+        },
+        {
+          "kind": "button",
+          "text": "+ Tagihan → M-62"
+        },
+        {
+          "kind": "nav",
+          "text": "Tagihan"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-61",
+      "platform": "mobile",
+      "title": "Detail tagihan",
+      "flow": "MF-09/10",
+      "prdRequirements": "BIL-02–04/08",
+      "layoutPattern": "detail",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "M-63",
+        "M-64",
+        "M-60",
+        "M-20"
+      ],
+      "fieldAndContextContract": "Occurrence ID, period, actual/estimated amount, status, due date, allocations",
+      "interactionAcceptance": "Edit occurrence only per policy; view/correct payment source; no overwrite other period.",
+      "states": [
+        "loading",
+        "error",
+        "unknown",
+        "conflict"
+      ],
+      "uiQaIds": [
+        "UI-QA-09"
+      ],
+      "wireframeNotes": "Riwayat linked, koreksi source; jangan timpa histori periode lain.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Wi-Fi • Desember 2026"
+        },
+        {
+          "kind": "balance",
+          "text": "Belum dibayar = Rp 350.000"
+        },
+        {
+          "kind": "row",
+          "text": "Estimasi = Rp 350.000"
+        },
+        {
+          "kind": "row",
+          "text": "Nominal aktual = Rp 350.000"
+        },
+        {
+          "kind": "row",
+          "text": "Jatuh tempo = 28 Des"
+        },
+        {
+          "kind": "row",
+          "text": "Status = Belum dibayar"
+        },
+        {
+          "kind": "label",
+          "text": "Histori pembayaran"
+        },
+        {
+          "kind": "button",
+          "text": "Bayar / tautkan → M-63"
+        },
+        {
+          "kind": "link",
+          "text": "Ubah occurrence / koreksi pembayaran"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-62",
+      "platform": "mobile",
+      "title": "Jadwal tagihan",
+      "flow": "MF-09/11",
+      "prdRequirements": "BIL-01–02/05/07",
+      "layoutPattern": "form",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-60",
+        "M-64",
+        "M-65"
+      ],
+      "fieldAndContextContract": "Name*, type*, category*, start period*; amount or unknown per policy; due/wallet/note optional; count* if installment; link debt optional",
+      "interactionAcceptance": "One-time one period; recurring finite/pause; separate dynamic amounts, preview before save; D-02/03/05/16.",
+      "states": [
+        "validation",
+        "confirm",
+        "pending",
+        "error",
+        "unknown"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-09"
+      ],
+      "wireframeNotes": "Cicilan per periode dapat berbeda, tampilkan preview; one-time hanya 1 periode.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Nama* / Kategori*"
+        },
+        {
+          "kind": "chips",
+          "text": "Sekali / Berulang / Cicilan"
+        },
+        {
+          "kind": "field",
+          "text": "Periode mulai* = Jan 2027"
+        },
+        {
+          "kind": "chips",
+          "text": "Tetap / Dinamis"
+        },
+        {
+          "kind": "field",
+          "text": "Nominal = Rp 150.000 / belum tahu"
+        },
+        {
+          "kind": "field",
+          "text": "Tempo / Wallet default / Catatan"
+        },
+        {
+          "kind": "field",
+          "text": "Jumlah periode* jika cicilan / akhir jika recurring"
+        },
+        {
+          "kind": "field",
+          "text": "Taut utang (opsional)"
+        },
+        {
+          "kind": "button",
+          "text": "Preview & simpan jadwal"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-63",
+      "platform": "mobile",
+      "title": "Pembayaran tagihan",
+      "flow": "MF-10",
+      "prdRequirements": "BIL-04/07–08",
+      "layoutPattern": "reviewForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C11",
+        "C14",
+        "C16",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-61",
+        "M-60",
+        "M-20"
+      ],
+      "fieldAndContextContract": "Occurrence*, method* create/link; actual and allocation*, wallet/date* if create; compatible transaction* if link",
+      "interactionAcceptance": "Existing link no extra debit; actual unknown confirmation; partial policy D-02; correction from source.",
+      "states": [
+        "validation",
+        "confirm",
+        "pending",
+        "uncertain",
+        "conflict",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-09"
+      ],
+      "wireframeNotes": "Existing tidak debit lagi. Partial tagihan biasa masih keputusan terbuka; status dari pembayaran.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "balance",
+          "text": "Wi-Fi • sisa = Rp 350.000"
+        },
+        {
+          "kind": "chips",
+          "text": "Buat baru / Tautkan existing"
+        },
+        {
+          "kind": "field",
+          "text": "Nominal aktual* = Rp 350.000"
+        },
+        {
+          "kind": "field",
+          "text": "Jumlah dibayar* = Rp 350.000"
+        },
+        {
+          "kind": "field",
+          "text": "Wallet* = BCA"
+        },
+        {
+          "kind": "field",
+          "text": "Tanggal* = Hari ini"
+        },
+        {
+          "kind": "banner",
+          "text": "Jika existing, pilih transaksi cocok (M-20)"
+        },
+        {
+          "kind": "button",
+          "text": "Konfirmasi bayar"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-64",
+      "platform": "mobile",
+      "title": "Kelola jadwal",
+      "flow": "MF-09/11",
+      "prdRequirements": "BIL-05/08",
+      "layoutPattern": "detail",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "M-62",
+        "M-60",
+        "M-65"
+      ],
+      "fieldAndContextContract": "Schedule ID, type, current status, next periods/history",
+      "interactionAcceptance": "Edit future only, pause/end without deleting history/overdue; confirm impact.",
+      "states": [
+        "loading",
+        "error",
+        "confirm",
+        "conflict"
+      ],
+      "uiQaIds": [
+        "UI-QA-09"
+      ],
+      "wireframeNotes": "Pause/end tidak menghapus histori/tunggakan. Edit berikut tidak menimpa histori.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Wi-Fi • recurring"
+        },
+        {
+          "kind": "row",
+          "text": "Mulai = Jan 2026"
+        },
+        {
+          "kind": "row",
+          "text": "Nominal = Rp 350.000"
+        },
+        {
+          "kind": "row",
+          "text": "Status = Aktif"
+        },
+        {
+          "kind": "label",
+          "text": "Periode berikutnya"
+        },
+        {
+          "kind": "row",
+          "text": "Jan 2027 = Rp 350.000"
+        },
+        {
+          "kind": "link",
+          "text": "Edit jadwal berikut → M-62"
+        },
+        {
+          "kind": "link",
+          "text": "Pause / akhiri"
+        },
+        {
+          "kind": "link",
+          "text": "Lihat histori occurrence → M-60"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-65",
+      "platform": "mobile",
+      "title": "Detail cicilan",
+      "flow": "MF-11",
+      "prdRequirements": "BIL-02/05/09",
+      "layoutPattern": "detail",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C10",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "M-61",
+        "M-66",
+        "M-64"
+      ],
+      "fieldAndContextContract": "Installment schedule ID; current n/N, paid count, period amounts/status",
+      "interactionAcceptance": "Different monthly actuals and unknown; no extra period; completed only all paid; history.",
+      "states": [
+        "loading",
+        "error",
+        "overdue",
+        "unknown"
+      ],
+      "uiQaIds": [
+        "UI-QA-09"
+      ],
+      "wireframeNotes": "2/6 nomor periode, bukan lunas; tidak muncul periode 7. Tetap tagih tunggakan.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "SPayLater • 2/6"
+        },
+        {
+          "kind": "progress",
+          "text": "1 dari 6 lunas"
+        },
+        {
+          "kind": "row",
+          "text": "Jan • lunas = Rp 150.000"
+        },
+        {
+          "kind": "row",
+          "text": "Feb • belum bayar = Rp 120.000"
+        },
+        {
+          "kind": "row",
+          "text": "Mar = Belum diketahui"
+        },
+        {
+          "kind": "row",
+          "text": "Apr = Belum diketahui"
+        },
+        {
+          "kind": "row",
+          "text": "Mei = Belum diketahui"
+        },
+        {
+          "kind": "row",
+          "text": "Jun = Belum diketahui"
+        },
+        {
+          "kind": "button",
+          "text": "Pelunasan dini → M-66"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-66",
+      "platform": "mobile",
+      "title": "Pelunasan dini",
+      "flow": "MF-11",
+      "prdRequirements": "BIL-06",
+      "layoutPattern": "reviewForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C14",
+        "C16",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-65"
+      ],
+      "fieldAndContextContract": "Remaining occurrence allocation*, confirm unknown values*, wallet*, effective date*",
+      "interactionAcceptance": "Review sum and per-period allocation; early payoff atomic; reverse source; no guess unknown.",
+      "states": [
+        "validation",
+        "confirm",
+        "pending",
+        "uncertain",
+        "conflict",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-09"
+      ],
+      "wireframeNotes": "Setiap alokasi jejak pembayaran; completed hanya setelah semua tertutup; reverse atomik.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Review seluruh sisa cicilan"
+        },
+        {
+          "kind": "field",
+          "text": "Feb = Rp 120.000"
+        },
+        {
+          "kind": "field",
+          "text": "Mar–Jun* = Konfirmasi nominal"
+        },
+        {
+          "kind": "field",
+          "text": "Wallet* / tanggal*"
+        },
+        {
+          "kind": "banner",
+          "text": "Total belum final sampai semua nominal diketahui"
+        },
+        {
+          "kind": "label",
+          "text": "Alokasi per periode (preview)"
+        },
+        {
+          "kind": "button",
+          "text": "Konfirmasi pelunasan"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-70",
+      "platform": "mobile",
+      "title": "Ringkasan laporan",
+      "flow": "MF-12",
+      "prdRequirements": "REP-01–02",
+      "layoutPattern": "dashboard",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C10",
+        "C13",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-71",
+        "M-72",
+        "M-73",
+        "M-20"
+      ],
+      "fieldAndContextContract": "Month/year and financial summary, current saldo, estimate",
+      "interactionAcceptance": "Report values server; drilldown; period/current distinction; no fake chart.",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "masked",
+        "unknown"
+      ],
+      "uiQaIds": [
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Saldo saat ini bukan historis; unknown/tunggakan terlihat; grafik data server.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "period",
+          "text": "Desember 2026"
+        },
+        {
+          "kind": "pair",
+          "text": "Income Rp 8.500.000 / Expense Rp 3.250.000"
+        },
+        {
+          "kind": "balance",
+          "text": "Saldo wallet saat ini = Rp 5.250.000"
+        },
+        {
+          "kind": "row",
+          "text": "Estimasi saldo bebas = Rp 4.900.000"
+        },
+        {
+          "kind": "bars",
+          "text": "Pengeluaran per kategori"
+        },
+        {
+          "kind": "link",
+          "text": "Distribusi kategori → M-71"
+        },
+        {
+          "kind": "link",
+          "text": "Tren bulanan → M-72"
+        },
+        {
+          "kind": "link",
+          "text": "Rekonsiliasi → M-73"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-71",
+      "platform": "mobile",
+      "title": "Kategori pengeluaran",
+      "flow": "MF-12",
+      "prdRequirements": "REP-03",
+      "layoutPattern": "report",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C13",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-20",
+        "M-70"
+      ],
+      "fieldAndContextContract": "Month/year, expense categories, totals and proportions",
+      "interactionAcceptance": "Exclude internal movements/principal; chart accessible alternative; category tap filters list.",
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Expense saja; kategori drilldown; contoh angka total konsisten; empty chart aman.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "period",
+          "text": "Desember 2026"
+        },
+        {
+          "kind": "hero",
+          "text": "Rp 3.250.000"
+        },
+        {
+          "kind": "bars",
+          "text": "Komposisi pengeluaran"
+        },
+        {
+          "kind": "row",
+          "text": "Kebutuhan rumah = Rp 1.625.000 (50%)"
+        },
+        {
+          "kind": "row",
+          "text": "Makanan = Rp 975.000 (30%)"
+        },
+        {
+          "kind": "row",
+          "text": "Lainnya = Rp 650.000 (20%)"
+        },
+        {
+          "kind": "link",
+          "text": "Lihat transaksi kategori → M-20"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "categoryIconRule": "Required icon_key whitelist; picker/tag default; persists across rename/archive."
+    },
+    {
+      "id": "M-72",
+      "platform": "mobile",
+      "title": "Tren bulanan",
+      "flow": "MF-12",
+      "prdRequirements": "REP-04",
+      "layoutPattern": "report",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C13",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-70",
+        "M-20"
+      ],
+      "fieldAndContextContract": "Year/month range and monthly income/expense values",
+      "interactionAcceptance": "Drilldown period, no mixing current saldo and historic totals; legend/readable values.",
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Filter bulan/tahun; income/expense mengecualikan transfer/pokok/adjustment.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "period",
+          "text": "2026 • Okt–Des"
+        },
+        {
+          "kind": "bars",
+          "text": "Income & expense per bulan"
+        },
+        {
+          "kind": "row",
+          "text": "Okt = Rp 8,5 jt / Rp 2,7 jt"
+        },
+        {
+          "kind": "row",
+          "text": "Nov = Rp 8,5 jt / Rp 3,0 jt"
+        },
+        {
+          "kind": "row",
+          "text": "Des = Rp 8,5 jt / Rp 3,25 jt"
+        },
+        {
+          "kind": "link",
+          "text": "Pilih bulan → M-70"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-73",
+      "platform": "mobile",
+      "title": "Rekonsiliasi",
+      "flow": "MF-12",
+      "prdRequirements": "REP-05",
+      "layoutPattern": "report",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C13",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-20",
+        "M-70"
+      ],
+      "fieldAndContextContract": "Period, opening/closing ledger and movement types",
+      "interactionAcceptance": "Reconcilable; transfer net, principal, adjustment distinct; server authority.",
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Contoh rekonsiliasi independen; saldo aktual tidak selalu income−expense.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "period",
+          "text": "Desember 2026"
+        },
+        {
+          "kind": "row",
+          "text": "Saldo awal periode = Rp 1.000.000"
+        },
+        {
+          "kind": "row",
+          "text": "Income = +Rp 200.000"
+        },
+        {
+          "kind": "row",
+          "text": "Expense = −Rp 35.000"
+        },
+        {
+          "kind": "row",
+          "text": "Transfer internal (net) = Rp 0"
+        },
+        {
+          "kind": "row",
+          "text": "Pokok pinjaman (net) = Rp 0"
+        },
+        {
+          "kind": "row",
+          "text": "Adjustment = −Rp 10.000"
+        },
+        {
+          "kind": "balance",
+          "text": "Saldo akhir (ilustrasi) = Rp 1.155.000"
+        },
+        {
+          "kind": "link",
+          "text": "Lihat mutasi → M-20"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-80",
+      "platform": "mobile",
+      "title": "Lainnya",
+      "flow": "MF-14",
+      "prdRequirements": "UX-01",
+      "layoutPattern": "tabList",
+      "componentIds": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C09",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "M-40",
+        "M-50",
+        "M-70",
+        "M-81",
+        "M-82",
+        "M-83",
+        "M-84",
+        "M-85",
+        "M-30"
+      ],
+      "fieldAndContextContract": "Settings and feature shortcuts",
+      "interactionAcceptance": "Only implemented accessible features; no premium upsell; routes shared.",
+      "states": [
+        "loading",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-05",
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Semua fitur MVP gratis; tidak ada CTA premium/billing palsu.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "row",
+          "text": "Wallet → M-40"
+        },
+        {
+          "kind": "row",
+          "text": "Utang & piutang → M-50"
+        },
+        {
+          "kind": "row",
+          "text": "Laporan → M-70"
+        },
+        {
+          "kind": "row",
+          "text": "Kategori → M-81"
+        },
+        {
+          "kind": "row",
+          "text": "Profil → M-82"
+        },
+        {
+          "kind": "row",
+          "text": "Tampilan & bahasa → M-83"
+        },
+        {
+          "kind": "row",
+          "text": "Reminder → M-84"
+        },
+        {
+          "kind": "row",
+          "text": "Keamanan PIN → M-85"
+        },
+        {
+          "kind": "nav",
+          "text": "Lainnya"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-81",
+      "platform": "mobile",
+      "title": "Kategori",
+      "flow": "MF-03",
+      "prdRequirements": "TRX-04",
+      "layoutPattern": "listForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C09",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "M-23",
+        "M-80"
+      ],
+      "fieldAndContextContract": "Income/expense type*, category name* for create/edit; search",
+      "interactionAcceptance": "Default+custom, archive preserves history; no wrong-type picker; D-14 defaults/merge.",
+      "states": [
+        "loading",
+        "empty",
+        "validation",
+        "pending",
+        "error",
+        "confirm"
+      ],
+      "uiQaIds": [
+        "UI-QA-10"
+      ],
+      "wireframeNotes": "Jenis sesuai; kategori arsip tidak muncul picker; histori tetap.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "chips",
+          "text": "Pengeluaran / Pemasukan"
+        },
+        {
+          "kind": "field",
+          "text": "Cari kategori"
+        },
+        {
+          "kind": "row",
+          "text": "Makanan • default"
+        },
+        {
+          "kind": "row",
+          "text": "Kebutuhan anak • custom"
+        },
+        {
+          "kind": "row",
+          "text": "Rokok • custom"
+        },
+        {
+          "kind": "field",
+          "text": "Nama kategori baru / edit"
+        },
+        {
+          "kind": "button",
+          "text": "Simpan kategori"
+        },
+        {
+          "kind": "link",
+          "text": "Arsip kategori (konfirmasi)"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "categoryIconRule": "Required icon_key whitelist; picker/tag default; persists across rename/archive."
+    },
+    {
+      "id": "M-82",
+      "platform": "mobile",
+      "title": "Profil & akun",
+      "flow": "MF-14",
+      "prdRequirements": "AUTH-02",
+      "layoutPattern": "settings",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C09",
+        "C11",
+        "C14",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "M-83",
+        "M-86",
+        "M-03"
+      ],
+      "fieldAndContextContract": "Identity/profile/status/plan and actions",
+      "interactionAcceptance": "Logout clears account local sensitive state/reminders; delete via reauth; no password display.",
+      "states": [
+        "loading",
+        "error",
+        "confirm"
+      ],
+      "uiQaIds": [
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Logout bersihkan data lokal sensitif, sesi, reminder; tidak tampilkan password.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Arib"
+        },
+        {
+          "kind": "row",
+          "text": "Email = nama@email.com"
+        },
+        {
+          "kind": "row",
+          "text": "Status = Terverifikasi"
+        },
+        {
+          "kind": "row",
+          "text": "Paket = Free"
+        },
+        {
+          "kind": "link",
+          "text": "Pengaturan → M-83"
+        },
+        {
+          "kind": "button",
+          "text": "Keluar (konfirmasi)"
+        },
+        {
+          "kind": "danger",
+          "text": "Hapus akun → M-86"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-83",
+      "platform": "mobile",
+      "title": "Tampilan & bahasa",
+      "flow": "MF-14",
+      "prdRequirements": "UX-04",
+      "layoutPattern": "settings",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C09",
+        "C14",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "M-80"
+      ],
+      "fieldAndContextContract": "Theme, language, hide balance preference",
+      "interactionAcceptance": "Persist, preserve draft/filter, locale/default and hide scope D-10; IDR only.",
+      "states": [
+        "loading",
+        "error",
+        "success"
+      ],
+      "uiQaIds": [
+        "UI-QA-02",
+        "UI-QA-08"
+      ],
+      "wireframeNotes": "Persist setelah restart; dark mode sesuai token; hide-balance scope belum final.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "label",
+          "text": "Tema"
+        },
+        {
+          "kind": "chips",
+          "text": "Light / Dark / Sistem"
+        },
+        {
+          "kind": "label",
+          "text": "Bahasa"
+        },
+        {
+          "kind": "chips",
+          "text": "Indonesia / English"
+        },
+        {
+          "kind": "toggle",
+          "text": "Sembunyikan nominal saldo = OFF"
+        },
+        {
+          "kind": "row",
+          "text": "Mata uang = IDR"
+        },
+        {
+          "kind": "button",
+          "text": "Simpan preferensi"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-84",
+      "platform": "mobile",
+      "title": "Pengingat",
+      "flow": "MF-13",
+      "prdRequirements": "REM-01–04",
+      "layoutPattern": "settings",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C14",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "M-80"
+      ],
+      "fieldAndContextContract": "Reminder type toggle, time, offsets, permission, privacy",
+      "interactionAcceptance": "Schedule local reminders, update/cancel on paid/logout/tempo; denied permission nonblocking.",
+      "states": [
+        "loading",
+        "error",
+        "permissionDenied",
+        "success"
+      ],
+      "uiQaIds": [
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Local schedule, cancel paid/logout, reschedule tempo, izin OS ditolak tidak blokir finance.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "toggle",
+          "text": "Tagihan jatuh tempo = ON"
+        },
+        {
+          "kind": "chips",
+          "text": "H-3 / H-1 / H"
+        },
+        {
+          "kind": "toggle",
+          "text": "Utang & piutang = ON"
+        },
+        {
+          "kind": "field",
+          "text": "Jam pengingat = 08:00"
+        },
+        {
+          "kind": "toggle",
+          "text": "Catat harian = ON"
+        },
+        {
+          "kind": "field",
+          "text": "Jam catat = 20:00"
+        },
+        {
+          "kind": "toggle",
+          "text": "Sembunyikan nominal = ON"
+        },
+        {
+          "kind": "link",
+          "text": "Izin notifikasi OS"
+        },
+        {
+          "kind": "button",
+          "text": "Simpan"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-85",
+      "platform": "mobile",
+      "title": "App lock PIN",
+      "flow": "MF-14",
+      "prdRequirements": "UX-05",
+      "layoutPattern": "settings",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C14",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "M-08",
+        "M-03",
+        "M-80"
+      ],
+      "fieldAndContextContract": "Enable PIN, 6 digits confirmation, timeout proposal; reauth if reset/disable",
+      "interactionAcceptance": "Secure storage and rate limit per TDD, no biometric MVP.",
+      "states": [
+        "validation",
+        "pending",
+        "error",
+        "locked"
+      ],
+      "uiQaIds": [
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Timeout usulan; tidak ada biometrik MVP; PIN aman dan rate-limited.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "toggle",
+          "text": "Aktifkan PIN = ON"
+        },
+        {
+          "kind": "field",
+          "text": "PIN 6 digit* / konfirmasi"
+        },
+        {
+          "kind": "chips",
+          "text": "Segera / 1 mnt / 5 mnt"
+        },
+        {
+          "kind": "link",
+          "text": "Ubah PIN (reauth)"
+        },
+        {
+          "kind": "link",
+          "text": "Nonaktifkan PIN (reauth)"
+        },
+        {
+          "kind": "button",
+          "text": "Simpan pengaturan"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-86",
+      "platform": "mobile",
+      "title": "Hapus akun",
+      "flow": "MF-14",
+      "prdRequirements": "AUTH-03",
+      "layoutPattern": "reviewForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C11",
+        "C14",
+        "C16",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "M-82",
+        "M-03"
+      ],
+      "fieldAndContextContract": "Authenticated account, reauth*, acknowledge effect*, final confirmation",
+      "interactionAcceptance": "Deletion lifecycle D-07, never hardcode purge; do not claim delete until confirmed; revoke access.",
+      "states": [
+        "validation",
+        "confirm",
+        "pending",
+        "error",
+        "success"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "Jangan hardcode kebijakan purge; backend lifecycle idempotent dan recovery.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "hero",
+          "text": "Hapus akun CAKAR?"
+        },
+        {
+          "kind": "banner",
+          "text": "Akses akun akan dicabut. Kebijakan retensi menentukan penghapusan data."
+        },
+        {
+          "kind": "field",
+          "text": "Password / autentikasi ulang*"
+        },
+        {
+          "kind": "check",
+          "text": "Saya memahami dampaknya"
+        },
+        {
+          "kind": "danger",
+          "text": "Konfirmasi penghapusan"
+        },
+        {
+          "kind": "link",
+          "text": "Batal → M-82"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "M-90",
+      "platform": "mobile",
+      "title": "Kondisi sistem",
+      "flow": "MF-01–14",
+      "prdRequirements": "UX-01, BR-10, NFR-07",
+      "layoutPattern": "system",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C09",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "M-00",
+        "M-03",
+        "M-10"
+      ],
+      "fieldAndContextContract": "Context-specific state and safe recovery",
+      "interactionAcceptance": "Loading/empty/error/offline/forbidden/conflict, preserve draft and reconcile uncertain result.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "offline",
+        "error",
+        "forbidden",
+        "conflict",
+        "authExpired"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-07"
+      ],
+      "wireframeNotes": "State reusable; timeout pertahankan draft; cek server sebelum retry; tidak ada fake save.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "banner",
+          "text": "Offline — perubahan belum disimpan"
+        },
+        {
+          "kind": "row",
+          "text": "Loading = Skeleton"
+        },
+        {
+          "kind": "row",
+          "text": "Empty = CTA tambah pertama"
+        },
+        {
+          "kind": "row",
+          "text": "Validasi = Pesan di field"
+        },
+        {
+          "kind": "row",
+          "text": "Konflik = Refresh & review"
+        },
+        {
+          "kind": "row",
+          "text": "Tidak diizinkan = Akses dibatasi"
+        },
+        {
+          "kind": "button",
+          "text": "Coba lagi"
+        },
+        {
+          "kind": "link",
+          "text": "Masuk ulang bila sesi habis"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-00",
+      "platform": "web",
+      "title": "Login admin",
+      "flow": "AF-01",
+      "prdRequirements": "ADM-01",
+      "layoutPattern": "auth",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C14",
+        "C15",
+        "C19"
+      ],
+      "destinations": [
+        "A-10"
+      ],
+      "fieldAndContextContract": "Admin email*, password*",
+      "interactionAcceptance": "Separate Laravel admin auth, no Firebase mobile login; rate limit, no sensitive leakage.",
+      "states": [
+        "validation",
+        "pending",
+        "error",
+        "authExpired"
+      ],
+      "uiQaIds": [
+        "UI-QA-07",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Token mobile tidak bisa masuk panel. Jangan tampilkan credential/token.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Email admin*"
+        },
+        {
+          "kind": "field",
+          "text": "Password*"
+        },
+        {
+          "kind": "button",
+          "text": "Masuk"
+        },
+        {
+          "kind": "info",
+          "text": "Sesi terpisah dari akun mobile"
+        },
+        {
+          "kind": "info",
+          "text": "Percobaan login dibatasi"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-10",
+      "platform": "web",
+      "title": "Dashboard global",
+      "flow": "AF-01",
+      "prdRequirements": "ADM-02",
+      "layoutPattern": "dashboard",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C18",
+        "C19"
+      ],
+      "destinations": [
+        "A-20",
+        "A-32",
+        "A-35",
+        "A-37",
+        "A-40",
+        "A-41",
+        "A-42",
+        "A-43",
+        "A-60",
+        "A-61"
+      ],
+      "fieldAndContextContract": "Period/user/platform filters, aggregates/global status",
+      "interactionAcceptance": "Drilldown preserves context; metrics definitions server; no fake data/credentials.",
+      "states": [
+        "loading",
+        "empty",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-08",
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Agregat ilustratif; filter dan drill-down konsisten. Definisi active 30 hari usulan.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Periode / Pengguna / Platform"
+        },
+        {
+          "kind": "metrics",
+          "text": "Users 125 / Aktif 98 / Transaksi 3.420 / Wallet 240"
+        },
+        {
+          "kind": "metrics",
+          "text": "Utang 36 / Piutang 41 / Tagihan 180 / Maintenance OFF"
+        },
+        {
+          "kind": "chart",
+          "text": "Aktivitas transaksi per bulan"
+        },
+        {
+          "kind": "table",
+          "text": "Modul,Status,Aksi~Users,98 aktif,Lihat detail~Tagihan,24 belum lunas,Lihat detail"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-20",
+      "platform": "web",
+      "title": "Daftar pengguna",
+      "flow": "AF-02",
+      "prdRequirements": "ADM-03",
+      "layoutPattern": "table",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C09",
+        "C12",
+        "C14",
+        "C19"
+      ],
+      "destinations": [
+        "A-21"
+      ],
+      "fieldAndContextContract": "Search email/ID, status, plan; provision email* identity*",
+      "interactionAcceptance": "Global list, choose owner explicitly, provision/reset via Firebase safe lifecycle.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "validation",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Detail A-21; provisioning sah lewat Firebase. Scope global, status filter.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Cari email atau ID / Status / Plan"
+        },
+        {
+          "kind": "button",
+          "text": "+ Tambah pengguna"
+        },
+        {
+          "kind": "table",
+          "text": "User,Email,Status,Paket,Aksi~U001,arib@example.com,Aktif,Free,Detail~U002,dina@example.com,Suspended,Free,Detail~U003,budi@example.com,Aktif,Free,Detail"
+        },
+        {
+          "kind": "info",
+          "text": "Pagination · 1–3 dari 125 pengguna"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-21",
+      "platform": "web",
+      "title": "Detail pengguna & lifecycle",
+      "flow": "AF-02",
+      "prdRequirements": "ADM-03/04/09",
+      "layoutPattern": "detailForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C08",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-20",
+        "A-30",
+        "A-32",
+        "A-35",
+        "A-37",
+        "A-52"
+      ],
+      "fieldAndContextContract": "Selected owner ID, identity, account status, plan, prefs and related data",
+      "interactionAcceptance": "Provision/edit/suspend/activate/reset/delete with impact reason, reauth policy; context passed to related data.",
+      "states": [
+        "loading",
+        "error",
+        "confirm",
+        "conflict",
+        "pending"
+      ],
+      "uiQaIds": [
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Provision, update, suspend, activate dan delete mengikuti lifecycle yang disetujui; password tidak dapat dibaca.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "metrics",
+          "text": "Status Aktif / Plan Free / Wallet 2 / UID firebase-ref"
+        },
+        {
+          "kind": "tabs",
+          "text": "Profil / Finance / Preferences / Entitlement"
+        },
+        {
+          "kind": "field",
+          "text": "Email = arib@example.com"
+        },
+        {
+          "kind": "field",
+          "text": "Status identitas = Verified"
+        },
+        {
+          "kind": "field",
+          "text": "Nama pengguna = Arib"
+        },
+        {
+          "kind": "actions",
+          "text": "Simpan / Reset aman / Suspend / Aktifkan / Hapus"
+        },
+        {
+          "kind": "info",
+          "text": "Konfirmasi owner, dampak & alasan sebelum tindakan destruktif"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-30",
+      "platform": "web",
+      "title": "Wallets",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, WAL-01–05",
+      "layoutPattern": "tableForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-31",
+        "A-21"
+      ],
+      "fieldAndContextContract": "Owner*, wallet type/status filters; create metadata/opening/date; transfer/adjust forms",
+      "interactionAcceptance": "Owner immutable for edit; same service as M-42/43/44; archive retains ledger.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "validation",
+        "confirm",
+        "pending",
+        "error",
+        "conflict"
+      ],
+      "uiQaIds": [
+        "UI-QA-08",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Detail histori dan form domain M-42–44, owner mandatory. Tidak edit saldo turunan.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Owner / Tipe / Aktif atau arsip"
+        },
+        {
+          "kind": "button",
+          "text": "+ Wallet"
+        },
+        {
+          "kind": "table",
+          "text": "Owner,Wallet,Tipe,Saldo,Aksi~U001,BCA,Bank,Rp 4.000.000,Detail~U001,Tunai,Cash,Rp 1.250.000,Detail"
+        },
+        {
+          "kind": "detail",
+          "text": "Owner U001 • BCA = Rp 4.000.000"
+        },
+        {
+          "kind": "actions",
+          "text": "Edit metadata / Transfer / Adjust / Arsip / Aktifkan kembali"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-31",
+      "platform": "web",
+      "title": "Ledger, transfer & adjustment",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, BR-01–04",
+      "layoutPattern": "tableReview",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-30",
+        "A-32",
+        "A-38"
+      ],
+      "fieldAndContextContract": "Owner*, ledger/source reference, before/after, reason*, effective date",
+      "interactionAcceptance": "No direct ledger-leg delete; transfer/adjust through source atomically; audit.",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "confirm",
+        "conflict",
+        "pending"
+      ],
+      "uiQaIds": [
+        "UI-QA-11",
+        "UI-QA-13"
+      ],
+      "wireframeNotes": "Tidak hapus ledger leg sendiri, koreksi source atomik. Sesuaikan saldo dan audit.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Owner / Wallet / Tipe mutasi / Tanggal"
+        },
+        {
+          "kind": "table",
+          "text": "Ref,Owner,Mutasi,Nominal,Sumber~L001,U001,Debit transfer,−500.000,T001~L002,U001,Kredit transfer,+500.000,T001~L003,U001,Fee transfer,−2.500,T001"
+        },
+        {
+          "kind": "detail",
+          "text": "Sumber T001 • kedua kaki + fee"
+        },
+        {
+          "kind": "actions",
+          "text": "Buka sumber / Koreksi / Reverse"
+        },
+        {
+          "kind": "info",
+          "text": "Preview saldo sebelum/sesudah + alasan"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-32",
+      "platform": "web",
+      "title": "Transactions",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, TRX-01–03",
+      "layoutPattern": "tableForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19",
+        "C20"
+      ],
+      "destinations": [
+        "A-31",
+        "A-37",
+        "A-38"
+      ],
+      "fieldAndContextContract": "Owner*, period/type/wallet/category; transaction fields same M-22",
+      "interactionAcceptance": "Create/edit/void manual; linked source redirect; reconcile and audit.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "validation",
+        "confirm",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Koreksi linked lewat sumber; perubahan laporan dan saldo bersama; audit.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Owner / Periode / Tipe / Wallet / Kategori"
+        },
+        {
+          "kind": "button",
+          "text": "+ Transaksi"
+        },
+        {
+          "kind": "table",
+          "text": "Ref,Owner,Tipe,Kategori,Nominal,Aksi~TX01,U001,Expense,Anak,125.000,Detail~TX02,U001,Income,Gaji,8.500.000,Detail~TX03,U002,Linked bill,Listrik,150.000,Sumber"
+        },
+        {
+          "kind": "actions",
+          "text": "Edit manual / Void / Buka sumber"
+        },
+        {
+          "kind": "info",
+          "text": "Form owner, tipe, kategori, wallet, tanggal, merchant, catatan"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "receiptRule": "Manual income/expense only; one optional private image; saved transaction independent of upload; retry/replace/delete audited."
+    },
+    {
+      "id": "A-33",
+      "platform": "web",
+      "title": "Categories",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, TRX-04",
+      "layoutPattern": "tableForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19",
+        "C20"
+      ],
+      "destinations": [
+        "A-32",
+        "A-21"
+      ],
+      "fieldAndContextContract": "Owner*, type/status/default-custom, category name*",
+      "interactionAcceptance": "Default versus custom policy D-14, archive retains history; no cross-user leak.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "validation",
+        "confirm",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-10",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Aturan perubahan default vs custom dan merge belum final, tidak bocorkan histori.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Owner / Tipe / Default-custom / Status"
+        },
+        {
+          "kind": "button",
+          "text": "+ Kategori"
+        },
+        {
+          "kind": "table",
+          "text": "Owner,Nama,Tipe,Asal,Status,Aksi~U001,Makanan,Expense,Default,Aktif,Edit~U001,Popok,Expense,Custom,Aktif,Edit~U002,Gaji,Income,Default,Aktif,Detail"
+        },
+        {
+          "kind": "actions",
+          "text": "Buat / Edit / Arsip"
+        },
+        {
+          "kind": "info",
+          "text": "Nama historis tetap pada transaksi"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy",
+      "receiptRule": "Manual income/expense only; one optional private image; saved transaction independent of upload; retry/replace/delete audited.",
+      "categoryIconRule": "Required icon_key whitelist; picker/tag default; persists across rename/archive."
+    },
+    {
+      "id": "A-34",
+      "platform": "web",
+      "title": "Merchants",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, TRX-05",
+      "layoutPattern": "tableReview",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-32",
+        "A-21"
+      ],
+      "fieldAndContextContract": "Owner*, merchant search, selected record, reason*",
+      "interactionAcceptance": "Personal merchant history; rename/merge D-14; no global marketplace or unapproved mutation.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "confirm",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Merchant personal, tidak ada global marketplace. Rename/merge policy D-14 belum final.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Owner / Cari nama"
+        },
+        {
+          "kind": "table",
+          "text": "Owner,Merchant,Penggunaan,Aksi~U001,Indomaret,12,Detail~U001,Warung Madura,8,Detail~U002,Alfamart,3,Detail"
+        },
+        {
+          "kind": "detail",
+          "text": "Owner U001 • riwayat penggunaan"
+        },
+        {
+          "kind": "actions",
+          "text": "Koreksi melalui domain / Lihat transaksi"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-35",
+      "platform": "web",
+      "title": "Debts & receivables",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, DEB-01–04",
+      "layoutPattern": "tableForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-31",
+        "A-38",
+        "A-21"
+      ],
+      "fieldAndContextContract": "Owner*, loan type/status/due, loan and payment fields same M-52/53",
+      "interactionAcceptance": "New/existing, principal vs expense, partial/paid rules; correct source and audit.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "validation",
+        "confirm",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-09",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Form baru/lama, pokok, wallet bila baru, tanggal, tempo; pembayaran <= sisa, pokok bukan income/expense.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Owner / Jenis / Status / Tempo"
+        },
+        {
+          "kind": "button",
+          "text": "+ Loan"
+        },
+        {
+          "kind": "table",
+          "text": "Owner,Pihak,Jenis,Pokok,Sisa,Status~U001,Dina,Piutang,1.000.000,600.000,Partial~U001,Budi,Utang,600.000,600.000,Open"
+        },
+        {
+          "kind": "detail",
+          "text": "U001 • Dina • penerimaan 400.000"
+        },
+        {
+          "kind": "actions",
+          "text": "Edit / Bayar / Koreksi / Histori"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-36",
+      "platform": "web",
+      "title": "Bill schedules",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, BIL-01–02/08",
+      "layoutPattern": "tableForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-37",
+        "A-21"
+      ],
+      "fieldAndContextContract": "Owner*, schedule type/period/status, fields same M-62",
+      "interactionAcceptance": "Create/future edit/pause/end; no historic overwrite; audit.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "validation",
+        "confirm",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-09",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Jadwal unik per periode, histori pembayaran tetap.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Owner / Tipe / Aktif / Periode"
+        },
+        {
+          "kind": "button",
+          "text": "+ Jadwal"
+        },
+        {
+          "kind": "table",
+          "text": "Owner,Nama,Tipe,Nominal,Status~U001,Wi-Fi,Recurring,350.000,Aktif~U001,SPayLater,Installment,Dinamis,Aktif~U002,Listrik,Recurring,Dinamis,Paused"
+        },
+        {
+          "kind": "actions",
+          "text": "Buat / Edit periode berikut / Pause / Akhiri"
+        },
+        {
+          "kind": "info",
+          "text": "Form tipe, mulai, nominal, tempo, jumlah periode dan link utang"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-37",
+      "platform": "web",
+      "title": "Occurrences & installments",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, BIL-03–09",
+      "layoutPattern": "tableReview",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-38",
+        "A-36",
+        "A-35"
+      ],
+      "fieldAndContextContract": "Owner*, selected occurrence, period, payment method/allocation/actual/wallet/date or matched transaction",
+      "interactionAcceptance": "Pay/link/reverse/early payoff same M-63/66; no double debit; audit and completion rules.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "validation",
+        "confirm",
+        "pending",
+        "conflict",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-09",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "No extra debit for existing link; cicilan completed hanya jika semua lunas.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Owner / Bulan / Status / Schedule"
+        },
+        {
+          "kind": "table",
+          "text": "Owner,Tagihan,Periode,Nominal,Status~U001,SPayLater,Jan 1/6,150.000,Paid~U001,SPayLater,Feb 2/6,120.000,Unpaid~U001,SPayLater,Mar 3/6,Unknown,Unpaid"
+        },
+        {
+          "kind": "actions",
+          "text": "Bayar / Link existing / Koreksi / Pelunasan dini"
+        },
+        {
+          "kind": "detail",
+          "text": "1 dari 6 lunas • periode 2/6"
+        },
+        {
+          "kind": "info",
+          "text": "Unknown bukan nol, review alokasi dan wallet"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-38",
+      "platform": "web",
+      "title": "Payment detail",
+      "flow": "AF-03",
+      "prdRequirements": "ADM-04, BR-03/09",
+      "layoutPattern": "detailReview",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-31",
+        "A-37",
+        "A-35"
+      ],
+      "fieldAndContextContract": "Owner*, payment reference, allocations/source, reason*",
+      "interactionAcceptance": "Review before/after, reverse/correct source; manual linked txn not automatically deleted.",
+      "states": [
+        "loading",
+        "error",
+        "confirm",
+        "conflict",
+        "pending"
+      ],
+      "uiQaIds": [
+        "UI-QA-09",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "Tidak overwrite paid atau debit dua kali. Reverse link manual tidak otomatis delete transaksi.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "metrics",
+          "text": "Owner U001 / Payment P001 / Nominal 150.000 / Status Paid"
+        },
+        {
+          "kind": "detail",
+          "text": "Wallet BCA • sumber occurrence Jan 1/6"
+        },
+        {
+          "kind": "table",
+          "text": "Alokasi,Nominal,Sumber~OCC01,150.000,TX03"
+        },
+        {
+          "kind": "field",
+          "text": "Alasan koreksi*"
+        },
+        {
+          "kind": "actions",
+          "text": "Lihat ledger / Reverse / Koreksi"
+        },
+        {
+          "kind": "info",
+          "text": "Preview before/after dan relasi pinjaman/tagihan"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-40",
+      "platform": "web",
+      "title": "Remote configuration",
+      "flow": "AF-04",
+      "prdRequirements": "ADM-05",
+      "layoutPattern": "configForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "A-60"
+      ],
+      "fieldAndContextContract": "Scope*, registered config key*, typed value*, registration toggle; reason* publish",
+      "interactionAcceptance": "Draft/preview/validate/publish/rollback confirmation; no arbitrary code; active state from backend.",
+      "states": [
+        "loading",
+        "validation",
+        "confirm",
+        "pending",
+        "conflict",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Config tidak menjalankan kode bebas atau membuat fitur baru. Audit publish/rollback.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Scope Global / Platform Android"
+        },
+        {
+          "kind": "table",
+          "text": "Key,Tipe,Value,Aksi~registration.enabled,Boolean,true,Edit~app.message,String,Selamat datang,Edit~default.locale,String,id,Edit"
+        },
+        {
+          "kind": "field",
+          "text": "Key terdaftar / Value"
+        },
+        {
+          "kind": "actions",
+          "text": "Preview / Publish / Rollback"
+        },
+        {
+          "kind": "info",
+          "text": "Validasi schema, perubahan efektif saat refresh"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-41",
+      "platform": "web",
+      "title": "Maintenance mode",
+      "flow": "AF-05",
+      "prdRequirements": "ADM-06",
+      "layoutPattern": "configForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C08",
+        "C11",
+        "C14",
+        "C16",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "A-60",
+        "A-10"
+      ],
+      "fieldAndContextContract": "Maintenance mode*, message* if on, optional start/end; reason*",
+      "interactionAcceptance": "Preview user gate and recovery; admin/bootstrap remain; publish validated, reversible.",
+      "states": [
+        "loading",
+        "validation",
+        "confirm",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "API enforcement protected; recovery/admin tetap aktif. Tidak menghapus data.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "metrics",
+          "text": "Status OFF / Scope Mobile"
+        },
+        {
+          "kind": "field",
+          "text": "Mode = OFF / ON"
+        },
+        {
+          "kind": "field",
+          "text": "Pesan pemeliharaan*"
+        },
+        {
+          "kind": "field",
+          "text": "Mulai / Selesai (opsional)"
+        },
+        {
+          "kind": "detail",
+          "text": "Preview mobile = Sedang dalam pemeliharaan"
+        },
+        {
+          "kind": "actions",
+          "text": "Preview / Konfirmasi publish"
+        },
+        {
+          "kind": "info",
+          "text": "Panel dan bootstrap tetap dapat diakses"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-42",
+      "platform": "web",
+      "title": "App versions",
+      "flow": "AF-06",
+      "prdRequirements": "ADM-07",
+      "layoutPattern": "configForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "A-60"
+      ],
+      "fieldAndContextContract": "Platform*, min/latest version*, update URL*, message optional; reason*",
+      "interactionAcceptance": "Validate version order per TDD, URL and force/optional preview; recovery remains.",
+      "states": [
+        "loading",
+        "validation",
+        "confirm",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Version comparison sesuai kontrak TDD; min <= latest; admin recovery.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Platform Android"
+        },
+        {
+          "kind": "field",
+          "text": "Minimum version* = 1.0.0"
+        },
+        {
+          "kind": "field",
+          "text": "Latest version* = 1.1.0"
+        },
+        {
+          "kind": "field",
+          "text": "Update URL* = URL store"
+        },
+        {
+          "kind": "field",
+          "text": "Pesan update"
+        },
+        {
+          "kind": "detail",
+          "text": "Di bawah minimum = Mandatory / di bawah latest = Optional"
+        },
+        {
+          "kind": "actions",
+          "text": "Preview / Publish"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-43",
+      "platform": "web",
+      "title": "Feature flags",
+      "flow": "AF-07",
+      "prdRequirements": "ADM-08",
+      "layoutPattern": "configForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "A-52",
+        "A-60"
+      ],
+      "fieldAndContextContract": "Existing feature key*, scope*, state*, reason*",
+      "interactionAcceptance": "Preview effect; flag off overrides plan mobile; history policy D-11; no data removal.",
+      "states": [
+        "loading",
+        "validation",
+        "confirm",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Tidak hapus histori; policy read feature disabled OPEN. Super Admin tetap support sesuai domain.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Global / Android / Cari feature"
+        },
+        {
+          "kind": "table",
+          "text": "Key,Scope,Enabled,Aksi~transaction.manage,Global,ON,Edit~report.basic,Android,ON,Edit~bill.manage,Global,ON,Edit"
+        },
+        {
+          "kind": "field",
+          "text": "Key existing / toggle / scope"
+        },
+        {
+          "kind": "actions",
+          "text": "Preview dampak / Publish"
+        },
+        {
+          "kind": "info",
+          "text": "Flag OFF mengalahkan entitlement mobile"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-44",
+      "platform": "web",
+      "title": "Announcements",
+      "flow": "AF-09",
+      "prdRequirements": "ADM-10",
+      "layoutPattern": "tableForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-60"
+      ],
+      "fieldAndContextContract": "Title*, sanitized message*, targeted scope*, active period* per policy; reason* publish",
+      "interactionAcceptance": "Draft/edit/preview/publish/archive only active targeted; no executable remote content.",
+      "states": [
+        "loading",
+        "empty",
+        "validation",
+        "confirm",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Target global/platform/user usulan; hanya aktif pada rentang waktu, sanitasi konten.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "button",
+          "text": "+ Pengumuman"
+        },
+        {
+          "kind": "table",
+          "text": "Judul,Target,Mulai,Akhir,Status~Maintenance,Android,28 Des,29 Des,Draft"
+        },
+        {
+          "kind": "field",
+          "text": "Judul / Pesan*"
+        },
+        {
+          "kind": "field",
+          "text": "Target / Rentang aktif"
+        },
+        {
+          "kind": "detail",
+          "text": "Preview tampilan mobile"
+        },
+        {
+          "kind": "actions",
+          "text": "Simpan draft / Preview / Publish / Arsip"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-50",
+      "platform": "web",
+      "title": "Plan management",
+      "flow": "AF-08",
+      "prdRequirements": "ADM-09",
+      "layoutPattern": "tableForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-51",
+        "A-52",
+        "A-60"
+      ],
+      "fieldAndContextContract": "Plan key*, name*, status; reason*",
+      "interactionAcceptance": "All MVP Free; plan metadata only, no checkout or billing; archive safeguards.",
+      "states": [
+        "loading",
+        "empty",
+        "validation",
+        "confirm",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Plan tambahan siap schema, bukan premium checkout. Tidak hapus histori saat assignment berubah.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "button",
+          "text": "+ Plan"
+        },
+        {
+          "kind": "table",
+          "text": "Plan,Nama,Status,User,Aksi~free,Free,Aktif,125,Detail"
+        },
+        {
+          "kind": "field",
+          "text": "Plan key* / Nama* / Status"
+        },
+        {
+          "kind": "actions",
+          "text": "Mapping fitur / Simpan / Arsip"
+        },
+        {
+          "kind": "info",
+          "text": "Semua fitur MVP tersedia di Free, belum ada billing"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-51",
+      "platform": "web",
+      "title": "Feature mapping",
+      "flow": "AF-08",
+      "prdRequirements": "ADM-09",
+      "layoutPattern": "tableForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-50",
+        "A-52",
+        "A-60"
+      ],
+      "fieldAndContextContract": "Plan*, registered feature key*, enabled*, quota if defined; reason*",
+      "interactionAcceptance": "Preview mapping; no commercial quota MVP; key existing, validate and audit.",
+      "states": [
+        "loading",
+        "empty",
+        "validation",
+        "confirm",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Feature key existing; kuota komersial tidak membatasi MVP saat personal launch.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Plan Free / Feature key"
+        },
+        {
+          "kind": "table",
+          "text": "Feature key,Enabled,Quota,Aksi~transaction.manage,ON,Unlimited,Edit~wallet.multiple,ON,Unlimited,Edit~debt.manage,ON,Unlimited,Edit~bill.manage,ON,Unlimited,Edit~report.basic,ON,Unlimited,Edit"
+        },
+        {
+          "kind": "actions",
+          "text": "Tambah key / Edit mapping / Preview / Publish"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-52",
+      "platform": "web",
+      "title": "User entitlement",
+      "flow": "AF-08",
+      "prdRequirements": "ADM-09",
+      "layoutPattern": "configForm",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "A-20",
+        "A-51",
+        "A-43",
+        "A-60"
+      ],
+      "fieldAndContextContract": "Owner*, assigned plan*, feature override optional, reason*",
+      "interactionAcceptance": "Show effective result with gate/flag/plan/override source; D-11 precedence; all MVP Free; admin global.",
+      "states": [
+        "loading",
+        "validation",
+        "confirm",
+        "pending",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-12"
+      ],
+      "wireframeNotes": "Urutan detail TDD. API enforce; admin tidak terikat paket pengguna.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Owner* = U001 Arib"
+        },
+        {
+          "kind": "field",
+          "text": "Assigned plan = Free"
+        },
+        {
+          "kind": "table",
+          "text": "Feature,Plan,Flag,Override,Effective~bill.manage,ON,ON,None,Allowed~report.basic,ON,ON,None,Allowed"
+        },
+        {
+          "kind": "field",
+          "text": "Override (opsional) / alasan"
+        },
+        {
+          "kind": "actions",
+          "text": "Preview effective access / Simpan"
+        },
+        {
+          "kind": "info",
+          "text": "Effective gate account/system/version → flag → plan/override"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-60",
+      "platform": "web",
+      "title": "Audit trail",
+      "flow": "AF-10",
+      "prdRequirements": "ADM-11",
+      "layoutPattern": "table",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C09",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-61"
+      ],
+      "fieldAndContextContract": "Actor, owner, entity/action/date filters; audit event ID and reason/diff",
+      "interactionAcceptance": "Read-only detail, secure before/after and request ID; no edit/delete or secrets.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "error",
+        "forbidden"
+      ],
+      "uiQaIds": [
+        "UI-QA-13"
+      ],
+      "wireframeNotes": "Tidak edit/hapus audit melalui CRUD normal; rahasia tidak tercatat.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "filters",
+          "text": "Actor / Owner / Entity / Action / Date"
+        },
+        {
+          "kind": "table",
+          "text": "Time,Actor,Target,Action,Reason~26 Des 10:00,Admin A,U001,Adjustment,Rekonsiliasi~26 Des 11:00,Admin A,Config,Publish,Maintenance"
+        },
+        {
+          "kind": "detail",
+          "text": "Event ID • before/after • request ID • reason"
+        },
+        {
+          "kind": "info",
+          "text": "Read-only • audit sensitive read dan mutation"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-61",
+      "platform": "web",
+      "title": "Health & errors",
+      "flow": "AF-10",
+      "prdRequirements": "ADM-12",
+      "layoutPattern": "table",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C12",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-60"
+      ],
+      "fieldAndContextContract": "Health, time/severity/module/request ID filters",
+      "interactionAcceptance": "Sanitized diagnostics, correlate request; no raw payload; recovery via supported action.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "error"
+      ],
+      "uiQaIds": [
+        "UI-QA-13"
+      ],
+      "wireframeNotes": "Tidak tampilkan token, password, raw payload sensitif; recovery melalui domain/config.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "metrics",
+          "text": "API Healthy / Database Healthy / Bootstrap Healthy / Errors 2"
+        },
+        {
+          "kind": "filters",
+          "text": "Time / Severity / Request ID"
+        },
+        {
+          "kind": "table",
+          "text": "Request ID,Module,Result,Time~REQ-001,Wallet,Validation error,10:05~REQ-002,Bills,Conflict,11:02"
+        },
+        {
+          "kind": "detail",
+          "text": "Sanitized error / request correlation"
+        },
+        {
+          "kind": "actions",
+          "text": "Refresh / Lihat detail"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-70",
+      "platform": "web",
+      "title": "Admin account",
+      "flow": "AF-01",
+      "prdRequirements": "ADM-01",
+      "layoutPattern": "settings",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C07",
+        "C14",
+        "C16",
+        "C17",
+        "C19"
+      ],
+      "destinations": [
+        "A-00"
+      ],
+      "fieldAndContextContract": "Authenticated admin account and session status",
+      "interactionAcceptance": "Logout and security actions per TDD; no impersonation/password exposure.",
+      "states": [
+        "loading",
+        "error",
+        "confirm"
+      ],
+      "uiQaIds": [
+        "UI-QA-07",
+        "UI-QA-11"
+      ],
+      "wireframeNotes": "MFA sesuai TDD, logout revoke sesi; no impersonation or password exposure.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "field",
+          "text": "Admin = Super Admin"
+        },
+        {
+          "kind": "field",
+          "text": "Email = admin@example.com"
+        },
+        {
+          "kind": "detail",
+          "text": "Sesi aktif • role global"
+        },
+        {
+          "kind": "actions",
+          "text": "Kelola keamanan / Keluar"
+        },
+        {
+          "kind": "info",
+          "text": "Admin authentication terpisah dari Firebase user"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    },
+    {
+      "id": "A-90",
+      "platform": "web",
+      "title": "System states",
+      "flow": "AF-01–10",
+      "prdRequirements": "BR-10/ADM-11",
+      "layoutPattern": "system",
+      "componentIds": [
+        "C02",
+        "C03",
+        "C04",
+        "C14",
+        "C16",
+        "C19"
+      ],
+      "destinations": [
+        "A-00",
+        "A-10"
+      ],
+      "fieldAndContextContract": "Context safe state and recovery",
+      "interactionAcceptance": "Empty/loading/validation/conflict/forbidden; no final success until commit; mobile maintenance does not block admin.",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "validation",
+        "conflict",
+        "error",
+        "forbidden",
+        "authExpired"
+      ],
+      "uiQaIds": [
+        "UI-QA-06",
+        "UI-QA-07",
+        "UI-QA-13"
+      ],
+      "wireframeNotes": "Draft bertahan, audit dan idempotency; preview destruktif dengan owner dan alasan.",
+      "illustrativeVisualBlocks": [
+        {
+          "kind": "info",
+          "text": "Loading / empty / filtered no results"
+        },
+        {
+          "kind": "detail",
+          "text": "Konflik data = refresh dan review ulang"
+        },
+        {
+          "kind": "detail",
+          "text": "Validasi = field error"
+        },
+        {
+          "kind": "detail",
+          "text": "Forbidden = safe message, tidak bocor data"
+        },
+        {
+          "kind": "detail",
+          "text": "Maintenance mobile ON = admin tetap aktif"
+        },
+        {
+          "kind": "actions",
+          "text": "Retry / Kembali / Login ulang"
+        },
+        {
+          "kind": "info",
+          "text": "No success hingga server commit"
+        }
+      ],
+      "iconRule": "C19; icon-registry.json; semantic icon + accessible label; fallback for missing legacy"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# Status pengembangan CAKAR
+
+**Fase aktif B01 — Identitas dan kontrol aplikasi.** Product Owner meminta pengujian perangkat fisik B00 dilewati dan pekerjaan diteruskan. Bukti emulator dipakai untuk kelanjutan implementasi lokal. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
+
+| Tugas | Status | Bukti |
+|---|---|---|
+| B00-001 | Approved | Audit dokumen dan lingkungan diterima. |
+| B00-002 | Approved | Flutter 3.50.4, Dart 3.14.4, JDK mobile 25 dan Android SDK 36 diverifikasi pada setup. |
+| B00-003 | Approved | Laravel/Filament bootstrap, build Vite dan tes fondasi. Panel admin fail-closed. |
+| B00-004 | Approved | Empat APK debug dapat dipasang berdampingan dan diluncurkan pada AVD Android 8.0 (API 26). ID paket berbeda; compile/target API 36. |
+| B00-005 | Approved | Kedua repo memiliki status, traceability dan checkpoint terpisah. |
+| B00-006 | Terverifikasi, penerimaan akhir arsitek tertunda | PostgreSQL 17.11, 41 migrasi dan 40 tabel pada tiap skema. Rollback/reapply hanya di cakar_test. 15 integrasi/88 assertion dan 4 smoke/12 assertion lulus pada checkpoint backend. |
+| B00-007 | Emulator lulus; uji fisik dikecualikan untuk B00 | Format/analyze dan 6 tes lokal lulus. Dua tes integrasi lulus pada masing-masing emulator API 26 dan API 37. APK debug `id.cakar.app.local` (min API 26; compile/target 36) berhasil diinstal dan diluncurkan di kedua emulator. |
+| B00-008 | Terverifikasi lokal | Redocly OAS 3.1, 70 operasi, cakupan backlog dan 5 validasi contoh lulus. Hash snapshot cocok dengan backend. |
+| B00-009 | Kelanjutan lokal diizinkan PO | Uji perangkat fisik B00 dikecualikan. Penerimaan akhir B00-006 oleh Software Architect masih terbuka. |
+| B01-001 | Login/MFA lulus dengan admin sintetis; Console tetap terkunci | Migrasi recovery ke-42 sudah dijalankan pada kedua target CAKAR. PostgreSQL uji meluluskan login/TOTP/logout, kode recovery sekali pakai, konkurensi, dan ACL. |
+| B01-002 | Firebase Development dan API terverifikasi | Token Email/Password nyata diterima untuk profil di `cakar_test`. Akses ditolak setelah identitas dinonaktifkan. UID sintetis dan fixture dibersihkan. APK dev dibangun. Login, provisioning, dan logout lulus pada emulator Android API 26 dengan Auth Emulator dan Laravel. |
+| B01-003 | Gate, entitlement baca, dan seed referensi terverifikasi | Widget gate lulus untuk maintenance, pembaruan wajib dan pembaruan opsional. Login, provisioning dan logout lulus kembali pada AVD API 26. Console aktual terkunci. Console untuk feature flag dan pemetaan fitur paket lulus di `cakar_test`. Metadata paket, penugasan pengguna, override dan kuota numerik masih terbuka. |
+| B01-004 | Provisioning API terverifikasi | Pembuatan profil, kategori, preferensi, dan paket Free bersifat atomik dan dapat diulang. Onboarding wallet mengikuti B02. |
+| B01-005 | Terbuka | Konfirmasi/reauth, penonaktifan, retry queue, purge finansial dan media serta replay tombstone saat restore perlu bukti terpisah. |
+
+## Bukti yang masih tertunda
+
+- **Berikutnya:** lengkapi metadata paket, penugasan dan override pengguna, alur penghapusan, serta uji Flutter `dev` melalui endpoint HTTPS Development. Akses tambahan untuk `cakar_local_app`, aktivasi admin nyata, serta akses worker purge memerlukan persetujuan eksplisit.
+- **Mobile:** uji visual perangkat fisik B00 dilewati. Narasi dan urutan fokus TalkBack, signing produksi, dan pengujian APK personal tetap mengikuti gate rilis.
+- **Backend:** Console aktual masih terkunci. Hak profil, entitlement, dan provisioning tambahan diberikan hanya di `cakar_test`. Queue purge dan R2 belum diverifikasi. ACL database luar CAKAR berada di luar cakupan.
+- **Kontrak:** tes endpoint aktual dan parsing DTO dilakukan per fitur; OAS v1.0.0 masih baseline. Pemeriksaan contoh saat ini mewakili alur terpilih. Runtime auth/revocation dan kontrak lengkap diverifikasi saat implementasi.
+- **Rilis:** seluruh QA MVP termasuk restore drill memerlukan bukti. Pemeriksaan perangkat, provider dan batas layanan tetap terlihat di review gate. Layanan domain keuangan belum aktif.
+
+## Bukti Android B00-007
+
+- Android 8.0.0 API 26, AVD `CAKAR_API_26`, image Google APIs x86_64 revisi 16. Android API 37, AVD `Medium_Phone_API_37.0`, image Google Play x86_64.
+- Suite `integration_test/foundation_android_test.dart` menjalankan entrypoint flavor local. Di setiap emulator, kedua skenario lulus, yaitu Indonesia/terang/1× dan Inggris/gelap/2×. Suite memeriksa label semantik, teks, skala dan tema melalui dispatcher tes.
+- Empat APK debug hadir bersamaan pada AVD API 26. `adb install`, `am start -W`, hierarki UI dan inventaris package manager mengonfirmasi bootstrap untuk `id.cakar.app.local`, `id.cakar.app.dev`, `id.cakar.app.staging` dan `id.cakar.app`.
+- Peluncuran APK reguler via ADB terverifikasi di kedua emulator. Hierarki aksesibilitas Android menampilkan judul, subjudul dan label ikon. Tema gelap juga diperiksa secara visual setelah mengganti mode malam Android pada API 37. TalkBack terdeteksi pada emulator API 37. Narasi dan urutan fokus lewat TalkBack serta perangkat fisik belum diuji.
+
+## Bukti B01-001
+
+Composer validate, Pint dan Larastan lulus. Suite backend lulus 10 tes dan 55 assertion dengan provider admin sintetis dan database default dinonaktifkan. Pemeriksaan meliputi HTTPS/cookie, isolasi identitas web dan admin, penyimpanan kredensial, login TOTP, rotasi sesi, dan penolakan sesi usang. Recovery sekali pakai, persaingan dua sesi dan ACL lulus di PostgreSQL uji. Akses Console aktual tetap dinonaktifkan.
+
+## Quality gate backend
+
+Larastan 3.16.0 dan PHPStan 2.4.1 ditambahkan hanya untuk development. `composer analyse` lulus pada level 5 dengan database dinonaktifkan. PHP lint lulus pada 68 file. Carbon diperbarui dari 3.16.1 ke 3.17.0; `composer audit --locked` tidak menemukan advisory setelah pembaruan. Uji regresi setelah perubahan dependensi meluluskan 4 smoke test (12 assertion) dan 15 tes PostgreSQL (88 assertion) di `cakar_test`.
+
+## Checkpoint terverifikasi
+
+- Backend B00-006 `c61a1ef1e74e3d23306f0cd77e862e90fe0b1a85` pada origin `chore/b00-006-database-foundation`.
+- Mobile B00-005 `dab0b60401fb58838c35000d66572434a40c014c` pada origin `chore/b00-005-foundation`.
+- Checkpoint workflow B00 lokal adalah `051cd9705e3888c701ffd7551e371a87557e0341` (backend) dan `39798d7de7bd3b9f9229d2ae01b39cd47aa46724` (mobile).
+- Branch kerja B01 lokal adalah `feat/b01-admin-identity` (backend) dan `feat/b01-mobile-authentication` (mobile). Gunakan `git log -1 --format='%H %s'` pada branch terkait untuk hash terkini.

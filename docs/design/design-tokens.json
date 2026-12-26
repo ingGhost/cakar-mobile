@@ -1,0 +1,265 @@
+{
+  "name": "CAKAR",
+  "version": "1.0",
+  "brand": {
+    "graphite": "#222B2A",
+    "teal": "#43D1AC",
+    "mint": "#ECF7F3",
+    "ink": "#162D2A"
+  },
+  "light": {
+    "background": "#F7FAF9",
+    "surface": "#FFFFFF",
+    "surfaceTint": "#ECF7F3",
+    "primary": "#222B2A",
+    "accent": "#43D1AC",
+    "text": "#162D2A",
+    "textSecondary": "#526662",
+    "border": "#DCE8E4",
+    "onPrimary": "#FFFFFF",
+    "onAccent": "#162D2A",
+    "accentText": "#08745C",
+    "income": "#127149",
+    "expense": "#B83F44",
+    "warning": "#8B5C0B",
+    "transfer": "#3565A8"
+  },
+  "dark": {
+    "background": "#111B1A",
+    "surface": "#222B2A",
+    "surfaceTint": "#193933",
+    "primary": "#43D1AC",
+    "accent": "#43D1AC",
+    "text": "#ECF7F3",
+    "textSecondary": "#B7C9C3",
+    "border": "#3A4C48",
+    "onPrimary": "#162D2A",
+    "onAccent": "#162D2A",
+    "accentText": "#43D1AC",
+    "income": "#75E2B0",
+    "expense": "#FFB1B2",
+    "warning": "#F1C475",
+    "transfer": "#9EC3FF"
+  },
+  "typography": {
+    "heading": "Manrope",
+    "body": "Inter",
+    "weightRegular": 400,
+    "weightBold": 700,
+    "display": 32,
+    "h1": 24,
+    "h2": 20,
+    "h3": 16,
+    "bodySize": 14,
+    "bodyLarge": 16,
+    "caption": 12
+  },
+  "radius": {
+    "small": 8,
+    "medium": 12,
+    "large": 16,
+    "card": 20
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48
+  ],
+  "touchTargetMin": 48,
+  "sourceBrandVersion": "1.0",
+  "status": "proposed implementation spec; preserves approved brand values",
+  "typographyScale": {
+    "display": {
+      "family": "Manrope",
+      "weight": 700,
+      "mobile": [
+        32,
+        40
+      ],
+      "web": [
+        32,
+        40
+      ]
+    },
+    "pageTitle": {
+      "family": "Manrope",
+      "weight": 700,
+      "mobile": [
+        24,
+        32
+      ],
+      "web": [
+        30,
+        38
+      ]
+    },
+    "sectionTitle": {
+      "family": "Manrope",
+      "weight": 700,
+      "mobile": [
+        20,
+        28
+      ],
+      "web": [
+        20,
+        28
+      ]
+    },
+    "cardTitle": {
+      "family": "Manrope",
+      "weight": 700,
+      "mobile": [
+        16,
+        24
+      ],
+      "web": [
+        16,
+        24
+      ]
+    },
+    "bodyLarge": {
+      "family": "Inter",
+      "weight": 400,
+      "mobile": [
+        16,
+        24
+      ],
+      "web": [
+        16,
+        24
+      ]
+    },
+    "body": {
+      "family": "Inter",
+      "weight": 400,
+      "mobile": [
+        14,
+        20
+      ],
+      "web": [
+        14,
+        20
+      ]
+    },
+    "emphasis": {
+      "family": "Inter",
+      "weight": 700,
+      "mobile": [
+        14,
+        20
+      ],
+      "web": [
+        14,
+        20
+      ]
+    },
+    "caption": {
+      "family": "Inter",
+      "weight": 400,
+      "mobile": [
+        12,
+        16
+      ],
+      "web": [
+        12,
+        18
+      ]
+    },
+    "amount": {
+      "family": "Manrope",
+      "weight": 700,
+      "mobile": [
+        32,
+        40
+      ],
+      "web": [
+        32,
+        40
+      ]
+    }
+  },
+  "geometry": {
+    "mobile": {
+      "pagePadding": 16,
+      "formGap": [
+        12,
+        16
+      ],
+      "cardPadding": 16,
+      "appBarMinHeight": 56,
+      "bottomNavMinHeight": 64,
+      "touchTargetMin": 48,
+      "iconSize": 24
+    },
+    "web": {
+      "pagePadding": [
+        24,
+        32
+      ],
+      "compactPagePadding": [
+        12,
+        16
+      ],
+      "cardPadding": [
+        16,
+        20
+      ],
+      "topBarHeight": 72,
+      "compactTopBarHeight": 64,
+      "sidebarWidth": 248,
+      "compactSidebarWidth": 210,
+      "contentMax": 1600,
+      "tableRowMinHeight": 48,
+      "buttonMinHeight": 40,
+      "touchTargetMin": 44,
+      "iconSize": 20,
+      "compactIconSize": 16,
+      "drawerWidth": [
+        480,
+        520
+      ],
+      "breakpoints": {
+        "sidebarDrawerMax": 730,
+        "singleColumnMax": 950,
+        "fullSidebarMin": 1200
+      }
+    },
+    "radiusExtensions": {
+      "sheet": 24,
+      "pill": 999
+    },
+    "motionMs": [
+      150,
+      250
+    ]
+  },
+  "fixedSurfaces": {
+    "graphiteCard": {
+      "background": "#222B2A",
+      "text": "#FFFFFF",
+      "secondaryText": "#B7C9C3",
+      "divider": "#3A4C48",
+      "income": "#75E2B0",
+      "expense": "#FFB1B2",
+      "accent": "#43D1AC",
+      "onAccent": "#162D2A"
+    },
+    "sidebar": {
+      "background": "#222B2A",
+      "text": "#ECF7F3",
+      "secondaryText": "#B7C9C3",
+      "activeBackground": "#193933",
+      "activeText": "#43D1AC"
+    }
+  },
+  "platformUnits": {
+    "mobile": "dp except typography sp",
+    "web": "px except responsive font sizing can use rem"
+  }
+}

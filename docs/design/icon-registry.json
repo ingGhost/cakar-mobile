@@ -1,0 +1,312 @@
+{
+  "version": "1.1",
+  "set": "Lucide outline adapter; validate library names at bootstrap",
+  "fallback": {
+    "category": "tag",
+    "wallet": "wallet",
+    "unknown": "circle-help"
+  },
+  "dimensions": {
+    "mobileDp": 24,
+    "webPx": 20,
+    "compactPx": 16,
+    "stroke": 2,
+    "minMobileTargetDp": 48
+  },
+  "groups": {
+    "wallet": {
+      "cash": "banknote",
+      "bank": "landmark",
+      "ewallet": "smartphone",
+      "other": "wallet"
+    },
+    "transaction": {
+      "income": "arrow-down-left",
+      "expense": "arrow-up-right",
+      "transfer": "arrow-left-right",
+      "adjustment": "sliders-horizontal",
+      "opening": "wallet",
+      "correction": "undo-2",
+      "fee": "percent"
+    },
+    "debt": {
+      "payable": "hand-coins",
+      "receivable": "coins",
+      "payment": "receipt",
+      "settled": "circle-check"
+    },
+    "bill": {
+      "recurring": "repeat",
+      "installment": "calendar-range",
+      "one-time": "calendar-days",
+      "wifi": "wifi",
+      "electricity": "zap",
+      "unknown": "circle-help"
+    },
+    "status": {
+      "unpaid": "circle",
+      "partial": "clock",
+      "paid": "circle-check",
+      "overdue": "alert-triangle",
+      "archived": "archive",
+      "paused": "pause-circle",
+      "cancelled": "circle-x",
+      "active": "circle-check",
+      "pending": "loader-circle",
+      "error": "alert-circle",
+      "offline": "wifi-off",
+      "maintenance": "wrench",
+      "locked": "lock",
+      "empty": "inbox",
+      "completed": "circle-check"
+    },
+    "nav": {
+      "home": "house",
+      "transactions": "list",
+      "quick": "plus",
+      "bills": "calendar-check",
+      "more": "ellipsis",
+      "reports": "chart-pie",
+      "wallets": "wallet",
+      "categories": "tags",
+      "merchants": "store",
+      "debts": "hand-coins",
+      "users": "users",
+      "plans": "layers",
+      "flags": "flag",
+      "config": "sliders-horizontal",
+      "audit": "clipboard-list",
+      "health": "activity",
+      "announcements": "megaphone",
+      "settings": "settings",
+      "profile": "user",
+      "reminders": "bell",
+      "security": "shield",
+      "language": "languages",
+      "theme": "moon"
+    },
+    "action": {
+      "add": "plus",
+      "edit": "pencil",
+      "delete": "trash-2",
+      "archive": "archive",
+      "restore": "archive-restore",
+      "search": "search",
+      "filter": "list-filter",
+      "back": "arrow-left",
+      "close": "x",
+      "save": "check",
+      "retry": "refresh-cw",
+      "view": "eye",
+      "hide": "eye-off",
+      "upload": "upload",
+      "camera": "camera",
+      "gallery": "image",
+      "attachment": "paperclip",
+      "logout": "log-out",
+      "download": "download",
+      "confirm": "check",
+      "link": "link",
+      "unlink": "unlink",
+      "calendar": "calendar-days",
+      "lock": "lock",
+      "help": "circle-help"
+    }
+  },
+  "categorySeeds": [
+    {
+      "type": "income",
+      "name": "Gaji",
+      "icon_key": "briefcase-business"
+    },
+    {
+      "type": "income",
+      "name": "Bonus",
+      "icon_key": "gift"
+    },
+    {
+      "type": "income",
+      "name": "Usaha/Freelance",
+      "icon_key": "store"
+    },
+    {
+      "type": "income",
+      "name": "Hadiah",
+      "icon_key": "gift"
+    },
+    {
+      "type": "income",
+      "name": "Bunga",
+      "icon_key": "percent"
+    },
+    {
+      "type": "income",
+      "name": "Lainnya",
+      "icon_key": "tag"
+    },
+    {
+      "type": "expense",
+      "name": "Makanan & Minuman",
+      "icon_key": "utensils"
+    },
+    {
+      "type": "expense",
+      "name": "Kebutuhan Rumah",
+      "icon_key": "house"
+    },
+    {
+      "type": "expense",
+      "name": "Kebutuhan Anak",
+      "icon_key": "baby"
+    },
+    {
+      "type": "expense",
+      "name": "Rokok",
+      "icon_key": "cigarette"
+    },
+    {
+      "type": "expense",
+      "name": "Transportasi",
+      "icon_key": "car"
+    },
+    {
+      "type": "expense",
+      "name": "Tagihan & Utilitas",
+      "icon_key": "zap"
+    },
+    {
+      "type": "expense",
+      "name": "Belanja",
+      "icon_key": "shopping-bag"
+    },
+    {
+      "type": "expense",
+      "name": "Kesehatan",
+      "icon_key": "heart-pulse"
+    },
+    {
+      "type": "expense",
+      "name": "Pendidikan",
+      "icon_key": "graduation-cap"
+    },
+    {
+      "type": "expense",
+      "name": "Hiburan",
+      "icon_key": "gamepad-2"
+    },
+    {
+      "type": "expense",
+      "name": "Biaya Admin & Bunga",
+      "icon_key": "percent"
+    },
+    {
+      "type": "expense",
+      "name": "Lainnya",
+      "icon_key": "tag"
+    }
+  ],
+  "allowedCategoryIconKeys": [
+    "activity",
+    "alert-circle",
+    "alert-triangle",
+    "archive",
+    "archive-restore",
+    "arrow-down-left",
+    "arrow-left",
+    "arrow-left-right",
+    "arrow-up-right",
+    "baby",
+    "banknote",
+    "bell",
+    "bike",
+    "book-open",
+    "briefcase",
+    "briefcase-business",
+    "bus",
+    "calendar-check",
+    "calendar-days",
+    "calendar-range",
+    "camera",
+    "car",
+    "chart-pie",
+    "check",
+    "cigarette",
+    "circle",
+    "circle-check",
+    "circle-dollar-sign",
+    "circle-help",
+    "circle-x",
+    "clipboard-list",
+    "clock",
+    "coffee",
+    "coins",
+    "credit-card",
+    "dog",
+    "download",
+    "droplets",
+    "ellipsis",
+    "eye",
+    "eye-off",
+    "flag",
+    "folder",
+    "fuel",
+    "gamepad-2",
+    "gift",
+    "graduation-cap",
+    "hand-coins",
+    "heart",
+    "heart-pulse",
+    "home",
+    "house",
+    "image",
+    "inbox",
+    "landmark",
+    "languages",
+    "laptop",
+    "layers",
+    "link",
+    "list",
+    "list-filter",
+    "loader-circle",
+    "lock",
+    "log-out",
+    "megaphone",
+    "moon",
+    "music",
+    "paperclip",
+    "pause-circle",
+    "pencil",
+    "percent",
+    "phone",
+    "pill",
+    "plane",
+    "plus",
+    "receipt",
+    "refresh-cw",
+    "repeat",
+    "search",
+    "settings",
+    "shield",
+    "shirt",
+    "shopping-bag",
+    "shopping-cart",
+    "sliders-horizontal",
+    "smartphone",
+    "store",
+    "tag",
+    "tags",
+    "trash-2",
+    "undo-2",
+    "unlink",
+    "upload",
+    "user",
+    "users",
+    "utensils",
+    "wallet",
+    "wifi",
+    "wifi-off",
+    "wrench",
+    "x",
+    "zap"
+  ]
+}

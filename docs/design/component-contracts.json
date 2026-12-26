@@ -1,0 +1,521 @@
+{
+  "version": "1.1",
+  "status": "review",
+  "components": [
+    {
+      "id": "C01",
+      "name": "AppShell / Navigation",
+      "logicalInputs": [
+        "activeDestination",
+        "navigationStack",
+        "enabledDestinations",
+        "routeContext"
+      ],
+      "visual": "mobile four tabs + central modal; admin sidebar/breadcrumb; auth views outside shell",
+      "states": [
+        "content",
+        "collapsed",
+        "locked",
+        "unauthorized"
+      ],
+      "behavior": "Back restores context; no tab for M-30; server guards; no private frame behind lock",
+      "qa": [
+        "UI-QA-01",
+        "UI-QA-05",
+        "UI-QA-07"
+      ]
+    },
+    {
+      "id": "C02",
+      "name": "Header / Toolbar",
+      "logicalInputs": [
+        "title",
+        "backAction",
+        "contextualActions",
+        "selectedPeriod"
+      ],
+      "visual": "appbar 56+ safe area; web topbar 72/64",
+      "states": [
+        "content",
+        "loading",
+        "disabled"
+      ],
+      "behavior": "Keep title visible; no unrelated actions; aria/TalkBack; filter state stable",
+      "qa": [
+        "UI-QA-03",
+        "UI-QA-04",
+        "UI-QA-05"
+      ]
+    },
+    {
+      "id": "C03",
+      "name": "Text / Currency",
+      "logicalInputs": [
+        "amountExact",
+        "signContext",
+        "masked",
+        "unknown",
+        "locale",
+        "textRole"
+      ],
+      "visual": "Manrope numeric headline+Inter data, tabular numbers, money formatter",
+      "states": [
+        "normal",
+        "masked",
+        "unknown",
+        "longValue"
+      ],
+      "behavior": "Unknown not zero; hidden no leak; exact value and domain sign; don't use float",
+      "qa": [
+        "UI-QA-08"
+      ]
+    },
+    {
+      "id": "C04",
+      "name": "Button / IconButton",
+      "logicalInputs": [
+        "label",
+        "icon",
+        "variant",
+        "enabled",
+        "busy",
+        "onAction"
+      ],
+      "visual": "primary/onPrimary; teal/onAccent; outlined/ghost/destructive; mobile hit 48dp/web 40px",
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "pressed",
+        "disabled",
+        "pending"
+      ],
+      "behavior": "Press once; pending blocks duplicate; focus indicator; icon-only semantic name",
+      "qa": [
+        "UI-QA-03",
+        "UI-QA-04",
+        "UI-QA-06"
+      ]
+    },
+    {
+      "id": "C05",
+      "name": "Input / AmountField",
+      "logicalInputs": [
+        "label",
+        "value",
+        "required",
+        "helper",
+        "error",
+        "inputType",
+        "disabled"
+      ],
+      "visual": "12 radius, >=48 mobile, >=43 web, keyboard safe",
+      "states": [
+        "default",
+        "focus",
+        "filled",
+        "invalid",
+        "disabled",
+        "readonly",
+        "loading"
+      ],
+      "behavior": "Visible labels not only placeholder; inline error; numeric keyboard; mask secrets; preserve draft",
+      "qa": [
+        "UI-QA-03",
+        "UI-QA-06",
+        "UI-QA-08"
+      ]
+    },
+    {
+      "id": "C06",
+      "name": "Select / SearchPicker",
+      "logicalInputs": [
+        "items(id,label,status)",
+        "selectedId",
+        "query",
+        "type",
+        "ownerScope",
+        "onCreate"
+      ],
+      "visual": "picker full-screen or modal mobile; select/search web",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "selected",
+        "error",
+        "disabled"
+      ],
+      "behavior": "Exclude archive for new entry; correct type/owner; personal suggestions; creation returns draft",
+      "qa": [
+        "UI-QA-05",
+        "UI-QA-10",
+        "UI-QA-11"
+      ]
+    },
+    {
+      "id": "C07",
+      "name": "Segmented / Tabs / Toggle / Checkbox",
+      "logicalInputs": [
+        "options",
+        "activeSelection",
+        "disabled",
+        "label",
+        "onChange"
+      ],
+      "visual": "tint surface; active surface/label+indicator; semantic checked state",
+      "states": [
+        "selected",
+        "unselected",
+        "indeterminate",
+        "disabled",
+        "pending"
+      ],
+      "behavior": "Tab action preserves context; toggle config draft only until publish; payment checkbox opens review",
+      "qa": [
+        "UI-QA-04",
+        "UI-QA-05",
+        "UI-QA-09",
+        "UI-QA-12"
+      ]
+    },
+    {
+      "id": "C08",
+      "name": "Card / StatCard / BalanceCard",
+      "logicalInputs": [
+        "title",
+        "metric",
+        "periodLabel",
+        "secondary",
+        "maskState",
+        "action"
+      ],
+      "visual": "16/20 radius, fixed graphite balance; card surface, 16–20 padding",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "masked",
+        "content",
+        "unknown"
+      ],
+      "behavior": "Current balance label distinct; no fake KPI; amount from server; accessible mask control",
+      "qa": [
+        "UI-QA-08",
+        "UI-QA-14"
+      ]
+    },
+    {
+      "id": "C09",
+      "name": "ListRow / History / WalletCard",
+      "logicalInputs": [
+        "id",
+        "title",
+        "secondaryText",
+        "amount",
+        "status",
+        "owner",
+        "source"
+      ],
+      "visual": "48+ height mobile; status icon+label; clickable only if action exists",
+      "states": [
+        "loading",
+        "empty",
+        "content",
+        "archived",
+        "error"
+      ],
+      "behavior": "Source drilldown; status label, signed amount; archive history; owner if admin",
+      "qa": [
+        "UI-QA-05",
+        "UI-QA-08",
+        "UI-QA-10",
+        "UI-QA-11"
+      ]
+    },
+    {
+      "id": "C10",
+      "name": "StatusBadge / Progress",
+      "logicalInputs": [
+        "statusLabel",
+        "semanticRole",
+        "completed",
+        "total",
+        "unknownCount",
+        "overdue"
+      ],
+      "visual": "pill radius, tint + semantic text, progress accent",
+      "states": [
+        "unpaid",
+        "partial",
+        "paid",
+        "overdue",
+        "unknown",
+        "archived",
+        "active",
+        "disabled",
+        "pending"
+      ],
+      "behavior": "Unknown separate; no state derive from color or manual tap; denominator labeled; no zero divide",
+      "qa": [
+        "UI-QA-08",
+        "UI-QA-09"
+      ]
+    },
+    {
+      "id": "C11",
+      "name": "BottomSheet / Dialog / Drawer",
+      "logicalInputs": [
+        "heading",
+        "body",
+        "actions",
+        "dismissPolicy",
+        "focusReturn",
+        "contextualTarget"
+      ],
+      "visual": "mobile sheet top radius 24; desktop drawer 480–520; dim backdrop",
+      "states": [
+        "open",
+        "confirm",
+        "pending",
+        "error",
+        "dismissed"
+      ],
+      "behavior": "Modal focus trap; safe back/Esc; restore opener; nonblocking keyboard and scroll",
+      "qa": [
+        "UI-QA-03",
+        "UI-QA-04",
+        "UI-QA-05",
+        "UI-QA-06"
+      ]
+    },
+    {
+      "id": "C12",
+      "name": "DataTable / FilterBar / Pagination",
+      "logicalInputs": [
+        "columns",
+        "records",
+        "query",
+        "sort",
+        "page",
+        "total",
+        "ownerScope",
+        "selectedId"
+      ],
+      "visual": "row min 48–56, right numeric, horizontal table scroll, sticky header",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "error",
+        "selected",
+        "content"
+      ],
+      "behavior": "Server filters/sort/page; restore search; owner clearly shown; no fake page count; read-only audit",
+      "qa": [
+        "UI-QA-03",
+        "UI-QA-11",
+        "UI-QA-13"
+      ]
+    },
+    {
+      "id": "C13",
+      "name": "Chart / Legend / DataAlternative",
+      "logicalInputs": [
+        "series",
+        "groupLabels",
+        "exactValues",
+        "period",
+        "currency",
+        "drilldown"
+      ],
+      "visual": "theme-friendly semantic palette, explicit legend and labels; fallback table/list",
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "content"
+      ],
+      "behavior": "No misleading units; no divide by zero; accessible values; tap point filters results",
+      "qa": [
+        "UI-QA-04",
+        "UI-QA-08",
+        "UI-QA-14"
+      ]
+    },
+    {
+      "id": "C14",
+      "name": "SystemState / Banner / Toast",
+      "logicalInputs": [
+        "state",
+        "safeText",
+        "retry",
+        "requestId",
+        "scope",
+        "pendingStatus"
+      ],
+      "visual": "banner text+icon; skeleton; toast nonblocking",
+      "states": [
+        "loading",
+        "empty",
+        "noResults",
+        "offline",
+        "error",
+        "forbidden",
+        "conflict",
+        "authExpired",
+        "success"
+      ],
+      "behavior": "No raw secrets; no claim saved before commit; pending uncertain reconcile; retry preserves draft",
+      "qa": [
+        "UI-QA-06",
+        "UI-QA-07",
+        "UI-QA-13"
+      ]
+    },
+    {
+      "id": "C15",
+      "name": "Security/AuthForm / PIN",
+      "logicalInputs": [
+        "authContext",
+        "sessionState",
+        "verification",
+        "maskedInput",
+        "recoveryAction"
+      ],
+      "visual": "auth form; masked password/PIN; lock safe surface",
+      "states": [
+        "validation",
+        "pending",
+        "error",
+        "locked",
+        "rateLimited",
+        "unverified"
+      ],
+      "behavior": "Separate admin/mobile auth; no private data behind lock; no account enumeration; no biometric MVP",
+      "qa": [
+        "UI-QA-07",
+        "UI-QA-11"
+      ]
+    },
+    {
+      "id": "C16",
+      "name": "CommitReview / AuditDetail",
+      "logicalInputs": [
+        "owner",
+        "sourceRef",
+        "action",
+        "beforeAfter",
+        "impact",
+        "reason",
+        "version"
+      ],
+      "visual": "destructive label/confirm; review data; audit read-only",
+      "states": [
+        "confirm",
+        "pending",
+        "conflict",
+        "uncertain",
+        "error",
+        "committed"
+      ],
+      "behavior": "Owner immutable edit; validate server; stale re-review; atomic/idempotent; audit read-only",
+      "qa": [
+        "UI-QA-06",
+        "UI-QA-09",
+        "UI-QA-11",
+        "UI-QA-13"
+      ]
+    },
+    {
+      "id": "C17",
+      "name": "SettingsForm / EntitlementMatrix",
+      "logicalInputs": [
+        "draft",
+        "activeConfig",
+        "scope",
+        "selectedFeature",
+        "effectiveAccess",
+        "reason"
+      ],
+      "visual": "separate draft/active values and preview; state/flag labels",
+      "states": [
+        "loading",
+        "validation",
+        "confirm",
+        "pending",
+        "conflict",
+        "error",
+        "content"
+      ],
+      "behavior": "Publish only after validated confirmation; flag vs entitlement separate; all MVP free; admin recovery",
+      "qa": [
+        "UI-QA-12"
+      ]
+    },
+    {
+      "id": "C18",
+      "name": "Date / PeriodPicker",
+      "logicalInputs": [
+        "effectiveDate",
+        "calendarPeriod",
+        "minMaxPolicy",
+        "locale",
+        "timezone"
+      ],
+      "visual": "date input and month/year control, readable date",
+      "states": [
+        "selected",
+        "validation",
+        "disabled"
+      ],
+      "behavior": "Do not silently change time/date; current saldo separate; D-05/06 open",
+      "qa": [
+        "UI-QA-05",
+        "UI-QA-08"
+      ]
+    },
+    {
+      "id": "C19",
+      "name": "Semantic Icon / Category Picker",
+      "logicalInputs": [
+        "icon_key",
+        "label",
+        "state",
+        "selected"
+      ],
+      "visual": "outline registry; category picker",
+      "states": [
+        "default",
+        "selected",
+        "fallback",
+        "disabled"
+      ],
+      "behavior": "valid key, accessible label, no empty slot",
+      "qa": [
+        "QA-27"
+      ]
+    },
+    {
+      "id": "C20",
+      "name": "Receipt Attachment",
+      "logicalInputs": [
+        "transactionId",
+        "uploadState",
+        "preview"
+      ],
+      "visual": "camera/gallery, thumbnail, retry, delete",
+      "states": [
+        "none",
+        "selected",
+        "uploading",
+        "uploaded",
+        "failed"
+      ],
+      "behavior": "optional, independent, private, one slot, audited",
+      "qa": [
+        "QA-26"
+      ]
+    }
+  ]
+}

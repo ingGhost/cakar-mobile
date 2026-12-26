@@ -1,0 +1,34 @@
+import 'package:cakar/core/config/app_environment.dart';
+import 'package:cakar/core/network/dio_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('Every Android flavor starts without a default API', () {
+    for (final flavor in Flavor.values) {
+      final environment = AppEnvironment.parse(flavor.name, '');
+      expect(environment.flavor, flavor);
+      expect(environment.apiBaseUrl, isNull);
+    }
+  });
+
+  test('Missing flavor and invalid URLs are rejected', () {
+    expect(() => AppEnvironment.parse(null, ''), throwsArgumentError);
+    expect(() => AppEnvironment.parse('release', ''), throwsArgumentError);
+    expect(() => AppEnvironment.parse('dev', '/api/v1'), throwsFormatException);
+  });
+
+  test('Dio uses the explicitly configured URL without making a request', () {
+    final environment = AppEnvironment.parse(
+      'local',
+      'http://127.0.0.1:8000/api/v1/',
+    );
+    final container = ProviderContainer.test(
+      overrides: [environmentProvider.overrideWithValue(environment)],
+    );
+    expect(
+      container.read(dioProvider).options.baseUrl,
+      environment.apiBaseUrl.toString(),
+    );
+  });
+}
