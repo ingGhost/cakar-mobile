@@ -53,6 +53,16 @@ flutter run --flavor local --dart-define-from-file=config/local.json
 
 Isi berkas define dikompilasi ke aplikasi. Gunakan untuk konfigurasi publik saja. Dio dibuat secara lazy hanya saat provider diminta dengan URL terkonfigurasi. Bootstrap dan layar awal tidak mengirim request.
 
+Untuk Firebase Development, gunakan konfigurasi publik klien Android `id.cakar.app.dev` di `~/.config/cakar/firebase-dev-client.json`. Berkas memuat `CAKAR_FIREBASE_PROJECT_ID`, `CAKAR_FIREBASE_APP_ID`, `CAKAR_FIREBASE_API_KEY`, dan `CAKAR_FIREBASE_SENDER_ID`. Kredensial Admin SDK hanya untuk Laravel. Flavor `dev` memakai HTTPS untuk API.
+
+```bash
+flutter run --flavor dev \
+  --dart-define-from-file="$HOME/.config/cakar/firebase-dev-client.json" \
+  --dart-define="API_BASE_URL=$CAKAR_DEV_HTTPS_URL"
+```
+
+Integrasi lokal memakai Auth Emulator pada `10.0.2.2:19099` hanya untuk pengujian flavor `local`. Akses HTTP dari aplikasi dibatasi ke `10.0.2.2` pada varian `localDebug`. `integration_test/mobile_login_emulator_test.dart` memerlukan Auth Emulator dan Laravel dengan role `cakar_test_app`, revisi bootstrap uji yang mengizinkan registrasi, katalog kategori/Free, serta akun sintetis terverifikasi yang belum diprovisikan. Jalankan pada AVD API 26 dengan berkas define sementara menggunakan `CAKAR_FIREBASE_AUTH_EMULATOR=true`, `API_BASE_URL`, `CAKAR_TEST_EMAIL`, dan `CAKAR_TEST_PASSWORD`. Hapus akun dan berkas fixture setelah tes. APK yang dibangun oleh perintah tes mengandung fixture dan hanya untuk AVD uji.
+
 ## Struktur dan tanggung jawab
 
 ```text
@@ -92,7 +102,7 @@ Verifikasi lanjutan di `CAKAR_API_26` dengan Android 8.0 x86_64 mengonfirmasi em
 
 ## Batas implementasi
 
-Dependensi Firebase tersedia untuk pekerjaan identitas berikutnya. Konfigurasi proyek, Firebase startup, login, dan kredensial belum disiapkan. Signing produksi juga ditunda. Font Manrope/Inter, registry ikon, lokalisasi penuh, dan komponen visual dijadwalkan pada B00-007. Aturan repository terdapat di [AGENTS.md](AGENTS.md).
+Firebase Development siap untuk flavor `dev`. Login, provisioning dan logout lulus pada Android API 26 dengan Auth Emulator dan Laravel. APK debug `dev` berhasil dibangun. Integrasi Firebase nyata dengan API lulus dari host. Uji APK `dev` melalui HTTPS Development dan signing produksi masih tertunda. Aturan repository terdapat di [AGENTS.md](AGENTS.md).
 
 
 ### Fondasi design system

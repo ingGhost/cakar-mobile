@@ -18,3 +18,10 @@ Copy to root after PO authorization. Read same package, screen-contracts, compon
 - Ikuti Effective Dart, null safety, feature-first MVVM serta batas widget–provider/ViewModel–repository–data source. Gunakan Riverpod, GoRouter dan Dio. Pakai state dan DTO immutable jika relevan. Jangan panggil API langsung dari widget atau hitung nilai finansial otoritatif di perangkat.
 - Pakai komponen bersama, ARB id/en, token CAKAR, Manrope/Inter dan ikon registry dengan label aksesibel. Gunakan server sebagai otoritas untuk nilai dan akses. Perubahan state management atau arsitektur UI memerlukan persetujuan.
 - Quality gate: Dart format, Flutter analyze, unit/widget/integration, build Android, dan verifikasi perangkat untuk perubahan yang memerlukannya. Catat API/flavor yang benar-benar diperiksa.
+
+## Otorisasi tetap database pengembangan
+
+- **`cakar_test`.** PO mengizinkan migrasi, rollback, reset skema uji yang terisolasi, fixture sintetis, seeder, dan tes otomatis. Gunakan role uji khusus. Sebelum operasi destruktif, pastikan target aktual adalah skema uji yang terisolasi dari data lokal dan lingkungan lain.
+- **`cakar_local`.** PO mengizinkan migrasi maju non-destruktif setelah perubahan lulus di `cakar_test`, termasuk tabel, kolom, indeks dan constraint kompatibel yang mempertahankan data. Seeder data referensi harus idempoten. Lindungi data pengguna dan finansial. Periksa status migrasi dan akses runtime sesudahnya. Dilarang menjalankan rollback, migrasi destruktif, `db:wipe`, `migrate:fresh`, atau fixture uji di sini.
+- Selalu verifikasi server aktual, nama database, skema dan role sebelum eksekusi. Pakai role migrasi dan runtime terpisah, serta hormati constraint ledger. Persetujuan tambahan tidak diperlukan untuk operasi yang tercakup di atas.
+- Perluasan privilege, perubahan destruktif data lokal, database lain, infrastruktur Docker, staging, production, dan provisioning kredensial nyata memerlukan persetujuan eksplisit.
