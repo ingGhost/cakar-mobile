@@ -5,7 +5,7 @@ Copy to root after PO authorization. Read same package, screen-contracts, compon
 
 - Start with the [documentation index](docs/README.md) and apply the [authority order and PO clarifications](docs/development/DOCUMENTATION-AUTHORITY.md) before implementing.
 - Use the [API ownership notes](docs/api/README.md), [current status](docs/development/DEVELOPMENT-STATUS.md), and [workflow and completion gates](docs/development/DEVELOPMENT-WORKFLOW.md).
-- Use the [README](README.md) for setup and verification. Run `flutter analyze` and `flutter test` after activating the CAKAR toolchain in the README. Record executed tests and pending checks in the task handoff.
+- Use the [README](README.md#struktur-dan-tanggung-jawab) for project structure, setup and verification. Run `flutter analyze` and `flutter test` after activating the CAKAR toolchain in the README. Record executed tests and pending checks in the task handoff.
 
 ## Kelanjutan lintas sesi
 

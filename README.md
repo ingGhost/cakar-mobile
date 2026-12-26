@@ -88,7 +88,7 @@ Target output lokal adalah `build/app/outputs/flutter-apk/app-local-debug.apk`. 
 
 Pada 26 Desember 2026, formatter memeriksa 9 file tanpa perubahan, analyzer lulus, dan keempat test lulus. Setelah platform API 34 revisi 3 ditambahkan dengan persetujuan PO untuk kompilasi FlutterFire, build local debug berhasil. Pemeriksaan langsung terhadap APK mengonfirmasi ID `id.cakar.app.local`, label CAKAR, minSdk 26, serta compileSdk dan targetSdk 36. Tanda tangan debug terverifikasi. Keempat flavor sudah diperiksa melalui merged manifest varian debug.
 
-Tidak ada target Android pada keluaran `flutter devices`. Instalasi, peluncuran, dan kompatibilitas runtime API 26 masih menunggu perangkat atau emulator.
+Verifikasi lanjutan di `CAKAR_API_26` dengan Android 8.0 x86_64 mengonfirmasi empat APK debug dapat dipasang bersamaan dan masing-masing meluncurkan layar awal. Paket `prod` diuji sebagai build debug lokal dengan konfigurasi API kosong.
 
 ## Batas implementasi
 
