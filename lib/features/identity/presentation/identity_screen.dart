@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_card.dart';
@@ -227,6 +228,12 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                           ],
                           IdentityStage.profile => [
                             Text(view.email!),
+                            if (GoRouter.maybeOf(context) case final router?)
+                              FilledButton.icon(
+                                onPressed: () => router.push('/wallets'),
+                                icon: Icon(CakarIcons.resolve('wallet')),
+                                label: Text(strings.walletsTitle),
+                              ),
                             if (_deletionEnabled)
                               TextButton.icon(
                                 onPressed: () => _deleteAccount(strings, model),

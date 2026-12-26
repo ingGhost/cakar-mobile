@@ -1,0 +1,481 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../design_system/cakar_icons.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../identity/presentation/identity_view_model.dart';
+import '../data/wallet_repository.dart';
+import 'wallet_view_model.dart';
+
+class WalletScreen extends ConsumerStatefulWidget {
+  const WalletScreen({super.key});
+
+  @override
+  ConsumerState<WalletScreen> createState() => _WalletScreenState();
+}
+
+class _WalletScreenState extends ConsumerState<WalletScreen> {
+  bool _includeArchived = false;
+  int _page = 1;
+  String? _selected;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        ref.invalidate(identityViewModelProvider);
+        ref.invalidate(walletListProvider);
+        ref.invalidate(walletDetailProvider);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final stage = ref.watch(identityViewModelProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(strings.walletsTitle)),
+      body: SafeArea(
+        child: stage.when(
+          skipLoadingOnRefresh: false,
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => _closed(context, strings),
+          data: (view) => view.stage == IdentityStage.profile
+              ? _wallets(strings)
+              : _closed(context, strings),
+        ),
+      ),
+    );
+  }
+
+  Widget _closed(BuildContext context, AppLocalizations strings) => Center(
+    child: TextButton(
+      onPressed: () => context.go('/'),
+      child: Text(strings.walletBackToAccount),
+    ),
+  );
+
+  Widget _wallets(AppLocalizations strings) {
+    final selected = _selected;
+    if (selected != null) {
+      final detail = walletDetailProvider(selected);
+      return ref
+          .watch(detail)
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => Center(
+              child: TextButton(
+                onPressed: () => setState(() => _selected = null),
+                child: Text(strings.walletBack),
+              ),
+            ),
+            data: (data) => _detail(strings, data),
+          );
+    }
+    final provider = walletListProvider((
+      includeArchived: _includeArchived,
+      page: _page,
+    ));
+    return ref
+        .watch(provider)
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(
+            child: TextButton(
+              onPressed: () => ref.invalidate(provider),
+              child: Text(strings.retryIdentity),
+            ),
+          ),
+          data: (data) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(
+                strings.walletTotal,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(
+                'IDR ${data.total}',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              SwitchListTile(
+                title: Text(strings.walletIncludeArchived),
+                value: _includeArchived,
+                onChanged: (value) => setState(() {
+                  _includeArchived = value;
+                  _page = 1;
+                }),
+              ),
+              FilledButton.icon(
+                icon: Icon(CakarIcons.resolve('plus')),
+                onPressed: () => _edit('create'),
+                label: Text(strings.walletNew),
+              ),
+              if (data.wallets.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(strings.walletEmpty),
+                ),
+              for (final wallet in data.wallets)
+                ListTile(
+                  key: ValueKey(wallet.id),
+                  leading: Icon(
+                    CakarIcons.resolve(wallet.archived ? 'archive' : 'wallet'),
+                  ),
+                  title: Text(wallet.name),
+                  subtitle: Text(
+                    '${_type(strings, wallet.type)} · IDR ${wallet.balance}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
+                  ),
+                  trailing: IconButton(
+                    key: ValueKey('wallet-open-${wallet.id}'),
+                    tooltip: strings.walletOpenDetail,
+                    onPressed: () => setState(() => _selected = wallet.id),
+                    icon: Icon(CakarIcons.resolve('arrow-up-right')),
+                  ),
+                  onTap: () => setState(() => _selected = wallet.id),
+                ),
+              if (_page > 1 || data.hasMore)
+                Wrap(
+                  children: [
+                    if (_page > 1)
+                      TextButton(
+                        onPressed: () => setState(() => _page--),
+                        child: Text(strings.walletPrevious),
+                      ),
+                    if (data.hasMore)
+                      TextButton(
+                        onPressed: () => setState(() => _page++),
+                        child: Text(strings.walletNext),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        );
+  }
+
+  Widget _detail(AppLocalizations strings, WalletDetail data) {
+    final wallet = data.wallet;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _selected = null),
+            icon: Icon(CakarIcons.resolve('arrow-left')),
+            label: Text(strings.walletBack),
+          ),
+        ),
+        Text(wallet.name, style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          'IDR ${wallet.balance}',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        Text('${strings.walletOpeningDate}: ${wallet.openingDate}'),
+        Wrap(
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              onPressed: () => _edit('update', data),
+              icon: Icon(CakarIcons.resolve('pencil')),
+              label: Text(strings.walletEdit),
+            ),
+            TextButton.icon(
+              onPressed: () => _edit('correct-opening', data),
+              icon: Icon(CakarIcons.resolve('undo-2')),
+              label: Text(strings.walletCorrect),
+            ),
+            TextButton.icon(
+              onPressed: () =>
+                  _edit(wallet.archived ? 'restore' : 'archive', data),
+              icon: Icon(
+                CakarIcons.resolve(
+                  wallet.archived ? 'archive-restore' : 'archive',
+                ),
+              ),
+              label: Text(
+                wallet.archived ? strings.walletRestore : strings.walletArchive,
+              ),
+            ),
+          ],
+        ),
+        Text(
+          strings.walletHistory,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        if (data.history.isEmpty) Text(strings.walletHistoryEmpty),
+        for (final item in data.history)
+          ListTile(
+            leading: Icon(
+              CakarIcons.resolve(
+                item['reversal_of'] == null ? 'activity' : 'undo-2',
+              ),
+            ),
+            title: Text('IDR ${item['amount']}'),
+            subtitle: Text(
+              '${item['effective_date']} · ${item['reversal_of'] != null ? strings.walletReversal : switch (item['type']) {
+                      'opening' => strings.walletOpeningBalance,
+                      'transfer' => strings.walletTransfer,
+                      'adjustment' => strings.walletAdjustment,
+                      _ => strings.walletMovement,
+                    }}',
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _edit(String operation, [WalletDetail? current]) async {
+    final repository = await ref.read(walletRepositoryProvider.future);
+    if (!mounted) return;
+    final saved = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _WalletDialog(
+        repository: repository,
+        operation: operation,
+        current: current,
+      ),
+    );
+    if (mounted && (saved ?? false)) {
+      ref.invalidate(walletListProvider);
+      if (current != null) {
+        ref.invalidate(walletDetailProvider(current.wallet.id));
+      }
+    }
+  }
+}
+
+String _type(AppLocalizations strings, String value) => switch (value) {
+  'cash' => strings.walletCash,
+  'bank' => strings.walletBank,
+  'ewallet' => strings.walletEWallet,
+  _ => strings.walletOther,
+};
+
+class _WalletDialog extends ConsumerStatefulWidget {
+  const _WalletDialog({
+    required this.repository,
+    required this.operation,
+    required this.current,
+  });
+
+  final WalletRepository repository;
+  final String operation;
+  final WalletDetail? current;
+
+  @override
+  ConsumerState<_WalletDialog> createState() => _WalletDialogState();
+}
+
+class _WalletDialogState extends ConsumerState<_WalletDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.current?.wallet.name);
+  late final _amount = TextEditingController(
+    text: widget.current?.openingBalance ?? '0',
+  );
+  late final _date = TextEditingController(
+    text: widget.current?.wallet.openingDate,
+  );
+  final _reason = TextEditingController();
+  late String _typeValue = widget.current?.wallet.type ?? 'cash';
+  String? _confirmation;
+  String? _key;
+  Map<String, Object?>? _intent;
+  String? _problem;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    for (final controller in [_name, _amount, _date, _reason]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    final operation = widget.operation;
+    final wallet = widget.current?.wallet;
+    final data = <String, Object?>{
+      if (wallet != null) 'revision': wallet.revision,
+      if (const {
+        'create',
+        'update',
+        'correct-opening',
+      }.contains(operation)) ...{
+        'name': _name.text.trim(),
+        'type': _typeValue,
+      },
+      if (operation == 'create' || operation == 'correct-opening') ...{
+        'opening_balance': _amount.text.trim(),
+        'opening_date': _date.text.trim(),
+      },
+      if (operation == 'correct-opening') 'reason': _reason.text.trim(),
+    };
+    if (!mapEquals(data, _intent)) {
+      _confirmation = null;
+      _key = const Uuid().v4();
+      _intent = data;
+    }
+    setState(() => _busy = true);
+    try {
+      await widget.repository.write(
+        operation,
+        data,
+        _key!,
+        id: wallet?.id,
+        confirmation: _confirmation,
+      );
+      if (mounted) Navigator.of(context).pop(true);
+    } on DioException catch (error) {
+      final body = error.response?.data;
+      if (mounted) {
+        setState(() {
+          final code = body is Map ? body['code'] : null;
+          _problem = code is String ? code : 'UNKNOWN';
+          final token = body is Map ? body['confirmation_token'] : null;
+          _confirmation = token is String ? token : null;
+        });
+      }
+    } on StateError {
+      if (mounted) setState(() => _problem = 'ACCOUNT_UNAVAILABLE');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final operation = widget.operation;
+    final stage = ref.watch(identityViewModelProvider);
+    if (stage.asData?.value.stage != IdentityStage.profile) {
+      return AlertDialog(
+        content: Text(s.accountUnavailable),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(s.cancelDeletion),
+          ),
+        ],
+      );
+    }
+    final title = switch (operation) {
+      'create' => s.walletNew,
+      'update' => s.walletEdit,
+      'correct-opening' => s.walletCorrect,
+      'restore' => s.walletRestore,
+      _ => s.walletArchive,
+    };
+    final problem = switch (_problem) {
+      'NEGATIVE_BALANCE_CONFIRMATION_REQUIRED' => s.walletNegativeWarning,
+      'ARCHIVE_NONZERO_CONFIRMATION_REQUIRED' => s.walletArchiveWarning,
+      'QUOTA_EXCEEDED' => s.walletQuota,
+      'REVISION_CONFLICT' => s.walletRevisionConflict,
+      null => null,
+      _ => s.walletSaveFailed,
+    };
+    return AlertDialog(
+      title: Text(title),
+      scrollable: true,
+      content: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (const {
+              'create',
+              'update',
+              'correct-opening',
+            }.contains(operation)) ...[
+              TextFormField(
+                controller: _name,
+                decoration: InputDecoration(labelText: s.walletName),
+                maxLength: 120,
+                validator: (value) =>
+                    (value?.trim().isEmpty ?? true) ? s.walletRequired : null,
+              ),
+              DropdownButton<String>(
+                value: _typeValue,
+                isExpanded: true,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() => _typeValue = value!),
+                items: ['cash', 'bank', 'ewallet', 'other']
+                    .map(
+                      (type) => DropdownMenuItem(
+                        value: type,
+                        child: Text(_type(s, type)),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
+            if (operation == 'create' || operation == 'correct-opening') ...[
+              TextFormField(
+                controller: _amount,
+                decoration: InputDecoration(labelText: s.walletOpeningBalance),
+                keyboardType: const TextInputType.numberWithOptions(
+                  signed: true,
+                ),
+                validator: (value) =>
+                    RegExp(r'^(0|-?[1-9][0-9]{0,18})$')
+                        .hasMatch(value?.trim() ?? '')
+                    ? null
+                    : s.walletInvalidAmount,
+              ),
+              TextFormField(
+                controller: _date,
+                decoration: InputDecoration(
+                  labelText: s.walletOpeningDate,
+                  hintText: 'YYYY-MM-DD',
+                ),
+                validator: (value) =>
+                    RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value?.trim() ?? '')
+                    ? null
+                    : s.walletRequired,
+              ),
+            ],
+            if (operation == 'correct-opening')
+              TextFormField(
+                controller: _reason,
+                maxLength: 500,
+                decoration: InputDecoration(labelText: s.walletReason),
+                validator: (value) =>
+                    (value?.trim().isEmpty ?? true) ? s.walletRequired : null,
+              ),
+            if (problem != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(problem),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          child: Text(s.cancelDeletion),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _save,
+          child: Text(_confirmation != null ? s.walletConfirm : s.walletSave),
+        ),
+      ],
+    );
+  }
+}
