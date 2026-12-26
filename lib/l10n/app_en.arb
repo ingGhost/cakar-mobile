@@ -21,7 +21,13 @@
   "verifyResend": "Resend email",
   "resetSent": "If the account exists, a reset link will be sent.",
   "maintenance": "The service is under maintenance.",
+  "maintenanceTitle": "Maintenance",
   "updateRequired": "Update the app to continue.",
+  "updateRequiredTitle": "Update required",
+  "optionalUpdate": "A new version is available.",
+  "updateLater": "Later",
+  "copyUpdateLink": "Copy update link",
+  "updateLinkCopied": "Update link copied.",
   "accountUnavailable": "Your CAKAR account is unavailable.",
   "confirmPassword": "Confirm password",
   "passwordMismatch": "Passwords do not match."

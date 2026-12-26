@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/config/app_environment.dart';
 import '../../../core/network/dio_provider.dart';
+import 'app_access.dart';
 
 const _project = String.fromEnvironment('CAKAR_FIREBASE_PROJECT_ID');
 const _appId = String.fromEnvironment('CAKAR_FIREBASE_APP_ID');
@@ -62,32 +63,16 @@ class IdentityRepository {
   final FirebaseAuth auth;
   final Dio _dio;
   final _provisionKeys = <String, String>{};
-  static const _headers = {
-    'X-App-Platform': 'android',
-    'X-App-Build': String.fromEnvironment(
-      'CAKAR_ANDROID_BUILD',
-      defaultValue: '1',
-    ),
-  };
-
-  Future<bool> registrationAllowed() async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      '/api/v1/app-config',
-      options: Options(headers: _headers),
-    );
-    final data = response.data?['data'];
-    return data is Map &&
-        data['maintenance'] == false &&
-        data['allow_registration'] == true;
-  }
-
   Future<String> profile(User user) async {
     Future<Response<Map<String, dynamic>>> load(bool forceRefresh) async {
       final token = await user.getIdToken(forceRefresh);
       if (token == null || auth.currentUser?.uid != user.uid) {
         throw StateError('Session changed.');
       }
-      final headers = {..._headers, 'Authorization': 'Bearer $token'};
+      final headers = {
+        ...androidBuildHeaders,
+        'Authorization': 'Bearer $token',
+      };
       try {
         return await _dio.get<Map<String, dynamic>>(
           '/api/v1/me',

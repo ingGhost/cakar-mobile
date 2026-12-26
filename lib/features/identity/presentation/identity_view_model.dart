@@ -1,14 +1,18 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/app_access.dart';
 import '../data/identity_repository.dart';
 
-enum IdentityStage { login, verify, profile }
+enum IdentityStage { login, verify, profile, maintenance, updateRequired }
 
 typedef IdentityView = ({
   IdentityStage stage,
   bool registrationAllowed,
   String? email,
+  bool signedIn,
+  AppAccessConfig access,
 });
 
 final identityViewModelProvider =
@@ -19,17 +23,29 @@ final identityViewModelProvider =
 class IdentityViewModel extends AsyncNotifier<IdentityView> {
   @override
   Future<IdentityView> build() async {
-    final repository = await ref.watch(identityRepositoryProvider.future);
-    return _load(repository);
+    final loadAccess = ref.watch(appAccessLoaderProvider);
+    final access = await loadAccess();
+    final blocked = _blocked(access, true);
+    if (blocked != null) return blocked;
+
+    final repository = await ref.read(identityRepositoryProvider.future);
+    return _load(repository, access);
   }
 
-  Future<IdentityView> _load(IdentityRepository repository) async {
+  Future<IdentityView> _load(
+    IdentityRepository repository,
+    AppAccessConfig access,
+  ) async {
     final user = repository.auth.currentUser;
+    final blocked = _blocked(access, user != null);
+    if (blocked != null) return blocked;
     if (user == null) {
       return (
         stage: IdentityStage.login,
-        registrationAllowed: await repository.registrationAllowed(),
+        registrationAllowed: access.registrationAllowed,
         email: null,
+        signedIn: false,
+        access: access,
       );
     }
     if (!user.emailVerified) {
@@ -37,12 +53,48 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
         stage: IdentityStage.verify,
         registrationAllowed: false,
         email: null,
+        signedIn: true,
+        access: access,
       );
     }
+    try {
+      return (
+        stage: IdentityStage.profile,
+        registrationAllowed: false,
+        email: await repository.profile(user),
+        signedIn: true,
+        access: access,
+      );
+    } on DioException catch (error) {
+      final problem = error.response?.data;
+      if (problem is Map &&
+          const {
+            'MAINTENANCE_MODE',
+            'APP_UPDATE_REQUIRED',
+          }.contains(problem['code'])) {
+        final latest = _blocked(
+          await ref.read(appAccessLoaderProvider)(),
+          true,
+        );
+        if (latest != null) return latest;
+      }
+      rethrow;
+    }
+  }
+
+  IdentityView? _blocked(AppAccessConfig access, bool signedIn) {
+    final stage = switch (access.accessFor(androidBuild)) {
+      AppAccess.available => null,
+      AppAccess.maintenance => IdentityStage.maintenance,
+      AppAccess.updateRequired => IdentityStage.updateRequired,
+    };
+    if (stage == null) return null;
     return (
-      stage: IdentityStage.profile,
+      stage: stage,
       registrationAllowed: false,
-      email: await repository.profile(user),
+      email: null,
+      signedIn: signedIn,
+      access: access,
     );
   }
 
@@ -55,8 +107,10 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
 
   Future<void> register(String email, String password) =>
       _change((repository) async {
-        if (!await repository.registrationAllowed()) {
-          throw StateError('Registration disabled.');
+        final config = await ref.read(appAccessLoaderProvider)();
+        if (config.accessFor(androidBuild) != AppAccess.available ||
+            !config.registrationAllowed) {
+          return;
         }
         final credential = await repository.auth.createUserWithEmailAndPassword(
           email: email,
@@ -92,7 +146,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
     final next = await AsyncValue.guard(() async {
       final repository = await ref.read(identityRepositoryProvider.future);
       await action(repository);
-      return _load(repository);
+      return _load(repository, await ref.read(appAccessLoaderProvider)());
     });
     if (ref.mounted) state = next;
   }

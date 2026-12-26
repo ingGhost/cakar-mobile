@@ -21,7 +21,13 @@
   "verifyResend": "Kirim ulang email",
   "resetSent": "Jika akun terdaftar, tautan pemulihan akan dikirim.",
   "maintenance": "Layanan sedang dalam pemeliharaan.",
+  "maintenanceTitle": "Pemeliharaan",
   "updateRequired": "Perbarui aplikasi untuk melanjutkan.",
+  "updateRequiredTitle": "Pembaruan wajib",
+  "optionalUpdate": "Versi baru tersedia.",
+  "updateLater": "Nanti",
+  "copyUpdateLink": "Salin tautan pembaruan",
+  "updateLinkCopied": "Tautan pembaruan disalin.",
   "accountUnavailable": "Akun CAKAR belum tersedia.",
   "confirmPassword": "Konfirmasi kata sandi",
   "passwordMismatch": "Kata sandi tidak sama."

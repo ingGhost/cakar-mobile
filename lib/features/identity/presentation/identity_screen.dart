@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +9,7 @@ import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../data/app_access.dart';
 import 'identity_view_model.dart';
 
 enum _Mode { signIn, register, reset }
@@ -23,6 +27,8 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
   final _form = GlobalKey<FormState>();
   var _mode = _Mode.signIn;
   var _resetBusy = false;
+  int? _dismissedBuild;
+  Timer? _configRefresh;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -30,15 +36,31 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: () {
-        if (!ref.read(identityViewModelProvider).isLoading) {
-          ref.invalidate(identityViewModelProvider);
-        }
+        _refresh();
+        _scheduleRefresh();
       },
+      onHide: () => _configRefresh?.cancel(),
     );
+    _scheduleRefresh();
+  }
+
+  void _scheduleRefresh() {
+    _configRefresh?.cancel();
+    _configRefresh = Timer.periodic(
+      const Duration(minutes: 5),
+      (_) => _refresh(),
+    );
+  }
+
+  void _refresh() {
+    if (!ref.read(identityViewModelProvider).isLoading) {
+      ref.invalidate(identityViewModelProvider);
+    }
   }
 
   @override
   void dispose() {
+    _configRefresh?.cancel();
     _lifecycle.dispose();
     _email.dispose();
     _password.dispose();
@@ -94,14 +116,22 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     final strings = AppLocalizations.of(context)!;
     final model = ref.read(identityViewModelProvider.notifier);
     final state = ref.watch(identityViewModelProvider);
-    final title = switch (state.asData?.value.stage) {
+    final stage = state.asData?.value.stage;
+    final title = switch (stage) {
       IdentityStage.verify => strings.verifyEmail,
       IdentityStage.profile => strings.profileTitle,
+      IdentityStage.maintenance => strings.maintenanceTitle,
+      IdentityStage.updateRequired => strings.updateRequiredTitle,
       _ => switch (_mode) {
         _Mode.signIn => strings.signIn,
         _Mode.register => strings.register,
         _Mode.reset => strings.resetPassword,
       },
+    };
+    final icon = switch (stage) {
+      IdentityStage.maintenance => 'wrench',
+      IdentityStage.updateRequired => 'download',
+      _ => 'lock',
     };
     return Scaffold(
       appBar: AppBar(title: Text(strings.appTitle)),
@@ -115,7 +145,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    CakarIcon('lock', label: title),
+                    CakarIcon(icon, label: title),
                     const SizedBox(height: 16),
                     Text(
                       title,
@@ -123,6 +153,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                     ),
                     const SizedBox(height: 16),
                     ...state.when(
+                      skipLoadingOnRefresh: false,
                       loading: () => [
                         LinearProgressIndicator(
                           semanticsLabel: strings.authLoading,
@@ -140,38 +171,67 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                           child: Text(strings.signOut),
                         ),
                       ],
-                      data: (view) => switch (view.stage) {
-                        IdentityStage.login => [
-                          _loginForm(
-                            strings,
-                            view.registrationAllowed,
-                            title,
-                            model,
-                          ),
-                        ],
-                        IdentityStage.verify => [
-                          Text(strings.verifyInstructions),
-                          FilledButton(
-                            onPressed: model.recheckVerification,
-                            child: Text(strings.verifyRefresh),
-                          ),
-                          TextButton(
-                            onPressed: model.resendVerification,
-                            child: Text(strings.verifyResend),
-                          ),
-                          TextButton(
-                            onPressed: () => _signOut(model),
-                            child: Text(strings.signOut),
-                          ),
-                        ],
-                        IdentityStage.profile => [
-                          Text(view.email!),
-                          TextButton(
-                            onPressed: () => _signOut(model),
-                            child: Text(strings.signOut),
-                          ),
-                        ],
-                      },
+                      data: (view) => [
+                        if (view.access.accessFor(androidBuild) ==
+                                AppAccess.available &&
+                            view.access.latestBuild > androidBuild &&
+                            _dismissedBuild != view.access.latestBuild)
+                          _optionalUpdate(strings, view.access),
+                        ...switch (view.stage) {
+                          IdentityStage.login => [
+                            _loginForm(
+                              strings,
+                              view.registrationAllowed,
+                              title,
+                              model,
+                            ),
+                          ],
+                          IdentityStage.verify => [
+                            Text(strings.verifyInstructions),
+                            FilledButton(
+                              onPressed: model.recheckVerification,
+                              child: Text(strings.verifyRefresh),
+                            ),
+                            TextButton(
+                              onPressed: model.resendVerification,
+                              child: Text(strings.verifyResend),
+                            ),
+                            TextButton(
+                              onPressed: () => _signOut(model),
+                              child: Text(strings.signOut),
+                            ),
+                          ],
+                          IdentityStage.profile => [
+                            Text(view.email!),
+                            TextButton(
+                              onPressed: () => _signOut(model),
+                              child: Text(strings.signOut),
+                            ),
+                          ],
+                          IdentityStage.maintenance ||
+                          IdentityStage.updateRequired => [
+                            Text(
+                              view.stage == IdentityStage.maintenance
+                                  ? view.access.maintenanceMessage ??
+                                        strings.maintenance
+                                  : view.access.updateMessage ??
+                                        strings.updateRequired,
+                            ),
+                            if (view.stage == IdentityStage.updateRequired)
+                              if (view.access.updateUrl case final Uri url)
+                                _updateLink(strings, url),
+                            FilledButton(
+                              onPressed: _refresh,
+                              child: Text(strings.retryIdentity),
+                            ),
+                            if (view.signedIn)
+                              TextButton(
+                                onPressed: () => _signOut(model),
+                                child: Text(strings.signOut),
+                              ),
+                          ],
+                        },
+                      ],
                     ),
                   ],
                 ),
@@ -182,6 +242,34 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
       ),
     );
   }
+
+  Widget _optionalUpdate(AppLocalizations strings, AppAccessConfig access) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CakarIcon('download', label: strings.optionalUpdate),
+          Text(access.updateMessage ?? strings.optionalUpdate),
+          if (access.updateUrl case final Uri url) _updateLink(strings, url),
+          TextButton(
+            onPressed: () =>
+                setState(() => _dismissedBuild = access.latestBuild),
+            child: Text(strings.updateLater),
+          ),
+          const Divider(),
+        ],
+      );
+
+  Widget _updateLink(AppLocalizations strings, Uri url) => TextButton.icon(
+    icon: Icon(CakarIcons.resolve('link')),
+    label: Text(strings.copyUpdateLink),
+    onPressed: () async {
+      await Clipboard.setData(ClipboardData(text: url.toString()));
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.updateLinkCopied)));
+      }
+    },
+  );
 
   String _errorMessage(Object error, AppLocalizations strings) {
     final problem = error is DioException ? error.response?.data : null;
