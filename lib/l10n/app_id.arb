@@ -74,5 +74,21 @@
   "walletArchiveWarning": "Dompet masih memiliki saldo. Saldo dan riwayat tetap dihitung setelah diarsipkan.",
   "walletQuota": "Batas jumlah dompet aktif tercapai.",
   "walletRevisionConflict": "Dompet sudah berubah. Tutup formulir dan muat ulang sebelum mencoba lagi.",
-  "walletSaveFailed": "Permintaan dompet belum berhasil dikonfirmasi. Periksa isian atau coba lagi."
+  "walletSaveFailed": "Permintaan dompet belum berhasil dikonfirmasi. Periksa isian atau coba lagi.",
+  "walletCancelMovement": "Batalkan mutasi",
+  "walletCorrectMovement": "Koreksi mutasi",
+  "walletNoBalanceChange": "Saldo aktual sama dengan saldo tercatat.",
+  "walletCancelMovementWarning": "Pembatalan membalik posting sumber dan menyimpan riwayat.",
+  "walletOrigin": "Dompet asal",
+  "walletDestination": "Dompet tujuan",
+  "walletMovementAmount": "Nominal transfer",
+  "walletActualBalance": "Saldo aktual",
+  "walletFee": "Biaya admin",
+  "walletEffectiveDate": "Tanggal efektif",
+  "walletNote": "Catatan",
+  "walletRecordedBalance": "Saldo tercatat",
+  "walletDelta": "Selisih dari server",
+  "walletReviewMovement": "Tinjau mutasi",
+  "walletDifferent": "Pilih dompet tujuan yang berbeda.",
+  "walletMovementActions": "Tindakan mutasi"
 }

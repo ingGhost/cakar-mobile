@@ -1,6 +1,6 @@
 # Status pengembangan CAKAR
 
-**Fase aktif B02 — Dompet dan financial ledger.** Kedua PR B01 sudah di-merge ke development. Pengujian perangkat fisik B00 tetap dikecualikan sesuai keputusan PO. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
+**Gate review B02 — Dompet dan financial ledger.** Kedua PR B01 sudah di-merge ke development. Pengujian perangkat fisik B00 tetap dikecualikan sesuai keputusan PO. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
 
 | Tugas | Status | Bukti |
 |---|---|---|
@@ -21,11 +21,14 @@
 
 | B02-001 | Backend di-merge | Posting, reversal, nilai rupiah eksak dan replay backend sudah diverifikasi. |
 | B02-002 | REST, Console dan Android terverifikasi | Android API 26 dengan Firebase Auth Emulator membuat dompet dan membaca saldo awal/histori dari Laravel, memakai PostgreSQL cakar_test. Widget memeriksa total eksak dan histori dompet arsip. |
-| B02-003 | Antre | Transfer, biaya, penyesuaian dan koreksi. |
+| B02-003 | REST, Console, widget dan Android terverifikasi | Android API 26 lulus untuk transfer IDR 5.000 dengan fee IDR 1.000, lalu penyesuaian dengan pratinjau delta server. Backend PostgreSQL lulus 15 tes/283 assertion. |
+
+Bukti akhir B02 mencakup 11 tes Flutter, analyzer tanpa temuan, dan dua skenario Android API 26 menggunakan Firebase Auth Emulator dan Laravel di PostgreSQL `cakar_test`. Kode backend B02-003 terverifikasi pada `8317a83` di development. B03 menunggu review B02.
 
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
+- **Baseline lokal:** migrasi aditif target adjustment ke `cakar_local` tertahan karena tabel inti tidak ditemukan dan migrator ditolak mengakses `cakar.migrations`. Bukti runtime B02 menggunakan `cakar_test`.
 - **Mobile:** uji visual perangkat fisik B00 dilewati. Narasi dan urutan fokus TalkBack, signing produksi, dan pengujian APK personal tetap mengikuti gate rilis.
 - **Backend:** Console aktual masih terkunci. Hak profil, entitlement, dan provisioning tambahan diberikan hanya di `cakar_test`. Queue purge dan R2 belum diverifikasi. ACL database luar CAKAR berada di luar cakupan.
 - **Kontrak:** tes endpoint aktual dan parsing DTO dilakukan per fitur; OAS v1.0.0 masih baseline. Pemeriksaan contoh saat ini mewakili alur terpilih. Runtime auth/revocation dan kontrak lengkap diverifikasi saat implementasi.

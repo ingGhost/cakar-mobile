@@ -9,6 +9,7 @@ import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/wallet_repository.dart';
+import 'wallet_movement_dialog.dart';
 import 'wallet_view_model.dart';
 
 class WalletScreen extends ConsumerStatefulWidget {
@@ -185,6 +186,24 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         Text('${strings.walletOpeningDate}: ${wallet.openingDate}'),
+        if (!wallet.archived)
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                key: const ValueKey('wallet-new-transfer'),
+                onPressed: () => _movement(wallet, 'transfer', 'create'),
+                icon: Icon(CakarIcons.resolve('arrow-left-right')),
+                label: Text(strings.walletTransfer),
+              ),
+              TextButton.icon(
+                key: const ValueKey('wallet-new-adjustment'),
+                onPressed: () => _movement(wallet, 'adjustment', 'create'),
+                icon: Icon(CakarIcons.resolve('sliders-horizontal')),
+                label: Text(strings.walletAdjustment),
+              ),
+            ],
+          ),
         Wrap(
           spacing: 8,
           children: [
@@ -219,6 +238,13 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         if (data.history.isEmpty) Text(strings.walletHistoryEmpty),
         for (final item in data.history)
           ListTile(
+            trailing: item['movement'] is Map<String, dynamic>
+                ? _movementActions(
+                    strings,
+                    wallet,
+                    item['movement'] as Map<String, dynamic>,
+                  )
+                : null,
             leading: Icon(
               CakarIcons.resolve(
                 item['reversal_of'] == null ? 'activity' : 'undo-2',
@@ -236,6 +262,76 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
           ),
       ],
     );
+  }
+
+  Widget _movementActions(
+    AppLocalizations s,
+    Wallet wallet,
+    Map<String, dynamic> movement,
+  ) => PopupMenuButton<String>(
+    tooltip: s.walletMovementActions,
+    onSelected: (operation) =>
+        _movement(wallet, movement['kind'] as String, operation, movement),
+    itemBuilder: (_) => [
+      PopupMenuItem(value: 'correct', child: Text(s.walletCorrectMovement)),
+      PopupMenuItem(value: 'cancel', child: Text(s.walletCancelMovement)),
+    ],
+  );
+
+  Future<void> _movement(
+    Wallet wallet,
+    String kind,
+    String operation, [
+    Map<String, dynamic>? original,
+  ]) async {
+    try {
+      final repository = await ref.read(walletRepositoryProvider.future);
+      final options = <String, String>{wallet.id: wallet.name};
+      if (operation != 'cancel') {
+        if (kind == 'transfer') {
+          options.addEntries(
+            (await repository.activeWallets()).map(
+              (wallet) => MapEntry(wallet.id, wallet.name),
+            ),
+          );
+        }
+        for (final id in [
+          original?['wallet_id'],
+          original?['destination_wallet_id'],
+        ].whereType<String>()) {
+          if (!options.containsKey(id)) {
+            options[id] = (await repository.detail(id)).wallet.name;
+          }
+        }
+      }
+      if (!mounted) return;
+      final changed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => WalletMovementDialog(
+          repository: repository,
+          wallet: wallet,
+          options: options,
+          kind: kind,
+          operation: operation,
+          original: original,
+        ),
+      );
+      if (mounted && (changed ?? false)) {
+        ref.invalidate(walletListProvider);
+        ref.invalidate(walletDetailProvider);
+      }
+    } on DioException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.walletSaveFailed),
+          ),
+        );
+      }
+    } on StateError {
+      if (mounted) ref.invalidate(identityViewModelProvider);
+    }
   }
 
   Future<void> _edit(String operation, [WalletDetail? current]) async {
