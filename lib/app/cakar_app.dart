@@ -8,6 +8,7 @@ import '../features/identity/presentation/identity_screen.dart';
 import '../design_system/cakar_theme.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../features/foundation/presentation/foundation_screen.dart';
+import '../features/wallets/presentation/wallet_screen.dart';
 
 final _routerProvider = Provider<GoRouter>((ref) {
   final hasIdentity = identityConfigured(ref.watch(environmentProvider));
@@ -18,6 +19,8 @@ final _routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) =>
             hasIdentity ? const IdentityScreen() : const FoundationScreen(),
       ),
+      if (hasIdentity)
+        GoRoute(path: '/wallets', builder: (_, _) => const WalletScreen()),
     ],
   );
   ref.onDispose(router.dispose);
