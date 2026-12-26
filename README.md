@@ -1,0 +1,95 @@
+# CAKAR Mobile
+
+Aplikasi Android untuk **Catat Keuangan Harian**. B00-004 menyediakan bootstrap aplikasi, satu rute layar awal, dan empat flavor. Layar awal menampilkan nama produk dengan warna graphite, teal, mint, dan ink dari design token CAKAR.
+
+## Dokumentasi repository
+
+Mulai dari [indeks dokumen dan checksum](docs/README.md), [keputusan dan urutan otoritas](docs/development/DOCUMENTATION-AUTHORITY.md), [status pengembangan](docs/development/DEVELOPMENT-STATUS.md), [alur kerja Git](docs/development/DEVELOPMENT-WORKFLOW.md), [kepemilikan kontrak API](docs/api/README.md), dan [changelog](CHANGELOG.md).
+
+## Toolchain native
+
+Jalankan dari root repository pada Ubuntu 24.04. Perintah aktivasi mengatur PATH, JDK, Android SDK, dan Flutter untuk sesi shell saat ini.
+
+```bash
+source ~/.local/share/cakar-mobile-tools/env.sh
+flutter --version
+flutter doctor -v
+flutter pub get
+```
+
+| Komponen | Versi baseline |
+|---|---|
+| Flutter stable / Dart bawaan | 3.50.4 (fd84ba6db8) / 3.14.4 |
+| Android Studio / JDK build | Rabbit 3 2026.2.3 Patch 1 / JBR 25.0.4.1 |
+| Gradle Wrapper / Android Gradle Plugin | 9.5.0 / 9.3.1 |
+| Kotlin Gradle Plugin / target bytecode | 2.4.20 / JVM 17 |
+| Android SDK aplikasi | minSdk 26, compileSdk 36, targetSdk 36, Build Tools 36.0.0 |
+| flutter_riverpod / dio / go_router | 3.5.0 / 5.11.1 / 18.2.1 |
+| firebase_core / firebase_auth | 5.3.0 / 7.2.0 |
+| flutter_lints | 6.0.0 |
+| flutter_localizations, flutter_test, integration_test | Disertakan oleh Flutter SDK 3.50.4 |
+
+`pubspec.lock` merekam seluruh resolusi Dart. Modul Android milik firebase_core 5.3.0 dan firebase_auth 7.2.0 juga memerlukan paket SDK `platforms;android-34` pada mesin build. Aplikasi CAKAR sendiri dikompilasi terhadap API 36.
+
+Package Dart bernama `cakar`. Namespace Android adalah `id.cakar.app` untuk seluruh varian. `minSdk` menentukan versi Android minimum untuk instalasi. `compileSdk` memilih API saat kompilasi, sedangkan `targetSdk` mengatur perilaku platform yang ditargetkan.
+
+## Flavor dan konfigurasi
+
+| Flavor | Android application ID | Perintah |
+|---|---|---|
+| local | id.cakar.app.local | `flutter run --flavor local` |
+| dev | id.cakar.app.dev | `flutter run --flavor dev` |
+| staging | id.cakar.app.staging | `flutter run --flavor staging` |
+| prod | id.cakar.app | `flutter run --flavor prod` |
+
+Pilih perangkat Android dari `flutter devices`. Setiap flavor mempunyai ID instalasi sendiri dan label launcher **CAKAR**. Flutter memasok nama flavor ke Dart melalui `appFlavor`. Run memakai mode debug secara default.
+
+`config/<flavor>.example.json` memuat `API_BASE_URL` kosong. Starter dapat dijalankan tanpa backend. Saat endpoint pengembangan tersedia, salin template dan berikan berkasnya secara eksplisit, misalnya:
+
+```bash
+cp config/local.example.json config/local.json
+flutter run --flavor local --dart-define-from-file=config/local.json
+```
+
+Isi berkas define dikompilasi ke aplikasi. Gunakan untuk konfigurasi publik saja. Dio dibuat secara lazy hanya saat provider diminta dengan URL terkonfigurasi. Bootstrap dan layar awal tidak mengirim request.
+
+## Struktur dan tanggung jawab
+
+```text
+android/                          Konfigurasi Gradle, flavor, manifest, dan MainActivity
+config/                           Template environment tanpa secret
+lib/
+  main.dart                       Entry point Android
+  app/                            Bootstrap ProviderScope dan rute GoRouter
+  core/config/                    Parsing environment dan provider
+  core/network/                   Konfigurasi serta lifecycle klien Dio
+  design_system/                  Warna dasar dari token CAKAR
+  features/foundation/
+    presentation/                 Layar awal dan lokasi view_models/
+    data/{repositories,dtos,remote}/
+test/                             Unit test konfigurasi dan widget test bootstrap
+```
+
+Setiap fitur memiliki lapisan presentation dan data sendiri. ViewModel Riverpod mengelola state dan memanggil repository. Repository memetakan DTO dari remote data source menjadi data yang dibutuhkan fitur. Layar awal statis sehingga direktori ViewModel dan data masih kosong. Aturan keuangan otoritatif berada di backend.
+
+## Pemeriksaan dan build
+
+```bash
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+flutter devices
+flutter build apk --debug --flavor local
+```
+
+Target output lokal adalah `build/app/outputs/flutter-apk/app-local-debug.apk`. Untuk menguji peluncuran dengan perangkat yang sudah disetujui, gunakan `flutter run --flavor local -d <device-id>`. Verifikasi runtime Android 8.0 memerlukan perangkat atau emulator API 26.
+
+## Hasil B00-004
+
+Pada 26 Desember 2026, formatter memeriksa 9 file tanpa perubahan, analyzer lulus, dan keempat test lulus. Setelah platform API 34 revisi 3 ditambahkan dengan persetujuan PO untuk kompilasi FlutterFire, build local debug berhasil. Pemeriksaan langsung terhadap APK mengonfirmasi ID `id.cakar.app.local`, label CAKAR, minSdk 26, serta compileSdk dan targetSdk 36. Tanda tangan debug terverifikasi. Keempat flavor sudah diperiksa melalui merged manifest varian debug.
+
+Tidak ada target Android pada keluaran `flutter devices`. Instalasi, peluncuran, dan kompatibilitas runtime API 26 masih menunggu perangkat atau emulator.
+
+## Batas implementasi
+
+Dependensi Firebase tersedia untuk pekerjaan identitas berikutnya. Konfigurasi proyek, Firebase startup, login, dan kredensial belum disiapkan. Signing produksi juga ditunda. Font Manrope/Inter, registry ikon, lokalisasi penuh, dan komponen visual dijadwalkan pada B00-007. Aturan repository terdapat di [AGENTS.md](AGENTS.md).

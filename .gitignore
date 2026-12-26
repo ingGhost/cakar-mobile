@@ -121,3 +121,42 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# Application dependencies and local configuration
+!/pubspec.lock
+/.idea/
+*.iml
+.env
+.env.*
+/config/*.json
+!/config/*.example.json
+google-services.json
+firebase_options.dart
+*.keystore
+*.p12
+*.pem
+
+# Credentials and local development artifacts
+**/firebase-service-account*.json
+**/firebase-adminsdk*.json
+**/serviceAccountKey*.json
+**/r2-credentials.*
+**/cloudflare-r2-credentials.*
+*.log
+*.db
+*.db-*
+*-firebase-adminsdk-*.json
+service-account*.json
+*.key
+*.pfx
+*.sqlite
+*.sqlite-*
+*.apk
+*.aab
+/vendor/
+/node_modules/
+
+# Gradle Wrapper files required by a fresh clone
+!/android/gradlew
+!/android/gradlew.bat
+!/android/gradle/wrapper/gradle-wrapper.jar

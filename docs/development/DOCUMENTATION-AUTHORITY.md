@@ -1,0 +1,20 @@
+# Urutan otoritas dokumentasi
+
+1. Keputusan eksplisit terbaru Product Owner.
+2. ADR dan Change Request yang diterima, termasuk koreksi PO di akhir ADR.
+3. PRD yang disetujui.
+4. UX dan Design System yang disetujui.
+5. Technical Design dan kontrak implementasi.
+
+Roadmap, backlog, dan QA menerapkan baseline tersebut. Laporkan kontradiksi yang masih berpengaruh ke PO dan tunggu keputusan sebelum mengerjakan bagian yang terdampak. Dokumen sumber terdaftar di [indeks dokumentasi](../README.md).
+
+## Klarifikasi yang berlaku pada B00-005
+
+| Topik | Keputusan yang berlaku | Rujukan |
+|---|---|---|
+| Lokal | Menurut koreksi eksplisit PO di B00-002 dan B00-003, PostgreSQL 17 sudah berjalan di Docker lokal. Laravel dan Flutter dijalankan native. Klien PostgreSQL native tidak menjadi prasyarat setup mobile. | Keputusan PO B00-002/003 mengoreksi asumsi instalasi database pada ADR-015 dan TDD. |
+| Remote | DEV, STAGING, dan PROD memakai Docker Compose. CI/CD otomatis ditunda. Pengujian dan review tetap berlaku. | [ADR-015](../architecture/adr/ADR-015.md), [ADR-016](../architecture/adr/ADR-016.md). Koreksi ADR-016 mengendalikan penerapan CI yang disebut PRD NFR-10. |
+| Foto bukti | Satu foto opsional untuk transaksi manual termasuk MVP. | [CR-001](../architecture/adr/CR-001-receipt-mvp.md), [delta visual](../design/CR-001-002-Visual-Delta.md). |
+| Ikon | Ikon semantik wajib pada mobile dan Console sesuai registry dan kontrak. | [CR-002](../architecture/adr/CR-002-icons.md), [registry](../design/icon-registry.json). |
+| Personal release | Seluruh fitur MVP dan kriteria penerimaannya wajib selesai sebelum personal release. | [ADR-017](../architecture/adr/ADR-017.md), [PRD](../product/PRD-v1.1.md). |
+| Autentikasi | Identitas Super Admin, guard, dan MFA terpisah dari identitas mobile Firebase Auth. | [ADR-007](../architecture/adr/ADR-007.md). |
