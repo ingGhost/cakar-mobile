@@ -74,5 +74,21 @@
   "walletArchiveWarning": "This wallet still has funds. Its balance and history are preserved when archived.",
   "walletQuota": "The active wallet limit has been reached.",
   "walletRevisionConflict": "This wallet changed. Close the form and refresh before trying again.",
-  "walletSaveFailed": "The wallet request could not be confirmed. Check the fields or try again."
+  "walletSaveFailed": "The wallet request could not be confirmed. Check the fields or try again.",
+  "walletCancelMovement": "Cancel movement",
+  "walletCorrectMovement": "Correct movement",
+  "walletNoBalanceChange": "Actual and recorded balances are equal.",
+  "walletCancelMovementWarning": "Cancelling reverses the source postings and preserves history.",
+  "walletOrigin": "Source wallet",
+  "walletDestination": "Destination wallet",
+  "walletMovementAmount": "Transfer amount",
+  "walletActualBalance": "Actual balance",
+  "walletFee": "Transfer fee",
+  "walletEffectiveDate": "Effective date",
+  "walletNote": "Note",
+  "walletRecordedBalance": "Recorded balance",
+  "walletDelta": "Difference from server",
+  "walletReviewMovement": "Review movement",
+  "walletDifferent": "Choose a different destination wallet.",
+  "walletMovementActions": "Movement actions"
 }

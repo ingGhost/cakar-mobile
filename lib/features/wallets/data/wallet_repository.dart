@@ -81,6 +81,16 @@ class WalletRepository {
     );
   }
 
+  Future<List<Wallet>> activeWallets() async {
+    final wallets = <Wallet>[];
+    var page = 1;
+    while (true) {
+      final batch = await list(page: page++);
+      wallets.addAll(batch.wallets);
+      if (!batch.hasMore) return wallets;
+    }
+  }
+
   Future<void> write(
     String operation,
     Map<String, Object?> data,
@@ -93,10 +103,41 @@ class WalletRepository {
       'update' => '/api/v1/wallets/$id',
       _ => '/api/v1/wallets/$id/$operation',
     };
-    final intent = jsonEncode([operation, id, data]);
+    await _mutate(
+      operation == 'update' ? 'PATCH' : 'POST',
+      path,
+      data,
+      key,
+      confirmation,
+    );
+  }
+
+  Future<void> move(
+    String kind,
+    String operation,
+    Map<String, Object?> data,
+    String key, {
+    String? id,
+    String? confirmation,
+  }) {
+    final root = kind == 'transfer'
+        ? '/api/v1/transfers'
+        : '/api/v1/adjustments';
+    final path = operation == 'create' ? root : '$root/$id/$operation';
+    return _mutate('POST', path, data, key, confirmation);
+  }
+
+  Future<void> _mutate(
+    String method,
+    String path,
+    Map<String, Object?> data,
+    String key,
+    String? confirmation,
+  ) async {
+    final intent = jsonEncode([method, path, data]);
     final stableKey = _pending.putIfAbsent(intent, () => key);
     await _call(
-      operation == 'update' ? 'PATCH' : 'POST',
+      method,
       path,
       data: data,
       key: stableKey,

@@ -1,0 +1,317 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../../l10n/generated/app_localizations.dart';
+import '../../identity/presentation/identity_view_model.dart';
+import '../data/wallet_repository.dart';
+
+class WalletMovementDialog extends ConsumerStatefulWidget {
+  const WalletMovementDialog({
+    required this.repository,
+    required this.wallet,
+    required this.options,
+    required this.kind,
+    required this.operation,
+    this.original,
+    super.key,
+  });
+
+  final WalletRepository repository;
+  final Wallet wallet;
+  final Map<String, String> options;
+  final String kind;
+  final String operation;
+  final Map<String, dynamic>? original;
+
+  @override
+  ConsumerState<WalletMovementDialog> createState() =>
+      _WalletMovementDialogState();
+}
+
+class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
+  final _form = GlobalKey<FormState>();
+  late String _origin =
+      widget.original?['wallet_id'] as String? ?? widget.wallet.id;
+  late String? _destination =
+      widget.original?['destination_wallet_id'] as String?;
+  late final _amount = TextEditingController(
+    text: widget.original?[_transfer ? 'amount' : 'actual_balance'] as String?,
+  );
+  late final _fee = TextEditingController(
+    text: widget.original?['fee'] as String? ?? '0',
+  );
+  late final _note = TextEditingController(
+    text: _transfer ? (widget.original?['note'] as String?) : null,
+  );
+  late final _date = TextEditingController(
+    text:
+        widget.original?['effective_date'] as String? ??
+        DateTime.now().toIso8601String().substring(0, 10),
+  );
+  final _reason = TextEditingController();
+  String? _confirmation;
+  Map<String, Object?>? _intent;
+  Map<String, dynamic>? _preview;
+  String? _key;
+  String? _problem;
+  bool _busy = false;
+  bool _review = false;
+
+  bool get _transfer => widget.kind == 'transfer';
+  bool get _cancel => widget.operation == 'cancel';
+
+  @override
+  void dispose() {
+    for (final controller in [_amount, _fee, _note, _date, _reason]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy || !(_form.currentState?.validate() ?? false)) return;
+    final data = <String, Object?>{
+      if (widget.original != null) 'revision': widget.original!['revision'],
+      if (!_cancel) 'effective_date': _date.text.trim(),
+      if (!_cancel && _transfer) ...{
+        'origin_wallet_id': _origin,
+        'destination_wallet_id': _destination,
+        'amount': _amount.text.trim(),
+        'fee': _fee.text.trim().isEmpty ? '0' : _fee.text.trim(),
+        'note': _note.text.trim().isEmpty ? null : _note.text.trim(),
+      },
+      if (!_cancel && !_transfer) ...{
+        'wallet_id': _origin,
+        'actual_balance': _amount.text.trim(),
+      },
+      if (!_transfer || widget.operation != 'create')
+        'reason': _reason.text.trim(),
+    };
+    if (!mapEquals(_intent, data)) {
+      _intent = data;
+      _key = const Uuid().v4();
+      _confirmation = null;
+      _preview = null;
+      _problem = null;
+      if (_transfer && !_cancel) {
+        setState(() => _review = true);
+        return;
+      }
+    }
+    setState(() => _busy = true);
+    try {
+      await widget.repository.move(
+        widget.kind,
+        widget.operation,
+        data,
+        _key!,
+        id: widget.original?['id'] as String?,
+        confirmation: _confirmation,
+      );
+      if (mounted) Navigator.of(context).pop(true);
+    } on DioException catch (failure) {
+      if (!mounted) return;
+      final response = failure.response?.data;
+      setState(() {
+        final token = response is Map ? response['confirmation_token'] : null;
+        _confirmation = token is String ? token : null;
+        final preview = response is Map ? response['preview'] : null;
+        _preview = preview is Map<String, dynamic> ? preview : null;
+        final code = response is Map ? response['code'] : null;
+        _problem = code is String ? code : 'UNKNOWN';
+      });
+    } on StateError {
+      if (mounted) setState(() => _problem = 'ACCOUNT_UNAVAILABLE');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final stage = ref.watch(identityViewModelProvider);
+    if (stage.asData?.value.stage != IdentityStage.profile) {
+      return AlertDialog(
+        content: Text(s.accountUnavailable),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(s.cancelDeletion),
+          ),
+        ],
+      );
+    }
+    final title = _cancel
+        ? s.walletCancelMovement
+        : widget.operation == 'correct'
+        ? s.walletCorrectMovement
+        : _transfer
+        ? s.walletTransfer
+        : s.walletAdjustment;
+    final preview = _preview;
+    final message = switch (_problem) {
+      'ADJUSTMENT_CONFIRMATION_REQUIRED' =>
+        preview?['negative_balance_warning'] == true
+            ? s.walletNegativeWarning
+            : null,
+      'NEGATIVE_BALANCE_CONFIRMATION_REQUIRED' => s.walletNegativeWarning,
+      'REVISION_CONFLICT' => s.walletRevisionConflict,
+      'NO_BALANCE_CHANGE' => s.walletNoBalanceChange,
+      'WALLET_ARCHIVED' => s.walletArchived,
+      null => null,
+      _ => s.walletSaveFailed,
+    };
+    return AlertDialog(
+      title: Text(title),
+      scrollable: true,
+      content: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_cancel) Text(s.walletCancelMovementWarning),
+            if (!_cancel) ...[
+              _picker(
+                s,
+                _transfer ? s.walletOrigin : s.walletsTitle,
+                _origin,
+                (value) => _origin = value,
+              ),
+              if (_transfer)
+                _picker(
+                  s,
+                  s.walletDestination,
+                  _destination,
+                  (value) => _destination = value,
+                ),
+              TextFormField(
+                controller: _amount,
+                decoration: InputDecoration(
+                  labelText: _transfer
+                      ? s.walletMovementAmount
+                      : s.walletActualBalance,
+                ),
+                keyboardType: TextInputType.numberWithOptions(
+                  signed: !_transfer,
+                ),
+                validator: (value) {
+                  final pattern = _transfer
+                      ? r'^[1-9][0-9]{0,18}$'
+                      : r'^(0|-?[1-9][0-9]{0,18})$';
+                  return RegExp(pattern).hasMatch(value?.trim() ?? '')
+                      ? null
+                      : s.walletInvalidAmount;
+                },
+              ),
+              if (_transfer)
+                TextFormField(
+                  controller: _fee,
+                  decoration: InputDecoration(labelText: s.walletFee),
+                  keyboardType: TextInputType.number,
+                  validator: (value) =>
+                      RegExp(r'^(0|[1-9][0-9]{0,18})?$')
+                          .hasMatch(value?.trim() ?? '')
+                      ? null
+                      : s.walletInvalidAmount,
+                ),
+              TextFormField(
+                controller: _date,
+                decoration: InputDecoration(
+                  labelText: s.walletEffectiveDate,
+                  hintText: 'YYYY-MM-DD',
+                ),
+                validator: (value) =>
+                    RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value?.trim() ?? '')
+                    ? null
+                    : s.walletRequired,
+              ),
+              if (_transfer)
+                TextFormField(
+                  controller: _note,
+                  decoration: InputDecoration(labelText: s.walletNote),
+                  maxLength: 2000,
+                ),
+            ],
+            if (!_transfer || widget.operation != 'create')
+              TextFormField(
+                controller: _reason,
+                decoration: InputDecoration(labelText: s.walletReason),
+                maxLength: 200,
+                validator: (value) =>
+                    !_cancel && (value?.trim().isEmpty ?? true)
+                    ? s.walletRequired
+                    : null,
+              ),
+            if (_review)
+              if (_intent case final Map<String, Object?> intent) ...[
+                const Divider(),
+                Text(
+                  '${widget.options[intent['origin_wallet_id']]} → ${widget.options[intent['destination_wallet_id']]}',
+                ),
+                Text(
+                  '${s.walletMovementAmount}: IDR ${intent['amount']} · ${s.walletFee}: IDR ${intent['fee']}',
+                ),
+              ],
+            if (preview != null && preview['delta'] != null) ...[
+              const Divider(),
+              Text(
+                '${s.walletRecordedBalance}: IDR ${preview['recorded_balance']}',
+              ),
+              Text(
+                '${s.walletActualBalance}: IDR ${preview['actual_balance']}',
+              ),
+              Text('${s.walletDelta}: IDR ${preview['delta']}'),
+            ],
+            if (message != null) Text(message),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          child: Text(s.cancelDeletion),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(
+            _confirmation != null || _review || _cancel
+                ? s.walletConfirm
+                : s.walletReviewMovement,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _picker(
+    AppLocalizations strings,
+    String label,
+    String? current,
+    void Function(String) select,
+  ) => DropdownButtonFormField<String>(
+    initialValue: current,
+    isExpanded: true,
+    decoration: InputDecoration(labelText: label),
+    items: widget.options.entries
+        .map(
+          (wallet) =>
+              DropdownMenuItem(value: wallet.key, child: Text(wallet.value)),
+        )
+        .toList(),
+    onChanged: _busy
+        ? null
+        : (value) {
+            if (value != null) setState(() => select(value));
+          },
+    validator: (value) => value == null
+        ? strings.walletRequired
+        : value == _origin && label == strings.walletDestination
+        ? strings.walletDifferent
+        : null,
+  );
+}
