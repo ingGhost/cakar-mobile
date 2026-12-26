@@ -105,3 +105,16 @@ Manrope dan Inter dimuat dari asset lokal berlisensi OFL. Lisensi masing-masing 
 Manrope.ttf  3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6
 Inter.ttf    29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031
 ```
+
+
+#### Smoke test Android
+
+Aktifkan toolchain CAKAR lalu pilih serial emulator atau perangkat Android dari `adb devices -l`. Untuk verifikasi versi minimum, pastikan `adb -s <serial> shell getprop ro.build.version.sdk` mengembalikan `26`. Gunakan image x86_64 pada host ini agar ABI kompatibel dengan APK Flutter.
+
+```sh
+source ~/.local/share/cakar-mobile-tools/env.sh
+flutter test --no-pub -d <serial> --flavor local integration_test/foundation_android_test.dart
+flutter build apk --debug --flavor local --no-pub
+```
+
+Tes menjalankan entrypoint aplikasi dan memeriksa dua konfigurasi UI pada perangkat. Bahasa, brightness, dan skala teks diberikan melalui dispatcher tes. Label ikon diperiksa melalui semantik Flutter. Verifikasi narasi dan urutan fokus dengan TalkBack tetap merupakan pemeriksaan manual sesuai ADR-017. Build terakhir menghasilkan APK aplikasi reguler setelah runner integrasi memakai varian debug untuk tes.
