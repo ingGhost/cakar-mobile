@@ -118,6 +118,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       if (mounted) ref.invalidate(historyProvider);
       return;
     }
+    if (result == 'debts') {
+      await context.push('/debts');
+      if (mounted) ref.invalidate(historyProvider);
+      return;
+    }
     if (result == 'wallets') {
       await context.push('/wallets');
       if (mounted) ref.invalidate(historyProvider);
@@ -129,6 +134,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   static String label(AppLocalizations s, Entry entry) =>
       entry.categoryName ??
       switch (entry.kind) {
+        'debt' => s.debtPayable,
+        'receivable' => s.debtReceivable,
+        'debt_payment' => s.debtHistory,
         'transfer' => s.walletTransfer,
         'adjustment' => s.walletAdjustment,
         'opening' => s.walletOpeningBalance,
@@ -390,6 +398,7 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
                 'transfer' => 'arrow-left-right',
                 'adjustment' => 'sliders-horizontal',
                 'opening' => 'wallet',
+                'debt' || 'receivable' || 'debt_payment' => 'hand-coins',
                 _ => 'tag',
               };
           return Column(

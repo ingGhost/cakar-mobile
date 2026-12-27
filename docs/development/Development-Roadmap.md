@@ -52,7 +52,7 @@ B02-R-01–06 harus ditinjau sebelum B03. Lihat [addendum](../architecture/CAKAR
 
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |
 |---|---|---|---|---|---|---|---|
-| B04-001 | Gate B03 | BE + MO | DEB-01, DEB-03 · ADR 005–008, 017 | Buat saldo utang/piutang dan histori | Opening tanpa kas atau origin transaksi sesuai aturan; saldo diturunkan | PG owner/klasifikasi, widget histori | Antre |
+| B04-001 | Gate B03 | BE + MO | DEB-01, DEB-03 · ADR 005–008, 017 | Buat saldo utang/piutang dan histori | Opening tanpa kas atau origin transaksi sesuai aturan; saldo diturunkan | PG owner/klasifikasi, widget histori | Implementasi selesai, QA perangkat B09 |
 | B04-002 | B04-001 | BE + MO | DEB-02, DEB-04 · ADR 005–008, 017 | Cicilan, biaya, pelunasan dan koreksi atomik | Cegah overpayment dan batalkan lewat reversal sumber | PG konkurensi dan rollback, Android partial/paid | Antre |
 ## B05 — Tagihan dan jadwal
 

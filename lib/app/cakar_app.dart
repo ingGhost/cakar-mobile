@@ -1,3 +1,4 @@
+import '../features/debts/presentation/debt_screen.dart';
 import '../features/transactions/presentation/history_screen.dart';
 import '../features/catalog/presentation/catalog_screen.dart';
 
@@ -51,6 +52,8 @@ final _routerProvider = Provider<GoRouter>((ref) {
           path: '/transactions',
           builder: (_, _) => const HistoryScreen(),
         ),
+      if (hasIdentity)
+        GoRoute(path: '/debts', builder: (_, _) => const DebtScreen()),
       if (hasIdentity)
         GoRoute(path: '/catalog', builder: (_, _) => const CatalogScreen()),
       if (hasIdentity)
