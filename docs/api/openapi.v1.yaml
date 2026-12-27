@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.7
+  version: 1.0.8
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -10703,25 +10703,39 @@ components:
       - opening_balance
       - cash_change
     Dashboard:
+      description: >-
+        Income, expense and recent transactions follow month. Wallet balances, remaining
+        principal and obligations follow balance_as_of and current_month in the account timezone.
+        Earlier outstanding periods are shown separately and excluded from available_estimate.
       type: object
       properties:
         month: *id004
-        current_wallet_total: *id008
-        income: *id019
-        expense: *id019
-        debt_remaining: *id019
-        receivable_remaining: *id019
-        current_month_remaining_estimate: *id019
+        current_month: *id004
+        balance_as_of: *id006
+        current_wallet_total: &aggregate_signed
+          type: string
+          pattern: ^(0|-?[1-9][0-9]*)$
+        estimated_obligation_count: *id003
+        income: &aggregate_unsigned
+          type: string
+          pattern: ^(0|[1-9][0-9]*)$
+        expense: *aggregate_unsigned
+        debt_remaining: *aggregate_unsigned
+        receivable_remaining: *aggregate_unsigned
+        current_month_remaining_estimate: *aggregate_unsigned
         unknown_obligation_count: *id003
-        arrears_known_amount: *id019
+        arrears_known_amount: *aggregate_unsigned
         arrears_unknown_count: *id003
-        available_estimate: *id008
+        available_estimate: *aggregate_signed
         recent_transactions:
           type: array
           items:
             $ref: '#/components/schemas/Transaction'
       required:
       - month
+      - current_month
+      - balance_as_of
+      - estimated_obligation_count
       - current_wallet_total
       - income
       - expense

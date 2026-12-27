@@ -268,5 +268,14 @@
   "billReversal": "Reverse the entire payment, including fees, and reopen every allocation.",
   "billRetain": "Remove only the link. The original expense stays in your wallet history.",
   "billHistoryUnknown": "The original schedule cannot be verified. No changes saved.",
-  "billIneligible": "No eligible upcoming periods. Check the schedule."
+  "billIneligible": "No eligible upcoming periods. Check the schedule.",
+  "reportDashboard": "Overview",
+  "reportCurrentCash": "Current wallet balance",
+  "reportAvailable": "Estimated available balance",
+  "reportCurrentMonth": "Current month",
+  "reportSelectedMonth": "Selected period",
+  "reportArrearsUnknown": "Arrears with unknown amounts",
+  "reportArchivedIncluded": "Includes archived wallets",
+  "reportRecent": "Recent transactions in this period",
+  "reportUnavailable": "Could not load the overview."
 }

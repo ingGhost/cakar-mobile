@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B06-001. Dashboard periode dan estimasi saldo bebas.
+
 - B05-003. Pelunasan dini, pembatalan dan histori jadwal.
 
 - B05-002. Pembayaran tagihan, tautan transaksi dan cicilan utang.

@@ -101,6 +101,15 @@ B05-002 terintegrasi melalui backend #12 60c160c dan mobile #11 d2c324f. **B05-0
 - PHPUnit PostgreSQL MobileProfile dan LedgerCommand 39 tes / 941 assertion termasuk dua proses bersaing, histori dan pelunasan. AccountDeletion 1/41 menghapus snapshot akun sintetis dan mempertahankan akun kedua. Laravel 35/331. Larastan, Pint, Composer, OpenAPI 70 operasi dan 5 contoh, Flutter format, analyze serta 33 tes unit/widget lulus. Pengujian perangkat dan alur APK B09 tetap DEFERRED.
 
 
+## B06-001 · Dashboard periode dan estimasi saldo bebas
+
+B05 terintegrasi melalui backend #13 82351e4 dan mobile #12 48614b6. **B06-001 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- Ringkasan beranda memakai GET /dashboard untuk saldo kini termasuk dompet arsip, arus income/expense bulan pilihan, sisa utang/piutang, tagihan, tunggakan dan lima transaksi terakhir pada bulan pilihan. PostgreSQL membaca satu snapshot konsisten. Kewajiban mendatang dan tunggakan di luar bulan berjalan terpisah dari estimasi saldo bebas, sesuai ADR-006. Nilai dan hitungan belum diketahui ditampilkan eksplisit.
+- Fixture pada batas bulan Asia/Jakarta menunjukkan Rp7.500.000 − Rp2.250.000 = Rp5.250.000, termasuk saldo dompet arsip. Pemilihan bulan lampau mempertahankan saldo saat ini. Estimasi negatif Rp−750.000 tetap disajikan. Tidak ada migrasi atau tambahan privilege.
+- PHPUnit 35 tes / 336 assertion (Console dinonaktifkan untuk skenario Foundation). Regresi PostgreSQL 40 / 982. Composer, Pint, Larastan, OpenAPI 70 operasi dan 5 contoh, Flutter analyze dan 34 unit/widget lulus. Laporan dan drilldown menyusul B06-002. Uji APK ditunda ke B09.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

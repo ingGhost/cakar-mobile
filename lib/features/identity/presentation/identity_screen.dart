@@ -14,6 +14,8 @@ import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../reports/presentation/dashboard_panel.dart';
+import '../../reports/presentation/dashboard_view_model.dart';
 import '../data/app_access.dart';
 import 'identity_view_model.dart';
 
@@ -144,6 +146,11 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     }
   }
 
+  Future<void> _openFeature(GoRouter router, String path) async {
+    await router.push(path);
+    if (mounted) ref.invalidate(dashboardProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
@@ -264,34 +271,39 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                             ),
                           ],
                           IdentityStage.profile => [
+                            if (GoRouter.maybeOf(context) != null)
+                              const DashboardPanel(),
                             Text(view.email!),
                             if (GoRouter.maybeOf(context) case final router?)
                               FilledButton.icon(
-                                onPressed: () => router.push('/wallets'),
+                                onPressed: () =>
+                                    _openFeature(router, '/wallets'),
                                 icon: Icon(CakarIcons.resolve('wallet')),
                                 label: Text(strings.walletsTitle),
                               ),
                             if (GoRouter.maybeOf(context) case final router?)
                               OutlinedButton.icon(
-                                onPressed: () => router.push('/catalog'),
+                                onPressed: () =>
+                                    _openFeature(router, '/catalog'),
                                 icon: Icon(CakarIcons.resolve('tags')),
                                 label: Text(strings.catalogTitle),
                               ),
                             if (GoRouter.maybeOf(context) case final router?)
                               FilledButton.icon(
-                                onPressed: () => router.push('/transactions'),
+                                onPressed: () =>
+                                    _openFeature(router, '/transactions'),
                                 icon: Icon(CakarIcons.resolve('receipt')),
                                 label: Text(strings.trxTitle),
                               ),
                             if (GoRouter.maybeOf(context) case final router?)
                               OutlinedButton.icon(
-                                onPressed: () => router.push('/debts'),
+                                onPressed: () => _openFeature(router, '/debts'),
                                 icon: Icon(CakarIcons.resolve('hand-coins')),
                                 label: Text(strings.debtTitle),
                               ),
                             if (GoRouter.maybeOf(context) case final router?)
                               OutlinedButton.icon(
-                                onPressed: () => router.push('/bills'),
+                                onPressed: () => _openFeature(router, '/bills'),
                                 icon: Icon(
                                   CakarIcons.resolve('calendar-check'),
                                 ),

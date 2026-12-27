@@ -17,3 +17,4 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | B05-001 | DEFERRED | BIL-01 BIL-02 BIL-03 BIL-05 BIL-09 | M-60–65. Pilih bulan, tempo pendek, tunggakan dan progres. Cek 180 periode, input bertahap, performa dan sinkronisasi setelah pergantian bulan. |
 | B05-002 | DEFERRED | BIL-04 BIL-07 | M-61/63, QA-09/10/14. Konfirmasi target, transaksi manual lintas bulan, bunga, tap ganda dan refresh saldo setelah gangguan koneksi. |
 | B05-003 | DEFERRED | BIL-06 BIL-08 | M-61/63–65, QA-13. Verifikasi periode lama, perubahan serentak, konfirmasi seluruh sisa, pembatalan, unlink dan pemulihan jaringan pada APK. |
+| B06-001 | DEFERRED | REP-01 REP-02 | M-10 dan M-70. Periksa beranda normal, perubahan bulan, kondisi kosong, jaringan, negatif, scaling dan alur navigasi. |

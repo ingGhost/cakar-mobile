@@ -262,5 +262,14 @@
   "billReversal": "Balik seluruh pembayaran beserta biaya dan buka kembali semua alokasinya.",
   "billRetain": "Lepas tautan saja. Pengeluaran asli tetap tercatat di riwayat dompet.",
   "billHistoryUnknown": "Jadwal awal tidak dapat diverifikasi. Perubahan tidak disimpan.",
-  "billIneligible": "Tidak ada periode mendatang yang dapat diubah. Periksa jadwal."
+  "billIneligible": "Tidak ada periode mendatang yang dapat diubah. Periksa jadwal.",
+  "reportDashboard": "Ringkasan",
+  "reportCurrentCash": "Saldo dompet saat ini",
+  "reportAvailable": "Estimasi saldo bebas",
+  "reportCurrentMonth": "Bulan berjalan",
+  "reportSelectedMonth": "Periode laporan",
+  "reportArrearsUnknown": "Tunggakan dengan nominal belum diketahui",
+  "reportArchivedIncluded": "Termasuk dompet yang diarsipkan",
+  "reportRecent": "Transaksi terakhir pada periode ini",
+  "reportUnavailable": "Ringkasan gagal dimuat."
 }
