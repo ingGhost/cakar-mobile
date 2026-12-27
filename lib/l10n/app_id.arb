@@ -271,5 +271,18 @@
   "reportArrearsUnknown": "Tunggakan dengan nominal belum diketahui",
   "reportArchivedIncluded": "Termasuk dompet yang diarsipkan",
   "reportRecent": "Transaksi terakhir pada periode ini",
-  "reportUnavailable": "Ringkasan gagal dimuat."
+  "reportUnavailable": "Ringkasan gagal dimuat.",
+  "reportsTitle": "Laporan",
+  "reportCategories": "Kategori pengeluaran",
+  "reportTrend": "Tren bulanan",
+  "reportReconciliation": "Rekonsiliasi kas",
+  "reportAllWallets": "Semua dompet",
+  "reportNoExpense": "Pengeluaran bersih periode ini nol.",
+  "reportStartCash": "Kas awal periode",
+  "reportClosingCash": "Kas akhir periode",
+  "reportCashChange": "Perubahan kas",
+  "reportPrincipal": "Perubahan pokok utang/piutang",
+  "reportOpeningMovement": "Posting saldo awal dompet",
+  "reportDifference": "Selisih rekonsiliasi",
+  "reportNet": "Pendapatan dikurangi pengeluaran"
 }

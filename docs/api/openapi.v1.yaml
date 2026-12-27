@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.8
+  version: 1.0.9
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -8841,7 +8841,7 @@ paths:
     get:
       operationId: reportCategories
       summary: report Categories
-      description: Apply referenced PRD, ADR and TDD validation and owner scoping.
+      description: Sum net expense by category. Filter one category to return paginated original postings and reversals.
       x-requirements:
       - REP-03
       security:
@@ -8862,6 +8862,21 @@ paths:
         in: query
         required: false
         schema: *id004
+      - name: category_id
+        in: query
+        required: false
+        schema: *id005
+      - name: page
+        in: query
+        required: false
+        schema: *id001
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
       responses:
         '200':
           description: Success
@@ -8897,6 +8912,10 @@ paths:
                         items:
                           type: string
                       period: *id004
+                      entries:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/CategoryPosting'
                     additionalProperties: true
                 required:
                 - data
@@ -8970,7 +8989,7 @@ paths:
     get:
       operationId: reportTrend
       summary: report Trend
-      description: Apply referenced PRD, ADR and TDD validation and owner scoping.
+      description: Return consecutive months inclusive, up to 12. Defaults to the last six ending in the current business month.
       x-requirements:
       - REP-04
       security:
@@ -10688,12 +10707,14 @@ components:
       type: object
       properties:
         month: *id004
-        income: *id019
-        expense: *id019
-        net: *id008
-        month_end_balance: *id008
-        opening_balance: *id008
-        cash_change: *id008
+        income: &report_rupiah
+          type: string
+          pattern: ^(0|-?[1-9][0-9]*)$
+        expense: *report_rupiah
+        net: *report_rupiah
+        month_end_balance: *report_rupiah
+        opening_balance: *report_rupiah
+        cash_change: *report_rupiah
       required:
       - month
       - income
@@ -10753,25 +10774,44 @@ components:
         category_id: *id005
         name: *id007
         icon_key: *id010
-        amount: *id019
+        amount: *report_rupiah
       required:
       - category_id
       - name
       - icon_key
       - amount
+    CategoryPosting:
+      type: object
+      properties:
+        event_id: *id005
+        effective_date: *id006
+        type:
+          type: string
+        source_kind:
+          type: string
+        logical_source_id: *id005
+        amount: *report_rupiah
+      required: [event_id, effective_date, type, source_kind, logical_source_id, amount]
     Reconciliation:
       type: object
       properties:
+        cash_change: *report_rupiah
+        difference:
+          allOf:
+          - *report_rupiah
+          description: Unattributed cash movement. Zero when the components reconcile.
         period: *id004
-        opening_cash: *id008
-        closing_cash: *id008
-        income: *id019
-        expense: *id019
-        principal_net: *id008
-        adjustments: *id008
-        opening_movements: *id008
-        transfer_net: *id008
+        opening_cash: *report_rupiah
+        closing_cash: *report_rupiah
+        income: *report_rupiah
+        expense: *report_rupiah
+        principal_net: *report_rupiah
+        adjustments: *report_rupiah
+        opening_movements: *report_rupiah
+        transfer_net: *report_rupiah
       required:
+      - cash_change
+      - difference
       - period
       - opening_cash
       - closing_cash

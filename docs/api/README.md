@@ -8,6 +8,10 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 
 ## Snapshot saat ini
 
+OpenAPI 1.0.9. Drilldown kategori berpaginasi, tren 12 bulan maksimum dan komponen rekonsiliasi kas lengkap. SHA-256 `577ae3f2851b1490382937a9e2aa5b0fac7eaa76aa7da673f3e33070a8649d68`. Sumber backend `dd8a66bbd987e01074948a58a26e79c2d3705545`.
+
+## Snapshot sebelumnya
+
 OpenAPI 1.0.8. Dashboard memuat bulan berjalan, tanggal saldo dan jumlah kewajiban estimasi. SHA-256 `fc450d06317520b69e1b27a9db317efd386a2da9ba6fa9c5663012b2982e63d4`. Sumber backend `0149b7920e455bde435e45fbdcd09be0259c6826`.
 
 ## Snapshot sebelumnya

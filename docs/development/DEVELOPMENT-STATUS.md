@@ -110,6 +110,15 @@ B05 terintegrasi melalui backend #13 82351e4 dan mobile #12 48614b6. **B06-001 I
 - PHPUnit 35 tes / 336 assertion (Console dinonaktifkan untuk skenario Foundation). Regresi PostgreSQL 40 / 982. Composer, Pint, Larastan, OpenAPI 70 operasi dan 5 contoh, Flutter analyze dan 34 unit/widget lulus. Laporan dan drilldown menyusul B06-002. Uji APK ditunda ke B09.
 
 
+## B06-002 · Grafik kategori, tren dan rekonsiliasi kas
+
+B06-001 terintegrasi melalui backend #14 8f09eba dan mobile #13 ff4dfa5. **B06-002 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- **B06 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**. REP-03/04/05, M-70–73. Breakdown kategori mengikuti jurnal expense termasuk biaya dan reversal. Detail posting dibaca per halaman hanya setelah kategori dibuka. Tren memberi rentang bulan berurutan dan nilai nol untuk bulan kosong. Rekonsiliasi semua wallet atau satu wallet membedakan income, expense, perpindahan internal, pokok, pembukaan dan adjustment.
+- Regresi PostgreSQL 41 tes / 1.037 assertion. Fixture lintas domain menunjukkan expense Rp46.000, pokok bersih Rp200.000, kas akhir Rp1.264.000 dan selisih Rp0. Transfer Rp200.000 tampak berlawanan tanda pada wallet asal dan tujuan, dengan fee tercatat pada wallet asal. Detail kategori merekonsiliasi koreksi melalui posting positif dan negatif. ID kategori serta wallet pemilik lain menghasilkan 404. Tidak perlu migrasi atau tambahan privilege.
+- Laravel 35 tes / 356 assertion (Console dimatikan khusus profil tes), Pint, Larastan, Composer dan OpenAPI 70 operasi / 5 contoh lulus. Flutter format, analyze dan 36 unit/widget lulus. Bukti perangkat, aksesibilitas dan grafik pada APK tercatat untuk B09.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

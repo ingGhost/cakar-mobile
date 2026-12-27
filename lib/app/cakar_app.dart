@@ -1,3 +1,4 @@
+import '../features/reports/presentation/reports_screen.dart';
 import '../features/bills/presentation/bill_screen.dart';
 import '../features/debts/presentation/debt_screen.dart';
 import '../features/transactions/presentation/history_screen.dart';
@@ -48,6 +49,21 @@ final _routerProvider = Provider<GoRouter>((ref) {
                 localDebug: environment.flavor == Flavor.local,
               ),
       ),
+      if (hasIdentity)
+        GoRoute(
+          path: '/reports',
+          builder: (_, state) {
+            final month = state.uri.queryParameters['month'];
+            return ReportsScreen(
+              month:
+                  month != null &&
+                      RegExp(r'^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$')
+                          .hasMatch(month)
+                  ? month
+                  : null,
+            );
+          },
+        ),
       if (hasIdentity)
         GoRoute(path: '/bills', builder: (_, _) => const BillScreen()),
       if (hasIdentity)

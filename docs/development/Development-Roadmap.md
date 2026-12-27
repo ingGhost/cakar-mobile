@@ -66,7 +66,7 @@ B02-R-01–06 harus ditinjau sebelum B03. Lihat [addendum](../architecture/CAKAR
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |
 |---|---|---|---|---|---|---|---|
 | B06-001 | Gate B05 | BE + MO | REP-01, REP-02 · ADR 005–006, 008, 017 | Dashboard periode, saldo kini dan estimasi bebas | Unknown/overdue eksplisit, saldo kini terpisah dari periode | Unit formula, PG effective_date, widget state | Implementasi selesai, QA perangkat B09 |
-| B06-002 | B06-001 | BE + MO | REP-03, REP-04, REP-05 · ADR 005–006, 008, 017 | Grafik kategori, tren/filter dan rekonsiliasi | Drilldown cocok dengan angka dan alternatif aksesibel | Rekonsiliasi fixture lintas domain, zona waktu, widget/Android | Antre |
+| B06-002 | B06-001 | BE + MO | REP-03, REP-04, REP-05 · ADR 005–006, 008, 017 | Grafik kategori, tren/filter dan rekonsiliasi | Drilldown cocok dengan angka dan alternatif aksesibel | Rekonsiliasi fixture lintas domain, zona waktu, widget/Android | Implementasi selesai, QA perangkat B09 |
 ## B07 — UX mobile dan pengingat
 
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |
