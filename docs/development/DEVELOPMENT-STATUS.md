@@ -92,6 +92,15 @@ B05-001 terintegrasi di development melalui backend #11 a732006 dan mobile #10 5
 - Larastan, Pint, Composer, sinkronisasi OpenAPI 70 operasi dan 5 contoh, format, analyze dan 30 tes Flutter lulus. Unlink, koreksi melalui sumber dan pelunasan dini tetap B05-003. Perangkat ditunda ke B09.
 
 
+## B05-003 · Pelunasan dini, pembatalan dan histori jadwal
+
+B05-002 terintegrasi melalui backend #12 60c160c dan mobile #11 d2c324f. **B05-003 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- **B05 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**. BIL-06/08, QA-13, M-61/63–65. Pelunasan dini per sisa dan konfirmasi nominal, pembatalan melalui sumber, unlink tanpa debit tambahan, jadwal dan jeda mulai bulan berikutnya. Metadata lama tanpa bukti menghasilkan konflik. Lihat Technical-Design dan QA-Plan untuk rincian.
+- PostgreSQL 17.11. Migrasi 53 menambah schedule_snapshot dan CHECK empat kunci. Migrasi 54 mengatur hak siklus jadwal serta SELECT, INSERT dan UPDATE snapshot. Di cakar_test dan sesudah tes di cakar_local, 54/54 migrasi dan 380 pemeriksaan hak kolom pada 18 tabel, 0 kesalahan. Tidak ada hak DELETE tagihan atau perubahan jurnal. Lokal tanpa pengguna dan event. /up dan app-config 200, wallets anonim 401, admin 403, login Console 503 karena dinonaktifkan.
+- PHPUnit PostgreSQL MobileProfile dan LedgerCommand 39 tes / 941 assertion termasuk dua proses bersaing, histori dan pelunasan. AccountDeletion 1/41 menghapus snapshot akun sintetis dan mempertahankan akun kedua. Laravel 35/331. Larastan, Pint, Composer, OpenAPI 70 operasi dan 5 contoh, Flutter format, analyze serta 33 tes unit/widget lulus. Pengujian perangkat dan alur APK B09 tetap DEFERRED.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

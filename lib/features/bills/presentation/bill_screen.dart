@@ -10,6 +10,7 @@ import '../data/bill_repository.dart';
 import 'bill_form.dart';
 import 'bill_payment_form.dart';
 import 'bill_view_model.dart';
+import 'schedule_screen.dart';
 
 String billStatus(AppLocalizations s, Occurrence row) => [
   switch (row.status) {
@@ -53,6 +54,15 @@ class _BillScreenState extends ConsumerState<BillScreen> {
       appBar: AppBar(
         title: Text(all ? s.billSchedule : s.billTitle),
         actions: [
+          if (!all)
+            IconButton(
+              tooltip: s.billManage,
+              icon: Icon(CakarIcons.resolve('calendar-range')),
+              onPressed: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => const ScheduleScreen()),
+              ),
+            ),
           IconButton(
             tooltip: s.retryIdentity,
             onPressed: () => ref.invalidate(provider),
@@ -264,6 +274,7 @@ class BillDetail extends ConsumerWidget {
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   Text('${row.period} · ${billStatus(s, row)}'),
+                  if (row.note != null) Text(row.note!),
                   if (row.count != null)
                     Text(
                       '${row.position}/${row.count} · ${s.debtSettled} ${row.settled}/${row.count}',

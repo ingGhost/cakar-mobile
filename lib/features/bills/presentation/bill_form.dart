@@ -115,6 +115,7 @@ class _BillFormState extends ConsumerState<BillForm> {
         id = prior.template;
       }
       if (!mounted) return;
+      ref.invalidate(schedulesProvider);
       ref.invalidate(checklistProvider);
       ref.invalidate(occurrenceProvider);
       Navigator.pop(context, id);

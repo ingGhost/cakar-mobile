@@ -1,6 +1,6 @@
 # Indeks dokumentasi CAKAR
 
-Sumber dokumen mulai dari **CAKAR Master Product Package v1.0**, termasuk PRD v1.1. Salinan paket di bawah dipertahankan byte demi byte. Rujukan bernomor dalam teks salinan menunjuk ke jalur asal paket. Gunakan kolom jalur sumber untuk menemukan padanannya di repo ini.
+Sumber dokumen mulai dari **CAKAR Master Product Package v1.0**, termasuk PRD v1.1. Hash dalam tabel mengidentifikasi berkas asli paket. Kontrak dan dokumen kerja berkembang melalui Git. B05-003 memperbarui desain teknis, kontrak API dan kriteria QA serta model dan kamus data di backend. Rujukan bernomor dalam teks salinan menunjuk ke jalur asal paket. Gunakan kolom jalur sumber untuk menemukan padanannya di repo ini.
 
 Gunakan [Roadmap eksekusi B00–B10](development/Development-Roadmap.md) untuk memilih pekerjaan.
 

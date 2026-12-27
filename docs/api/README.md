@@ -8,6 +8,10 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 
 ## Snapshot saat ini
 
+OpenAPI 1.0.7. Metadata periode mengikuti snapshot, batas perubahan jadwal dan pelunasan eksplisit, respons voided. SHA-256 `2e1144f98a217e5b5d2369f462ca8e8661c48d1416e1c2746995c8f1a7829d0f`. Sumber backend `e431ef0aac112742f69cf0cf5bf468695405be95`.
+
+## Snapshot sebelumnya
+
 OpenAPI 1.0.6. LinkPaymentInput menerima transaction_revision opsional untuk menolak pilihan yang telah berubah. SHA-256 `9726517366ea1f2df57be925f86522fcb21206025bad6d4ea7ffd9824f0f9992`. Sumber backend `bbbb244eb7ceb3a4c32201584690187be959648f`.
 
 ## Snapshot sebelumnya

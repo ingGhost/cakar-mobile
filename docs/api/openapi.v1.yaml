@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.6
+  version: 1.0.7
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -10416,20 +10416,41 @@ components:
       - category_id
       - start_month
     BillPatch:
+      description: >-
+        Revision required. Edit name, category_id, wallet_id, note, due_day,
+        estimate or recurring end_month from the next business month.
+        Structural attributes are creation-only. Use OccurrencePatch for individual amounts.
+        Historical, manually revised and previously allocated periods are preserved.
+        Unverifiable legacy metadata returns 409 SCHEDULE_HISTORY_UNVERIFIED.
       type: object
       properties:
         name: *id007
-        kind: *id020
+        kind:
+          allOf:
+          - *id020
+          readOnly: true
         category_id: *id005
         wallet_id: *id021
-        debt_id: *id022
-        start_month: *id004
+        debt_id:
+          allOf:
+          - *id022
+          readOnly: true
+        start_month:
+          allOf:
+          - *id004
+          readOnly: true
         end_month: *id023
-        period_count: *id024
+        period_count:
+          allOf:
+          - *id024
+          readOnly: true
         estimate: *id025
         due_day: *id026
         note: *id009
-        period_amounts: *id027
+        period_amounts:
+          allOf:
+          - *id027
+          readOnly: true
         revision: *id001
       required:
       - revision
@@ -10493,6 +10514,9 @@ components:
       required:
       - revision
     Occurrence:
+      description: >-
+        Name, category, default wallet and note reflect the effective schedule for this period.
+        The private storage snapshot is never returned. A missing legacy source is a conflict.
       type: object
       properties:
         id: *id005
@@ -10502,6 +10526,7 @@ components:
         category_id: *id005
         wallet_id: *id021
         debt_id: *id022
+        note: *id009
         template_revision: *id001
         template_status:
           type: string
@@ -10587,12 +10612,17 @@ components:
       - amount
       - revision
     EarlyPayoffInput:
+      description: >-
+        Submit each remaining instalment exactly once, with its current revision and
+        full residual. Confirm every unknown target. Revision refers to the schedule.
       type: object
       properties:
         wallet_id: *id005
         effective_date: *id006
         allocations:
           type: array
+          minItems: 1
+          maxItems: 180
           items:
             $ref: '#/components/schemas/Allocation'
         fee: *id019
@@ -10618,6 +10648,9 @@ components:
     BillPayment:
       type: object
       properties:
+        voided:
+          type: boolean
+          description: True on cancellation or unlink. An unlink preserves the manual transaction.
         id: *id005
         wallet_id: *id005
         amount: *id011

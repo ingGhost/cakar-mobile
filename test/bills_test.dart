@@ -1,6 +1,7 @@
 import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/features/bills/data/bill_repository.dart';
 import 'package:cakar/features/bills/presentation/bill_screen.dart';
+import 'package:cakar/features/bills/presentation/bill_view_model.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
@@ -50,6 +51,34 @@ class _Bills extends BillRepository {
   _Bills() : super(PrivateApi(Dio(), (_) async => null));
   final queries = <BillQuery>[];
   int details = 0;
+  String? action;
+  @override
+  Future<SchedulePage> templates(int page) async => (
+    items: [
+      for (final kind in ['recurring', 'installment'])
+        Schedule.fromJson({
+          'id': kind,
+          'name': kind,
+          'category_id': 'c',
+          'kind': kind,
+          'start_month': '2024-01',
+          'revision': 2,
+          'status': 'active',
+        }),
+    ],
+    more: false,
+  );
+  @override
+  Future<List<Occurrence>> remaining(Schedule schedule) async => [occurrence()];
+  @override
+  Future<void> change(
+    Schedule schedule,
+    String action,
+    Map<String, Object?> fields,
+  ) async {
+    this.action = action;
+  }
+
   @override
   Future<BillPayments> history(String id, int page) async =>
       (items: <BillPayment>[], more: false);
@@ -93,6 +122,51 @@ Future<void> _launch(WidgetTester tester, _Bills repo) async {
 }
 
 void main() {
+  test(
+    'Early payoff requires a confirmed value and retains exact large amounts',
+    () {
+      expect(
+        () => payoffParts([occurrence(estimate: '250')], {}),
+        throwsFormatException,
+      );
+      final part = payoffParts(
+        [occurrence()],
+        {'o': '9007199254740993'},
+      ).single;
+      expect(part['amount'], '9007199254740993');
+      expect(part['revision'], 1);
+    },
+  );
+  testWidgets('Pausing is explicit and explains the history boundary', (
+    tester,
+  ) async {
+    final repo = _Bills();
+    await _launch(tester, repo);
+    await tester.tap(find.byTooltip('Manage schedules'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pause'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('arrears are preserved'), findsOneWidget);
+    expect(repo.action, isNull);
+    await tester.tap(find.text('I understand, continue'));
+    await tester.pumpAndSettle();
+    expect(repo.action, 'pause');
+  });
+  testWidgets(
+    'Early payoff displays unknown targets and blocks incomplete submission',
+    (tester) async {
+      await _launch(tester, _Bills());
+      await tester.tap(find.byTooltip('Manage schedules'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Early payoff'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('every unknown period'), findsOneWidget);
+      await tester.ensureVisible(find.text('Confirm payment'));
+      await tester.tap(find.text('Confirm payment'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Check the wallet'), findsOneWidget);
+    },
+  );
   testWidgets(
     'Checklist separates month position from paid periods and loads detail on demand',
     (tester) async {
@@ -195,5 +269,8 @@ void main() {
       'revision': 1,
       'confirmed_target': '50000',
     });
+    await repo.undo(result, null);
+    expect(calls.last.path, '/api/v1/bill-payments/p/unlink');
+    expect(calls.last.data, {'revision': 1});
   });
 }
