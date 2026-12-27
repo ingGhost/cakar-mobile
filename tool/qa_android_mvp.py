@@ -111,6 +111,26 @@ if options == ['--announcement']:
     print('PASS APK displays a targeted announcement in the account language', flush=True)
     raise SystemExit()
 
+if options == ['--deletion']:
+    login()
+    more('My profile', 'Profil saya')
+    choose('Delete account', 'Hapus akun')
+    choose('Cancel', 'Batal')
+    wait(email)
+    choose('Delete account', 'Hapus akun')
+    password, = [n for n in nodes() if n.get('class') == 'android.widget.EditText']
+    tap(password)
+    adb('shell', input_bytes=('input text ' + shlex.quote(fixture['CAKAR_TEST_PASSWORD']) + '\nexit\n').encode())
+    back()
+    choose('Confirm deletion', 'Konfirmasi penghapusan')
+    wait('Sign in', 'Masuk')
+    assert not any(email in labels(node) for node in nodes())
+    adb('shell', 'am', 'force-stop', package)
+    adb('shell', 'am', 'start', '-W', '-n', package + '/id.cakar.app.MainActivity')
+    wait('Sign in', 'Masuk')
+    print('PASS APK cancels safely, reauthenticates, submits deletion and stays signed out after restart', flush=True)
+    raise SystemExit()
+
 login()
 more('Wallets', 'Dompet')
 wait('QA Source')
