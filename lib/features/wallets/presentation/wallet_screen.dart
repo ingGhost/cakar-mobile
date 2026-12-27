@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/wallet_repository.dart';
@@ -70,13 +71,23 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   );
 
   Widget _wallets(AppLocalizations strings) {
+    // Keep successful pages alive while detail is open; returning should
+    // preserve the filter, scroll position and request count.
+    final requested = List.generate(
+      _page,
+      (index) => walletListProvider((
+        includeArchived: _includeArchived,
+        page: index + 1,
+      )),
+    );
+    final pages = requested.map(ref.watch).toList();
     final selected = _selected;
     if (selected != null) {
       final detail = walletDetailProvider(selected);
       return ref
           .watch(detail)
           .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => CollectionLoading(label: strings.walletLoading),
             error: (_, _) => Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -92,19 +103,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             data: (data) => _detail(strings, data),
           );
     }
-    final requested = List.generate(
-      _page,
-      (index) => walletListProvider((
-        includeArchived: _includeArchived,
-        page: index + 1,
-      )),
-    );
-    final pages = requested.map(ref.watch).toList();
     final first = pages.first;
     if (!first.hasValue) {
       return first.hasError
           ? _retry(strings, () => ref.invalidate(requested.first))
-          : const Center(child: CircularProgressIndicator());
+          : CollectionLoading(label: strings.walletLoading);
     }
     final wallets = <String, Wallet>{
       for (final page in pages)
@@ -168,10 +171,12 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                 if (failed >= 0)
                   _retry(strings, () => ref.invalidate(requested[failed]))
                 else if (pages.any((page) => page.isLoading))
-                  LinearProgressIndicator(semanticsLabel: strings.authLoading)
+                  LinearProgressIndicator(semanticsLabel: strings.walletLoading)
                 else if (last.value?.hasMore == true)
                   TextButton(
-                    onPressed: () => setState(() => _page++),
+                    onPressed: () {
+                      if (_page == requested.length) setState(() => _page++);
+                    },
                     child: Text(strings.walletLoadMore),
                   ),
               ],
@@ -211,6 +216,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   Widget _detail(AppLocalizations strings, WalletDetail data) {
     final wallet = data.wallet;
     return ListView.builder(
+      key: PageStorageKey(wallet.id),
       padding: const EdgeInsets.all(16),
       itemCount: data.history.length + 1,
       itemBuilder: (context, index) {

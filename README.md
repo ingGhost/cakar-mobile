@@ -44,7 +44,7 @@ Package Dart bernama `cakar`. Namespace Android adalah `id.cakar.app` untuk selu
 
 Pilih perangkat Android dari `flutter devices`. Setiap flavor mempunyai ID instalasi sendiri dan label launcher **CAKAR**. Flutter memasok nama flavor ke Dart melalui `appFlavor`. Run memakai mode debug secara default.
 
-`config/local.emulator.json` adalah konfigurasi publik khusus AVD untuk `localDebug`. Jalankan Firebase Auth Emulator proyek `demo-cakar` di host port `19099` dan Laravel native di host port `19080`; emulator Android mengaksesnya melalui `10.0.2.2`. Laravel harus punya konfigurasi nonproduksi yang benar, role runtime yang sesuai, dan baseline skema siap. `cakar_local` masih menunggu recovery. Verifikasi terisolasi memakai koneksi `pgsql_test` yang dipilih secara eksplisit oleh penguji.
+`config/local.emulator.json` adalah konfigurasi publik khusus AVD untuk `localDebug`. Jalankan Firebase Auth Emulator proyek `demo-cakar` di host port `19099` dan Laravel native di host port `19080`; emulator Android mengaksesnya melalui `10.0.2.2`. Laravel harus punya konfigurasi nonproduksi yang benar, role runtime yang sesuai, dan baseline skema siap. Skema `cakar_local` sudah pulih. Gunakan `bin/serve-local` di backend untuk runtime lokal dan konfigurasi terbit. Verifikasi ulang dengan APK dijadwalkan B09. Verifikasi terisolasi memakai koneksi `pgsql_test` yang dipilih secara eksplisit oleh penguji.
 
 ```bash
 source ~/.local/share/cakar-mobile-tools/env.sh

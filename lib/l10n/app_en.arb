@@ -104,6 +104,7 @@
   "supportRequestId": "Request ID: {id}",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
+  "walletLoading": "Loading wallets",
   "walletLoadMore": "Load more wallets",
   "walletLoadFailed": "Wallets could not be loaded.",
   "@supportRequestId": {

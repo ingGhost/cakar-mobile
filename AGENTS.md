@@ -29,3 +29,7 @@ Copy to root after PO authorization. Read same package, screen-contracts, compon
 ## B02-R
 
 Ketentuan mobile dan gate B02-R mengikuti [Addendum Mobile UX & Performance v1.1](docs/architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](docs/development/B02-R-PHASE-REVIEW.md).
+
+## Instruksi PO setelah B02-R
+
+Lanjutkan implementasi MVP mengikuti dependensi roadmap dan PR ke development. Gate implementasi memerlukan source dan kontrak selesai, pemeriksaan backend, PostgreSQL terkait, keamanan dan Console, lint dan sinkronisasi OpenAPI, Flutter format/analyze serta unit/widget per batch lulus, tanpa isu kritis dan dengan status serta traceability diperbarui. Gunakan **IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED** bila terpenuhi. Tunda build dan instalasi APK, emulator, Flutter integration, E2E mobile, visual, aksesibilitas perangkat, startup dan regresi perangkat ke B09. Perbarui [backlog QA](docs/qa/B09-MOBILE.md) per kriteria. Gate ini tidak mengizinkan rilis atau deployment.

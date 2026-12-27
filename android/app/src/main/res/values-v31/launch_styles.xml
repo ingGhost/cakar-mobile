@@ -2,6 +2,6 @@
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@color/cakar_launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/cakar_launch_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/cakar_launch_mark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/cakar_splash_icon</item>
     </style>
 </resources>

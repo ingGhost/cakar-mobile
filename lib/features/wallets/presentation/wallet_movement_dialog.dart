@@ -225,7 +225,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                   (value) => _destination = value,
                 ),
               if (_transfer && _optionsLoading)
-                LinearProgressIndicator(semanticsLabel: s.authLoading)
+                LinearProgressIndicator(semanticsLabel: s.walletLoading)
               else if (_transfer && _optionsMore)
                 TextButton(
                   onPressed: _busy ? null : _loadOptions,

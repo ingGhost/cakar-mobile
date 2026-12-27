@@ -105,6 +105,7 @@
   "@supportRequestId": {"placeholders": {"id": {"type": "String"}}},
   "showPassword": "Tampilkan kata sandi",
   "hidePassword": "Sembunyikan kata sandi",
+  "walletLoading": "Memuat dompet",
   "walletLoadMore": "Muat dompet berikutnya",
   "walletLoadFailed": "Dompet belum dapat dimuat."
 }

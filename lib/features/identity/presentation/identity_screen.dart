@@ -190,7 +190,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                       CakarIcon(icon, label: title),
                     const SizedBox(height: 16),
                     Text(
-                      title,
+                      state.isLoading ? strings.authLoading : title,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 16),
@@ -374,7 +374,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     return switch (problem is Map ? problem['code'] : null) {
       'MAINTENANCE_MODE' => strings.maintenance,
       'APP_UPDATE_REQUIRED' => strings.updateRequired,
-      'ACCOUNT_UNAVAILABLE' => strings.accountUnavailable,
+      'ACCOUNT_UNAVAILABLE' || 'ACCOUNT_DISABLED' => strings.accountUnavailable,
       _ => strings.identityError,
     };
   }

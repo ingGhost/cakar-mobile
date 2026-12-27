@@ -1,6 +1,6 @@
 # Status pengembangan CAKAR
 
-**B02-R BLOCKED pada verifikasi cakar_local.** [Bukti regresi dan matriks review](B02-R-PHASE-REVIEW.md). B03 menunggu persetujuan tertulis Product Owner.
+**B02-R — IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED.** [Bukti](B02-R-PHASE-REVIEW.md) · [Backlog B09](../qa/B09-MOBILE.md). PO mengizinkan implementasi berlanjut setelah integrasi PR ke development. Belum ada penerimaan QA akhir.
 
 **Gate review B02 — Dompet dan financial ledger.** Kedua PR B01 sudah di-merge ke development. Pengujian perangkat fisik B00 tetap dikecualikan sesuai keputusan PO. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
 
@@ -27,10 +27,12 @@
 
 Bukti akhir B02 mencakup 11 tes Flutter, analyzer tanpa temuan, dan dua skenario Android API 26 menggunakan Firebase Auth Emulator dan Laravel di PostgreSQL `cakar_test`. Kode backend B02-003 terverifikasi pada `8317a83` di development. B03 menunggu review B02.
 
+**B02-R** 44 migrasi, bootstrap lokal HTTP 200, 34 tes PHP, 7 tes publikasi/Console, 14 tes Flutter, 2 tes Android terdahulu dan 18 tes PostgreSQL tambahan. Verifikasi APK dengan backend lokal yang dipulihkan dijadwalkan B09.
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
-- **Baseline lokal:** migrasi aditif target adjustment ke `cakar_local` tertahan karena tabel inti tidak ditemukan dan migrator ditolak mengakses `cakar.migrations`. Bukti runtime B02 menggunakan `cakar_test`.
+- **Baseline lokal** sudah dipulihkan. Role runtime masih ditolak membaca konfigurasi dan belum ada revisi terbit. Nomor 41 satu-satunya sumber hak runtime yang diterapkan saat pemulihan.
 - **Mobile:** uji visual perangkat fisik B00 dilewati. Narasi dan urutan fokus TalkBack, signing produksi, dan pengujian APK personal tetap mengikuti gate rilis.
 - **Backend:** Console aktual masih terkunci. Hak profil, entitlement, dan provisioning tambahan diberikan hanya di `cakar_test`. Queue purge dan R2 belum diverifikasi. ACL database luar CAKAR berada di luar cakupan.
 - **Kontrak:** tes endpoint aktual dan parsing DTO dilakukan per fitur; OAS v1.0.0 masih baseline. Pemeriksaan contoh saat ini mewakili alur terpilih. Runtime auth/revocation dan kontrak lengkap diverifikasi saat implementasi.

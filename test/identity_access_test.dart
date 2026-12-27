@@ -3,6 +3,7 @@ import 'package:cakar/features/identity/data/identity_repository.dart';
 import 'package:cakar/features/identity/presentation/identity_screen.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -137,6 +138,38 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Versi baru tersedia.'), findsNothing);
       expect(find.byType(TextFormField), findsNWidgets(2));
+    },
+  );
+  testWidgets(
+    'Offline bootstrap stays closed and makes one request per retry',
+    (tester) async {
+      var attempts = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appAccessLoaderProvider.overrideWithValue(() async {
+              attempts++;
+              if (attempts == 1) {
+                throw DioException.connectionError(
+                  requestOptions: RequestOptions(path: '/api/v1/app-config'),
+                  reason: 'Offline',
+                );
+              }
+              return config(maintenance: true);
+            }),
+          ],
+          child: screen,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(attempts, 1);
+      expect(find.textContaining('Layanan tidak terjangkau'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNothing);
+      await tester.tap(find.text('Coba lagi'));
+      await tester.pumpAndSettle();
+      expect(attempts, 2);
+      expect(find.text('Uji pemeliharaan'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNothing);
     },
   );
 }

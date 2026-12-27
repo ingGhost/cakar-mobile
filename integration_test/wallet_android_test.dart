@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'mobile_login_emulator_test.dart' show waitFor;
+import 'mobile_login_emulator_test.dart' show reachProfile, waitFor;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +31,7 @@ void main() {
     await tester.enterText(fields.at(0), email);
     await tester.enterText(fields.at(1), password);
     await tester.tap(find.widgetWithText(FilledButton, strings.signIn));
+    await reachProfile(tester, strings);
     final wallets = find.widgetWithText(FilledButton, strings.walletsTitle);
     await waitFor(tester, wallets);
     await tester.tap(wallets);

@@ -139,6 +139,19 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
         signedIn: true,
         access: access,
       );
+    } on FirebaseAuthException catch (error) {
+      const expired = {
+        'invalid-user-token',
+        'user-token-expired',
+        'user-disabled',
+        'user-not-found',
+      };
+      if (!expired.contains(error.code) || cancel?.isCancelled == true) rethrow;
+      if (repository.auth.currentUser?.uid == user.uid) {
+        await repository.auth.signOut();
+      }
+      if (repository.auth.currentUser != null) rethrow;
+      return _load(repository, access, cancel: cancel);
     } on DioException catch (error) {
       if (error.response?.statusCode == 401 &&
           cancel?.isCancelled != true &&
