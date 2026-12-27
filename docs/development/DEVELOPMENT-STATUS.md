@@ -65,6 +65,15 @@ B03 terintegrasi di development melalui backend #8 b1f85bc dan mobile #7 2d9406c
 - Flutter analyze dan format lulus. Dari 24 tes, 23 lulus pada putaran pertama. Tes form yang gagal mencari tombol di luar viewport diperbaiki dengan menggulir daftar. Kedua tes pinjaman lulus saat diulang. Pembayaran dan koreksi menyusul pada B04-002, keterkaitan tagihan B05, Console A-35 pada B08.
 
 
+## B04-002 · Cicilan dan pelunasan, koreksi dan reversal
+
+B04-001 terintegrasi di development melalui backend #9 f57e101 dan mobile #8 a851dfe. **B04-002 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- **B04 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED.** DEB-02/04 dan QA-07/08. Pembayaran dan koreksi memakai kunci operasi, penguncian pemilik dan pinjaman, validasi tanggal dan revisi, reversal dan posting pengganti. Bunga piutang yang diterima masuk Bunga, biaya utang yang dibayar masuk Biaya Admin & Bunga. Pokok terpisah. Perubahan jenis pinjaman memerlukan pembatalan yang sah lalu pembuatan ulang. Pembayaran tertaut memakai alur tagihan B05.
+- PostgreSQL 17.11. Setelah pengujian, migrasi 49 dan 50 diterapkan ke lokal. Hak INSERT source_id yang sebelumnya hanya tersedia di test kini ditambahkan ke role lokal melalui migrasi 50. Riwayat 50/50 cocok di kedua database. Pemeriksaan katalog 282 izin kolom wajib pada 16 tabel per database menemukan 0 kesalahan. Lokal 0 pengguna dan 0 event, tanpa hak perubahan jurnal, pemilik atau CONNECT silang.
+- PHP 35 tes / 251 assertion. PostgreSQL 27 / 646 termasuk dua proses membayar Rp600.000 atas sisa Rp1.000.000, hanya satu commit berhasil. Piutang Rp1 juta dengan pembayaran Rp400 ribu menyisakan Rp600 ribu. Utang Rp1 juta dibayar Rp300 ribu menyisakan Rp700 ribu. Reversal memulihkan pokok dan membalik klasifikasi bunga. Composer, Pint, Larastan, OpenAPI 70 operasi / 5 contoh, Flutter format dan analyze serta 26 unit/widget lulus. Tidak ada fixture lokal. QA-14 terkait integrasi tagihan tetap di B05. Uji perangkat B09.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

@@ -30,6 +30,22 @@ class _Loans extends DebtRepository {
   final requests = <LoanFilter>[];
   final inputs = <Map<String, Object?>>[];
   int reads = 0;
+  int reversals = 0;
+  @override
+  Future<Instalment> pay(
+    Loan loan,
+    Instalment? prior,
+    Map<String, Object?>? input,
+    String? proof,
+  ) async {
+    if (input == null) {
+      reversals++;
+    } else {
+      inputs.add(input);
+    }
+    return prior!;
+  }
+
   final item = Loan.fromJson({
     'id': 'id',
     'kind': 'payable',
@@ -150,6 +166,96 @@ void main() {
       expect(repo.inputs.single['principal'], '9007199254740993');
       expect(repo.inputs.single['origin_kind'], 'existing');
       expect(repo.inputs.single.containsKey('wallet_id'), isFalse);
+    },
+  );
+
+  testWidgets(
+    'Correction sends principal and fee separately and cancellation requires confirmation',
+    (tester) async {
+      final repo = _Loans();
+      await _launch(tester, repo);
+      Future<void> tapText(String value) async {
+        final target = find.text(value);
+        await tester.scrollUntilVisible(
+          target,
+          130,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tapText('Fixture');
+      await tapText('Rp 1');
+      await tester.enterText(find.byType(TextField).first, '300000');
+      await tester.enterText(find.byType(TextField).at(1), '900');
+      await tapText('Save');
+      expect(repo.inputs.single, containsPair('fee', '900'));
+      expect(repo.inputs.single, containsPair('principal', '300000'));
+      await tapText('Rp 1');
+      await tapText('Reverse payment');
+      expect(repo.reversals, 0);
+      await tester.tap(find.text('I understand, continue'));
+      await tester.pumpAndSettle();
+      expect(repo.reversals, 1);
+    },
+  );
+  test(
+    'Payment retries keep key, revision and original principal unchanged',
+    () async {
+      final dio = Dio();
+      final calls = <RequestOptions>[];
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (req, handler) {
+            calls.add(req);
+            if (calls.length == 1) {
+              handler.reject(
+                DioException(
+                  requestOptions: req,
+                  type: DioExceptionType.connectionError,
+                ),
+              );
+            } else {
+              handler.resolve(
+                Response(
+                  requestOptions: req,
+                  statusCode: 200,
+                  data: <String, dynamic>{
+                    'data': {
+                      'id': 'p',
+                      'wallet_id': 'wallet',
+                      'principal': '300000',
+                      'effective_date': '2026-02-02',
+                      'fee': '500',
+                      'revision': 2,
+                    },
+                  },
+                ),
+              );
+            }
+          },
+        ),
+      );
+      final repo = DebtRepository(PrivateApi(dio, (_) async => 'fixture'));
+      final fixture = _Loans();
+      final prior = (await fixture.payments('id', 1)).rows.single;
+      Future<Instalment> correct() => repo.pay(fixture.item, prior, {
+        'principal': '300000',
+        'fee': '500',
+        'wallet_id': 'wallet',
+        'effective_date': '2026-02-02',
+      }, null);
+      await expectLater(correct(), throwsA(isA<DioException>()));
+      expect((await correct()).revision, 2);
+      expect(calls.first.headers['Idempotency-Key'], isNotNull);
+      expect(
+        calls.last.headers['Idempotency-Key'],
+        calls.first.headers['Idempotency-Key'],
+      );
+      expect(calls.last.path, '/api/v1/debts/id/payments/p/correct');
+      expect(calls.last.data['revision'], 1);
     },
   );
 }

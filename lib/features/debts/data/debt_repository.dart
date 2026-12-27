@@ -45,9 +45,11 @@ class Instalment {
       wallet = row['wallet_id'] as String,
       principal = row['principal'] as String,
       fee = row['fee'] as String,
+      note = row['note'] as String?,
       date = row['effective_date'] as String,
       revision = row['revision'] as int;
   final String id, wallet, principal, fee, date;
+  final String? note;
   final int revision;
 }
 
@@ -93,5 +95,40 @@ class DebtRepository {
       proof,
     );
     return Loan.fromJson(result['data'] as Map<String, dynamic>);
+  }
+
+  Future<Loan> change(
+    Loan loan,
+    Map<String, Object?>? input,
+    String? proof,
+  ) async {
+    final result = await api.mutate(
+      'POST',
+      '$path/${loan.id}/${input == null ? 'cancel' : 'correct'}',
+      {...?input, 'revision': loan.revision},
+      const Uuid().v4(),
+      proof,
+    );
+    return Loan.fromJson(result['data'] as Map<String, dynamic>);
+  }
+
+  Future<Instalment> pay(
+    Loan loan,
+    Instalment? prior,
+    Map<String, Object?>? input,
+    String? proof,
+  ) async {
+    if (input == null && prior == null) throw StateError('Payment missing');
+    final suffix = prior == null
+        ? ''
+        : '/${prior.id}/${input == null ? 'cancel' : 'correct'}';
+    final result = await api.mutate(
+      'POST',
+      '$path/${loan.id}/payments$suffix',
+      {...?input, 'revision': ?prior?.revision},
+      const Uuid().v4(),
+      proof,
+    );
+    return Instalment.fromJson(result['data'] as Map<String, dynamic>);
   }
 }

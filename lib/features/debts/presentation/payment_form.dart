@@ -1,0 +1,246 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../design_system/cakar_icons.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../identity/presentation/identity_view_model.dart';
+import '../../transactions/presentation/transaction_form.dart';
+import '../../wallets/presentation/wallet_view_model.dart';
+import '../data/debt_repository.dart';
+import 'debt_form.dart';
+
+class PaymentForm extends ConsumerStatefulWidget {
+  const PaymentForm(
+    this.loan, {
+    this.prior,
+    this.cancelLoan = false,
+    super.key,
+  });
+  final Loan loan;
+  final Instalment? prior;
+  final bool cancelLoan;
+  @override
+  ConsumerState<PaymentForm> createState() => _PaymentFormState();
+}
+
+class _PaymentFormState extends ConsumerState<PaymentForm> {
+  late final amount = TextEditingController(text: widget.prior?.principal);
+  late final fee = TextEditingController(text: widget.prior?.fee);
+  late final note = TextEditingController(text: widget.prior?.note);
+  late DateTime date =
+      DateTime.tryParse(widget.prior?.date ?? '') ?? businessToday();
+  late String? wallet = widget.prior?.wallet;
+  String? walletName, error;
+  bool busy = false;
+  @override
+  void dispose() {
+    amount.dispose();
+    fee.dispose();
+    note.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit({bool cancel = false}) async {
+    if (busy) return;
+    final s = AppLocalizations.of(context)!;
+    if (cancel) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(widget.cancelLoan ? s.debtCancel : s.debtUndo),
+          content: Text(
+            '${widget.loan.party} · Rp ${widget.prior?.principal ?? widget.loan.principal}\n${s.debtConfirm}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(s.cancelDeletion),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(s.trxConfirm),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || ok != true) return;
+    } else if (wallet == null ||
+        !RegExp(r'^[1-9][0-9]{0,18}$').hasMatch(amount.text) ||
+        fee.text.isNotEmpty &&
+            !RegExp(r'^(0|[1-9][0-9]{0,18})$').hasMatch(fee.text)) {
+      setState(() => error = s.debtBadPayment);
+      return;
+    }
+    final body = cancel
+        ? null
+        : <String, Object?>{
+            'principal': amount.text,
+            'wallet_id': wallet,
+            'effective_date': dayKey(date),
+            'fee': fee.text.isEmpty ? '0' : fee.text,
+            'note': note.text.trim().isEmpty ? null : note.text.trim(),
+          };
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final repo = await ref.read(debtRepositoryProvider.future);
+      if (!mounted) return;
+      final result = await confirmLoanRisk<Object>(
+        context,
+        (proof) => widget.cancelLoan
+            ? repo.change(widget.loan, null, proof)
+            : repo.pay(widget.loan, widget.prior, body, proof),
+      );
+      if (!mounted || result == null) return;
+      refreshLoan(ref);
+      if (widget.cancelLoan) {
+        Navigator.pop(context, true);
+      } else {
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = loanFailure(s, e, s.debtBadPayment));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    if (ref.watch(identityViewModelProvider).asData?.value.stage !=
+        IdentityStage.profile) {
+      return const Scaffold();
+    }
+    ref.watch(debtRepositoryProvider);
+    final payable = widget.loan.kind == 'payable';
+    return PopScope(
+      canPop: !busy,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.cancelLoan
+                ? s.debtCancel
+                : widget.prior != null
+                ? s.catalogEdit
+                : payable
+                ? s.debtPay
+                : s.debtCollect,
+          ),
+        ),
+        body: SafeArea(
+          child: AbsorbPointer(
+            absorbing: busy,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  widget.loan.party,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text('${s.debtRemaining} Rp ${widget.loan.remaining}'),
+                if (widget.cancelLoan)
+                  Text('${widget.loan.date} · Rp ${widget.loan.principal}')
+                else ...[
+                  TextField(
+                    controller: amount,
+                    maxLength: 19,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: s.debtPrincipal,
+                      prefixText: 'Rp ',
+                    ),
+                  ),
+                  if (widget.prior == null)
+                    TextButton(
+                      onPressed: () => amount.text = widget.loan.remaining,
+                      child: Text(s.debtAll),
+                    ),
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('wallet')),
+                    title: Text(
+                      walletName ??
+                          (wallet == null
+                              ? s.trxWallet
+                              : (ref
+                                        .watch(walletDetailProvider(wallet!))
+                                        .asData
+                                        ?.value
+                                        .wallet
+                                        .name ??
+                                    s.debtKeepWallet)),
+                    ),
+                    onTap: () async {
+                      final result = await pickWallet(context);
+                      if (mounted && result != null) {
+                        setState(() {
+                          wallet = result.id;
+                          walletName = result.name;
+                        });
+                      }
+                    },
+                  ),
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('calendar-days')),
+                    title: Text(s.walletEffectiveDate),
+                    subtitle: Text(dayKey(date)),
+                    onTap: () async {
+                      final result = await showDatePicker(
+                        context: context,
+                        firstDate: DateTime.parse(widget.loan.date),
+                        lastDate: businessToday(),
+                        initialDate: date,
+                      );
+                      if (mounted && result != null) {
+                        setState(() => date = result);
+                      }
+                    },
+                  ),
+                  TextField(
+                    controller: fee,
+                    maxLength: 19,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: payable ? s.debtExpense : s.debtIncome,
+                      prefixText: 'Rp ',
+                    ),
+                  ),
+                  TextField(
+                    controller: note,
+                    maxLength: 2000,
+                    decoration: InputDecoration(labelText: s.trxNote),
+                  ),
+                ],
+                if (error != null)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                if (busy) const LinearProgressIndicator(),
+                if (!widget.cancelLoan)
+                  FilledButton.icon(
+                    onPressed: busy ? null : () => submit(),
+                    icon: Icon(CakarIcons.resolve('check')),
+                    label: Text(s.walletSave),
+                  ),
+                if (widget.cancelLoan || widget.prior != null)
+                  TextButton.icon(
+                    onPressed: busy ? null : () => submit(cancel: true),
+                    icon: Icon(CakarIcons.resolve('undo-2')),
+                    label: Text(widget.cancelLoan ? s.debtCancel : s.debtUndo),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

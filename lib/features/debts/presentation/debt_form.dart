@@ -12,21 +12,25 @@ import '../data/debt_repository.dart';
 import 'debt_view_model.dart';
 
 class DebtForm extends ConsumerStatefulWidget {
-  const DebtForm(this.kind, {super.key});
+  const DebtForm(this.kind, {this.prior, super.key});
+  final Loan? prior;
   final String kind;
   @override
   ConsumerState<DebtForm> createState() => _DebtFormState();
 }
 
 class _DebtFormState extends ConsumerState<DebtForm> {
-  final party = TextEditingController(),
-      amount = TextEditingController(),
-      note = TextEditingController();
+  late final party = TextEditingController(text: widget.prior?.party),
+      amount = TextEditingController(text: widget.prior?.principal),
+      note = TextEditingController(text: widget.prior?.note);
   late String kind = widget.kind;
-  DateTime origin = businessToday();
-  DateTime? due;
-  bool existing = false, busy = false;
-  String? wallet, walletName, error;
+  late DateTime origin =
+      DateTime.tryParse(widget.prior?.date ?? '') ?? businessToday();
+  late DateTime? due = DateTime.tryParse(widget.prior?.due ?? '');
+  late bool existing = widget.prior?.origin == 'existing';
+  bool busy = false;
+  late String? wallet = widget.prior?.wallet;
+  String? walletName, error;
   @override
   void dispose() {
     party.dispose();
@@ -63,18 +67,16 @@ class _DebtFormState extends ConsumerState<DebtForm> {
       if (!mounted) return;
       final result = await confirmLoanRisk(
         context,
-        (proof) => repo.create(body, proof),
+        (proof) => widget.prior == null
+            ? repo.create(body, proof)
+            : repo.change(widget.prior!, body, proof),
       );
       if (!mounted || result == null) return;
       refreshLoan(ref);
       Navigator.pop(context, result);
     } catch (e) {
       if (mounted) {
-        setState(
-          () => error = e is DioException && e.response?.statusCode == 422
-              ? s.debtInvalid
-              : s.trxFailed,
-        );
+        setState(() => error = loanFailure(s, e, s.debtInvalid));
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -92,7 +94,9 @@ class _DebtFormState extends ConsumerState<DebtForm> {
     return PopScope(
       canPop: !busy,
       child: Scaffold(
-        appBar: AppBar(title: Text(s.debtAdd)),
+        appBar: AppBar(
+          title: Text(widget.prior == null ? s.debtAdd : s.catalogEdit),
+        ),
         body: SafeArea(
           child: AbsorbPointer(
             absorbing: busy,
@@ -115,7 +119,9 @@ class _DebtFormState extends ConsumerState<DebtForm> {
                           k == 'payable' ? s.debtPayable : s.debtReceivable,
                         ),
                         selected: kind == k,
-                        onSelected: (_) => setState(() => kind = k),
+                        onSelected: widget.prior != null
+                            ? null
+                            : (_) => setState(() => kind = k),
                       ),
                   ],
                 ),
@@ -148,7 +154,18 @@ class _DebtFormState extends ConsumerState<DebtForm> {
                 if (!existing)
                   ListTile(
                     leading: Icon(CakarIcons.resolve('wallet')),
-                    title: Text(walletName ?? s.trxWallet),
+                    title: Text(
+                      walletName ??
+                          (wallet == null
+                              ? s.trxWallet
+                              : (ref
+                                        .watch(walletDetailProvider(wallet!))
+                                        .asData
+                                        ?.value
+                                        .wallet
+                                        .name ??
+                                    s.debtKeepWallet)),
+                    ),
                     onTap: () async {
                       final choice = await pickWallet(context);
                       if (mounted && choice != null) {
@@ -268,4 +285,16 @@ Future<T?> confirmLoanRisk<T>(
     if (!context.mounted || agreed != true) return null;
     return await submit(data['confirmation_token'] as String);
   }
+}
+
+String loanFailure(AppLocalizations s, Object error, String invalid) {
+  final response = error is DioException ? error.response : null;
+  final body = response?.data;
+  return switch (body is Map ? body['code'] : null) {
+    'PRINCIPAL_EXCEEDED' => s.debtExceeded,
+    'PAYMENT_HISTORY_CONFLICT' => s.debtConflict,
+    'REVISION_CONFLICT' => s.debtChanged,
+    'SOURCE_CORRECTION_REQUIRED' => s.debtLinked,
+    _ => response?.statusCode == 422 ? invalid : s.trxFailed,
+  };
 }

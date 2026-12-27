@@ -192,5 +192,19 @@
   "debtHistory": "Riwayat pembayaran",
   "debtNoPayment": "Belum ada pembayaran.",
   "debtAdd": "Catat pinjaman",
-  "debtInvalid": "Periksa nama pihak, pokok positif, tanggal dan dompet untuk pinjaman baru."
+  "debtInvalid": "Periksa nama pihak, pokok positif, tanggal dan dompet untuk pinjaman baru.",
+  "debtPay": "Bayar cicilan",
+  "debtCollect": "Catat penerimaan",
+  "debtCancel": "Batalkan pinjaman",
+  "debtUndo": "Batalkan pembayaran",
+  "debtConfirm": "Balikkan posting ini dan perbarui saldo dompet serta sisa pokok?",
+  "debtKeepWallet": "Dompet sebelumnya",
+  "debtExpense": "Biaya atau bunga dibayar",
+  "debtIncome": "Bunga diterima",
+  "debtExceeded": "Pembayaran melebihi sisa pokok.",
+  "debtConflict": "Periksa tanggal awal dan pokok terhadap riwayat cicilan.",
+  "debtChanged": "Data berubah. Segarkan detail pinjaman.",
+  "debtLinked": "Periksa pembayaran dan tagihan terkait sebelum melakukan koreksi.",
+  "debtBadPayment": "Periksa pokok, biaya, tanggal dan dompet.",
+  "debtAll": "Isi sisa pokok"
 }

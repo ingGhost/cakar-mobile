@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.3
+  version: 1.0.4
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -10258,6 +10258,7 @@ components:
       - origin_kind
       - revision
     DebtPaymentInput:
+      description: Fee is an expense paid on a payable or interest received on a receivable. Principal alone reduces the outstanding balance.
       type: object
       properties:
         wallet_id: *id005
@@ -10294,6 +10295,8 @@ components:
         fee: *id019
         effective_date: *id006
         revision: *id001
+        note: *id009
+        voided: *id002
       required:
       - id
       - debt_id
@@ -10323,6 +10326,7 @@ components:
           - partial
           - settled
         overdue: *id002
+        voided: *id002
         revision: *id001
       required:
       - id

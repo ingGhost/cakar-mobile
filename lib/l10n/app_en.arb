@@ -198,5 +198,19 @@
   "debtHistory": "Payment history",
   "debtNoPayment": "No payments yet.",
   "debtAdd": "Add loan",
-  "debtInvalid": "Check the counterparty, positive principal, dates and wallet for a new loan."
+  "debtInvalid": "Check the counterparty, positive principal, dates and wallet for a new loan.",
+  "debtPay": "Make payment",
+  "debtCollect": "Record collection",
+  "debtCancel": "Reverse loan",
+  "debtUndo": "Reverse payment",
+  "debtConfirm": "Reverse this posting and update the wallet and outstanding principal?",
+  "debtKeepWallet": "Previous wallet",
+  "debtExpense": "Fee or interest paid",
+  "debtIncome": "Interest received",
+  "debtExceeded": "Payment exceeds outstanding principal.",
+  "debtConflict": "Check the loan date and principal against payment history.",
+  "debtChanged": "Data changed. Refresh the loan details.",
+  "debtLinked": "Check linked bills and payments before making corrections.",
+  "debtBadPayment": "Check the principal, fee, date and wallet.",
+  "debtAll": "Use outstanding principal"
 }
