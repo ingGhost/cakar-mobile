@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B05-002. Pembayaran tagihan, tautan transaksi dan cicilan utang.
+
 - B05-001. Jadwal dan checklist tagihan per bulan.
 
 - B04-002. Cicilan dan pelunasan, koreksi dan reversal.

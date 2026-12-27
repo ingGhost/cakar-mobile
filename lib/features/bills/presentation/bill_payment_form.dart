@@ -1,0 +1,413 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../design_system/cakar_icons.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../debts/presentation/debt_form.dart';
+import '../../identity/presentation/identity_view_model.dart';
+import '../../transactions/data/transaction_repository.dart';
+import '../../transactions/presentation/transaction_form.dart';
+import '../../transactions/presentation/transaction_view_model.dart';
+import '../../wallets/presentation/wallet_view_model.dart';
+import '../data/bill_repository.dart';
+import 'bill_view_model.dart';
+
+void refreshBills(WidgetRef ref) {
+  ref.invalidate(checklistProvider);
+  ref.invalidate(occurrenceProvider);
+  ref.invalidate(billPaymentsProvider);
+  refreshLoan(ref);
+}
+
+String billError(AppLocalizations s, Object e) {
+  final body = e is DioException ? e.response?.data : null;
+  return switch (body is Map ? body['code'] : null) {
+    'INCOMPATIBLE_TRANSACTION' || 'ALREADY_ALLOCATED' => s.billUnavailable,
+    'ALLOCATION_EXCEEDED' => s.billTooMuch,
+    'PRINCIPAL_EXCEEDED' => s.debtExceeded,
+    'REVISION_CONFLICT' => s.billChanged,
+    'CONFIRMED_TARGET_REQUIRED' ||
+    'VALIDATION_FAILED' ||
+    'WALLET_UNAVAILABLE' => s.billPayInvalid,
+    _ => s.trxFailed,
+  };
+}
+
+class BillPaymentForm extends ConsumerStatefulWidget {
+  const BillPaymentForm(this.row, {super.key});
+  final Occurrence row;
+  @override
+  ConsumerState<BillPaymentForm> createState() => _BillPaymentFormState();
+}
+
+class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
+  late final amount = TextEditingController(text: widget.row.left);
+  late final target = TextEditingController(
+    text: widget.row.target ?? widget.row.estimate,
+  );
+  final fee = TextEditingController(), note = TextEditingController();
+  late String? wallet = widget.row.wallet;
+  String? walletName, error;
+  DateTime date = businessToday();
+  bool link = false, busy = false;
+  Entry? selected;
+
+  @override
+  void dispose() {
+    for (final c in [amount, target, fee, note]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (busy) return;
+    final s = AppLocalizations.of(context)!;
+    final positive = RegExp(r'^[1-9][0-9]{0,18}$');
+    if (!positive.hasMatch(target.text) ||
+        (link
+            ? selected == null
+            : wallet == null ||
+                  !positive.hasMatch(amount.text) ||
+                  (fee.text.isNotEmpty &&
+                      fee.text != '0' &&
+                      !positive.hasMatch(fee.text)))) {
+      setState(() => error = s.billPayInvalid);
+      return;
+    }
+    final input = <String, Object?>{
+      'confirmed_target': target.text,
+      if (link) ...{
+        'transaction_id': selected!.id,
+        'transaction_revision': selected!.revision,
+      } else ...{
+        'wallet_id': wallet,
+        'amount': amount.text,
+        'effective_date': dayKey(date),
+        'fee': fee.text.isEmpty ? '0' : fee.text,
+        'note': note.text.trim().isEmpty ? null : note.text.trim(),
+      },
+    };
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(link ? s.billLink : s.billConfirm),
+        content: SingleChildScrollView(
+          child: Text(
+            [
+              '${widget.row.name} · ${widget.row.period}',
+              '${s.billTarget} Rp ${target.text}',
+              '${s.billPayAmount} Rp ${link ? selected!.amount : amount.text}',
+              if (!link && fee.text.isNotEmpty)
+                '${s.debtExpense} Rp ${fee.text}',
+              link ? selected!.day : dayKey(date),
+              if (link) s.billLinkInfo,
+            ].join('\n'),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(s.cancelDeletion),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(s.trxConfirm),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || approved != true) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final repo = await ref.read(billRepositoryProvider.future);
+      if (!mounted) return;
+      final result = await confirmLoanRisk(
+        context,
+        (proof) => repo.pay(widget.row, input, proof),
+      );
+      if (!mounted || result == null) return;
+      refreshBills(ref);
+      Navigator.pop(context);
+    } catch (e) {
+      if (mounted) setState(() => error = billError(s, e));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    if (ref.watch(identityViewModelProvider).asData?.value.stage !=
+        IdentityStage.profile) {
+      return const Scaffold();
+    }
+    ref.watch(billRepositoryProvider);
+    Widget money(
+      TextEditingController c,
+      String label, {
+      bool readOnly = false,
+    }) => TextField(
+      controller: c,
+      readOnly: readOnly,
+      maxLength: 19,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(prefixText: 'Rp ', labelText: label),
+    );
+    return PopScope(
+      canPop: !busy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(s.billPay)),
+        body: SafeArea(
+          child: AbsorbPointer(
+            absorbing: busy,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  '${widget.row.name} · ${widget.row.period}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text('${s.billPaid} Rp ${widget.row.paid}'),
+                if (widget.row.debt == null)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final value in [false, true])
+                        ChoiceChip(
+                          label: Text(value ? s.billLink : s.billNewPayment),
+                          selected: link == value,
+                          onSelected: (_) => setState(() {
+                            link = value;
+                            error = null;
+                          }),
+                        ),
+                    ],
+                  ),
+                money(
+                  target,
+                  s.billTarget,
+                  readOnly: widget.row.target != null,
+                ),
+                if (link) ...[
+                  Text(s.billLinkInfo),
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('receipt')),
+                    title: Text(
+                      selected == null
+                          ? s.billPick
+                          : '${selected!.day} · Rp ${selected!.amount}',
+                    ),
+                    subtitle: Text(selected?.walletName ?? ''),
+                    onTap: () async {
+                      final choice = await showModalBottomSheet<Entry>(
+                        context: context,
+                        useSafeArea: true,
+                        isScrollControlled: true,
+                        builder: (_) => FractionallySizedBox(
+                          heightFactor: .8,
+                          child: _ExpensePicker(widget.row),
+                        ),
+                      );
+                      if (mounted && choice != null) {
+                        setState(() => selected = choice);
+                      }
+                    },
+                  ),
+                ] else ...[
+                  money(amount, s.billPayAmount),
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('wallet')),
+                    title: Text(
+                      walletName ??
+                          (wallet == null
+                              ? s.trxWallet
+                              : ref
+                                        .watch(walletDetailProvider(wallet!))
+                                        .asData
+                                        ?.value
+                                        .wallet
+                                        .name ??
+                                    s.billWallet),
+                    ),
+                    onTap: () async {
+                      final choice = await pickWallet(context);
+                      if (choice != null && mounted) {
+                        setState(() {
+                          wallet = choice.id;
+                          walletName = choice.name;
+                        });
+                      }
+                    },
+                  ),
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('calendar-days')),
+                    title: Text(s.walletEffectiveDate),
+                    subtitle: Text(dayKey(date)),
+                    onTap: () async {
+                      final value = await showDatePicker(
+                        context: context,
+                        firstDate: DateTime(1),
+                        lastDate: businessToday(),
+                        initialDate: date,
+                      );
+                      if (mounted && value != null) {
+                        setState(() => date = value);
+                      }
+                    },
+                  ),
+                  money(fee, s.debtExpense),
+                  TextField(
+                    controller: note,
+                    maxLength: 2000,
+                    decoration: InputDecoration(labelText: s.trxNote),
+                  ),
+                ],
+                if (error != null)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                if (busy) const LinearProgressIndicator(),
+                FilledButton.icon(
+                  onPressed: busy ? null : submit,
+                  icon: Icon(CakarIcons.resolve('check')),
+                  label: Text(s.billConfirm),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExpensePicker extends ConsumerStatefulWidget {
+  const _ExpensePicker(this.row);
+  final Occurrence row;
+  @override
+  ConsumerState<_ExpensePicker> createState() => _ExpensePickerState();
+}
+
+class _ExpensePickerState extends ConsumerState<_ExpensePicker> {
+  final pages = <String?>[null];
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final HistoryFilter filter = (
+      month: null,
+      from: null,
+      to: null,
+      query: '',
+      kind: 'expense',
+      category: widget.row.category,
+      wallet: widget.row.wallet,
+    );
+    final provider = historyProvider((filter: filter, cursor: pages.last));
+    return SafeArea(
+      child: ref
+          .watch(provider)
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => TextButton(
+              onPressed: () => ref.invalidate(provider),
+              child: Text(s.retryIdentity),
+            ),
+            data: (result) => ListView(
+              children: [
+                if (pages.length > 1)
+                  TextButton(
+                    onPressed: () => setState(() => pages.removeLast()),
+                    child: Text(s.walletPrevious),
+                  ),
+                if (!result.items.any((item) => item.editable))
+                  Text(s.trxEmpty),
+                for (final row in result.items)
+                  if (row.editable)
+                    ListTile(
+                      leading: Icon(CakarIcons.resolve('receipt')),
+                      title: Text('${row.day} · Rp ${row.amount}'),
+                      subtitle: Text(
+                        [
+                          row.walletName,
+                          row.merchantName,
+                          row.note,
+                        ].whereType<String>().join(' · '),
+                      ),
+                      onTap: () => Navigator.pop(context, row),
+                    ),
+                if (result.next != null)
+                  TextButton(
+                    onPressed: () => setState(() => pages.add(result.next)),
+                    child: Text(s.walletNext),
+                  ),
+              ],
+            ),
+          ),
+    );
+  }
+}
+
+class BillPaymentHistory extends ConsumerStatefulWidget {
+  const BillPaymentHistory(this.row, {super.key});
+  final Occurrence row;
+  @override
+  ConsumerState<BillPaymentHistory> createState() => _BillPaymentHistoryState();
+}
+
+class _BillPaymentHistoryState extends ConsumerState<BillPaymentHistory> {
+  int page = 1;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final provider = billPaymentsProvider((id: widget.row.id, page: page));
+    return Column(
+      children: [
+        Text(s.debtHistory, style: Theme.of(context).textTheme.titleMedium),
+        ref
+            .watch(provider)
+            .when(
+              data: (result) => Column(
+                children: [
+                  if (result.items.isEmpty) Text(s.debtNoPayment),
+                  for (final payment in result.items)
+                    ListTile(
+                      leading: Icon(CakarIcons.resolve('receipt')),
+                      title: Text('Rp ${payment.portions[widget.row.id]}'),
+                      subtitle: Text(
+                        '${payment.date} · ${payment.kind == 'linked' ? s.billLinked : s.billPaid}',
+                      ),
+                    ),
+                  if (page > 1)
+                    TextButton(
+                      onPressed: () => setState(() => page--),
+                      child: Text(s.walletPrevious),
+                    ),
+                  if (result.more)
+                    TextButton(
+                      onPressed: () => setState(() => page++),
+                      child: Text(s.walletNext),
+                    ),
+                ],
+              ),
+              loading: () => const LinearProgressIndicator(),
+              error: (_, _) => TextButton(
+                onPressed: () => ref.invalidate(provider),
+                child: Text(s.retryIdentity),
+              ),
+            ),
+      ],
+    );
+  }
+}

@@ -104,4 +104,54 @@ class BillRepository {
       null,
     );
   }
+
+  Future<BillPayments> history(String id, int page) async {
+    final result = await api.request(
+      'GET',
+      '$occurrences/$id/payments',
+      query: {'page': page},
+    );
+    return (
+      items: List<BillPayment>.unmodifiable(
+        (result['data'] as List).cast<Map<String, dynamic>>().map(
+          BillPayment.fromJson,
+        ),
+      ),
+      more: result['meta']['has_more'] as bool,
+    );
+  }
+
+  Future<BillPayment> pay(
+    Occurrence row,
+    Map<String, Object?> data,
+    String? proof,
+  ) async {
+    final method = data.containsKey('transaction_id') ? 'link' : 'payments';
+    final result = await api.mutate(
+      'POST',
+      '$occurrences/${row.id}/$method',
+      {...data, 'revision': row.revision},
+      const Uuid().v4(),
+      proof,
+    );
+    return BillPayment.fromJson(result['data'] as Map<String, dynamic>);
+  }
+}
+
+typedef BillPayments = ({List<BillPayment> items, bool more});
+
+class BillPayment {
+  BillPayment.fromJson(Map<String, dynamic> row)
+    : id = row['id'] as String,
+      kind = row['kind'] as String,
+      amount = row['amount'] as String,
+      date = row['effective_date'] as String,
+      revision = row['revision'] as int,
+      portions = Map.unmodifiable({
+        for (final item in (row['allocations'] as List))
+          item['occurrence_id'] as String: item['amount'] as String,
+      });
+  final String id, kind, amount, date;
+  final Map<String, String> portions;
+  final int revision;
 }

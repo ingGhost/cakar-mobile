@@ -51,6 +51,9 @@ class _Bills extends BillRepository {
   final queries = <BillQuery>[];
   int details = 0;
   @override
+  Future<BillPayments> history(String id, int page) async =>
+      (items: <BillPayment>[], more: false);
+  @override
   Future<BillPage> list(BillQuery filter) async {
     queries.add(filter);
     return (
@@ -133,4 +136,64 @@ void main() {
       expect(find.textContaining('cannot exceed 180'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Linking shows the no-debit notice and requires an expense selection',
+    (tester) async {
+      await _launch(tester, _Bills());
+      await tester.tap(find.text('Fixture · 2/6'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pay bill'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Link expense'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('not debit'), findsOneWidget);
+      await tester.tap(find.text('Confirm payment'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Check the wallet'), findsOneWidget);
+    },
+  );
+  test('A manual link sends both revisions and no cash instruction', () async {
+    final dio = Dio();
+    final calls = <RequestOptions>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (req, handler) {
+          calls.add(req);
+          handler.resolve(
+            Response(
+              requestOptions: req,
+              statusCode: 201,
+              data: <String, dynamic>{
+                'data': {
+                  'id': 'p',
+                  'kind': 'linked',
+                  'effective_date': '2026-02-02',
+                  'amount': '50000',
+                  'revision': 1,
+                  'allocations': [
+                    {'occurrence_id': 'o', 'amount': '50000', 'revision': 2},
+                  ],
+                },
+              },
+            ),
+          );
+        },
+      ),
+    );
+    final repo = BillRepository(PrivateApi(dio, (_) async => 'fixture'));
+    final result = await repo.pay(occurrence(), {
+      'transaction_id': 'entry',
+      'transaction_revision': 3,
+      'confirmed_target': '50000',
+    }, null);
+    expect(result.portions['o'], '50000');
+    expect(calls.single.path, '/api/v1/bill-occurrences/o/link');
+    expect(calls.single.data, {
+      'transaction_id': 'entry',
+      'transaction_revision': 3,
+      'revision': 1,
+      'confirmed_target': '50000',
+    });
+  });
 }

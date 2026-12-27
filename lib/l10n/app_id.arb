@@ -231,5 +231,16 @@
   "billPeriods": "Jumlah bulan (1–180)",
   "billLoan": "Tautkan utang (opsional)",
   "billChanged": "Tagihan berubah. Muat ulang detail.",
-  "billInvalid": "Periksa kategori, jadwal dan nominal tagihan. Cicilan maksimal 180 bulan."
+  "billInvalid": "Periksa kategori, jadwal dan nominal tagihan. Cicilan maksimal 180 bulan.",
+  "billPay": "Bayar tagihan",
+  "billLink": "Tautkan pengeluaran",
+  "billLinked": "Tertaut",
+  "billLinkInfo": "Pilih pengeluaran manual yang sesuai. Saldo tidak akan dipotong lagi.",
+  "billNewPayment": "Buat pembayaran",
+  "billPayAmount": "Jumlah dibayar",
+  "billPayInvalid": "Periksa dompet, tanggal, jumlah dan nominal aktual periode ini.",
+  "billPick": "Pilih pengeluaran",
+  "billConfirm": "Konfirmasi pembayaran",
+  "billTooMuch": "Pembayaran melebihi sisa tagihan.",
+  "billUnavailable": "Transaksi tidak cocok atau sudah dialokasikan."
 }

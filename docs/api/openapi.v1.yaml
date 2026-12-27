@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.5
+  version: 1.0.6
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -10606,6 +10606,7 @@ components:
       type: object
       properties:
         transaction_id: *id005
+        transaction_revision: *id001
         confirmed_target:
           anyOf:
           - *id019
