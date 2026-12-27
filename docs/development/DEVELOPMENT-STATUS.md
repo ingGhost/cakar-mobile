@@ -119,6 +119,16 @@ B06-001 terintegrasi melalui backend #14 8f09eba dan mobile #13 ff4dfa5. **B06-0
 - Laravel 35 tes / 356 assertion (Console dimatikan khusus profil tes), Pint, Larastan, Composer dan OpenAPI 70 operasi / 5 contoh lulus. Flutter format, analyze dan 36 unit/widget lulus. Bukti perangkat, aksesibilitas dan grafik pada APK tercatat untuk B09.
 
 
+## B07-001 · Navigasi, privasi tampilan dan PIN perangkat
+
+B06 terintegrasi melalui backend #15 fdb823b dan mobile #14 58ab09f. **B07-001 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- Beranda menjadi tujuan setelah sesi tervalidasi. Tab Beranda, Transaksi, Catat, Tagihan dan Lainnya memanggil form domain yang sama. Catat mencakup pemasukan, pengeluaran, transfer, utang, piutang dan tagihan. Kategori, merchant dan dompet terakhir memakai ranking B03 yang sudah ada.
+- Tema, bahasa dan privasi tampilan bertahan melalui penyimpanan preferensi Android. Nominal ringkasan memakai format Rupiah yang mempertahankan presisi. Saat disembunyikan, teks asli dan grafik tidak ikut terpasang pada ringkasan. Detail input dan konfirmasi pembayaran tetap menyediakan nominal untuk pemeriksaan pengguna.
+- PIN enam digit memakai PBKDF2-HMAC-SHA256 dengan salt acak, verifier terenkripsi oleh Android Keystore, dan penghitung gagal persisten. Setelah lima gagal, pengguna harus autentikasi ulang. Batas segera, satu dan lima menit memakai waktu monotonik selama latar. Android menandai window secure. PIN berlaku per akun per instalasi. Perangkat dan perilaku Keystore fisik menunggu B09.
+- Flutter analyze, 40 tes unit/widget dalam regresi dan 1 widget navigasi tambahan lulus. Kotlin DevicePin dan MainActivity terkompilasi langsung dengan Android SDK 36 dan Flutter embedding lokal. Tidak ada build APK. Backend hanya perubahan dokumentasi.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

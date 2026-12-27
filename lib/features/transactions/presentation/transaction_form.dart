@@ -92,7 +92,13 @@ class _WalletPickerState extends ConsumerState<_WalletPicker> {
 }
 
 class TransactionForm extends ConsumerStatefulWidget {
-  const TransactionForm({this.prior, this.cancel = false, super.key});
+  const TransactionForm({
+    this.prior,
+    this.initialKind = CatalogKind.expense,
+    this.cancel = false,
+    super.key,
+  });
+  final CatalogKind initialKind;
   final Entry? prior;
   final bool cancel;
   @override
@@ -103,7 +109,9 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   late final amount = TextEditingController(text: widget.prior?.amount);
   late final note = TextEditingController(text: widget.prior?.note);
   late final place = TextEditingController(text: widget.prior?.merchantName);
-  late CatalogKind kind = widget.prior?.kind == 'income'
+  late CatalogKind kind = widget.prior == null
+      ? widget.initialKind
+      : widget.prior!.kind == 'income'
       ? CatalogKind.income
       : CatalogKind.expense;
   late DateTime day = widget.prior == null

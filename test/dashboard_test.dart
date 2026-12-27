@@ -63,8 +63,8 @@ void main() {
       await tester.tap(find.byType(TextButton).first);
       await tester.pumpAndSettle();
       expect(repo.months, [null, null]);
-      expect(find.text('Rp 7500000'), findsOneWidget);
-      expect(find.text('2026-04 · Rp -500000'), findsOneWidget);
+      expect(find.text('Rp 7,500,000'), findsOneWidget);
+      expect(find.text('2026-04 · Rp −500,000'), findsOneWidget);
       expect(find.text('Unknown 2'), findsOneWidget);
       expect(find.text('Arrears with unknown amounts 1'), findsOneWidget);
     },

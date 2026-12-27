@@ -117,7 +117,7 @@ void main() {
       final repo = _Loans();
       await _launch(tester, repo);
       expect(repo.reads, 0);
-      expect(find.textContaining('9007199254740992'), findsOneWidget);
+      expect(find.textContaining('9,007,199,254,740,992'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(repo.requests.last.page, 2);

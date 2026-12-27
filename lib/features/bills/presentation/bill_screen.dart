@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -171,14 +172,18 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('${s.billTotal} Rp ${data.total}'),
                                   Text(
-                                    '${s.billLeft} Rp ${data.remaining}',
+                                    '${s.billTotal} ${BalanceVisibility.amount(context, data.total)}',
+                                  ),
+                                  Text(
+                                    '${s.billLeft} ${BalanceVisibility.amount(context, data.remaining)}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleLarge,
                                   ),
-                                  Text('${s.billPaid} Rp ${data.paid}'),
+                                  Text(
+                                    '${s.billPaid} ${BalanceVisibility.amount(context, data.paid)}',
+                                  ),
                                   if (data.estimated > 0 || data.unknown > 0)
                                     Text(
                                       '${s.billEstimate} ${data.estimated} · ${s.billUnknown} ${data.unknown}',

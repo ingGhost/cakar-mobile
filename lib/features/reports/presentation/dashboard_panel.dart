@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/balance_visibility.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../transactions/presentation/transaction_form.dart';
 import 'dashboard_view_model.dart';
@@ -76,14 +77,14 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
             _DashboardSection(s.reportCurrentCash, [
               Text(row.asOf),
               Text(
-                'Rp ${row.cash}',
+                BalanceVisibility.amount(context, row.cash),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Text(s.reportArchivedIncluded),
             ]),
             _DashboardSection(s.reportAvailable, [
               Text(
-                '${row.currentMonth} · Rp ${row.available}',
+                '${row.currentMonth} · ${BalanceVisibility.amount(context, row.available)}',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               _Amount(s.billLeft, row.obligations),
@@ -129,7 +130,9 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
                         item.walletName ??
                         s.walletMovement,
                   ),
-                  subtitle: Text('${item.day} · Rp ${item.amount}'),
+                  subtitle: Text(
+                    '${item.day} · ${BalanceVisibility.amount(context, item.amount)}',
+                  ),
                 ),
               if (GoRouter.maybeOf(context) case final router?)
                 TextButton(
@@ -152,7 +155,8 @@ class _Amount extends StatelessWidget {
   final String label, amount;
 
   @override
-  Widget build(BuildContext context) => Text('$label · Rp $amount');
+  Widget build(BuildContext context) =>
+      Text('$label · ${BalanceVisibility.amount(context, amount)}');
 }
 
 class _DashboardSection extends StatelessWidget {

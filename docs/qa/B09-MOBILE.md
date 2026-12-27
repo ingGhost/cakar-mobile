@@ -19,3 +19,4 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | B05-003 | DEFERRED | BIL-06 BIL-08 | M-61/63–65, QA-13. Verifikasi periode lama, perubahan serentak, konfirmasi seluruh sisa, pembatalan, unlink dan pemulihan jaringan pada APK. |
 | B06-001 | DEFERRED | REP-01 REP-02 | M-10 dan M-70. Periksa beranda normal, perubahan bulan, kondisi kosong, jaringan, negatif, scaling dan alur navigasi. |
 | B06-002 | DEFERRED | REP-03 REP-04 REP-05 | M-70–73. Uji perpindahan filter, grafik kosong dan aksesibilitas, drilldown posting dan rekonsiliasi pada APK. |
+| B07-001 | DEFERRED | UX-01 UX-02 UX-03 UX-04 UX-05 | M-08, M-10, M-30, M-80–85. Ukur Catat rutin, cek tema, terjemahan, nominal dan semantics, app switcher, PIN saat restart, reauth dan timeout pada APK. |

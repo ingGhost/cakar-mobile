@@ -153,7 +153,7 @@ void main() {
     (tester) async {
       final server = _Transactions();
       await _launch(tester, server);
-      expect(find.textContaining('9223372036854775808'), findsOneWidget);
+      expect(find.textContaining('9,223,372,036,854,775,808'), findsOneWidget);
       await tester.tap(find.text('Load more'));
       await tester.pumpAndSettle();
       expect(find.text('Lunch'), findsNWidgets(2));
