@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B03-001. Kategori berikon, tempat per pengguna, pencarian bertahap dan saran pribadi. Kontrak v1.0.1.
+
 - B02-R. Verifikasi APK local dengan dua akun sintetis, 22 dompet dan mode pesawat. Tambahkan skeleton, pemulihan sesi kedaluwarsa dan penyesuaian logo splash Android 12+.
 
 - B02-R. Perbaiki APK local dengan layar pemulihan konfigurasi, splash resmi, bootstrap/gate sesi, onboarding wallet dan pagination bertahap.

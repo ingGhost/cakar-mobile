@@ -1,11 +1,6 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/dio_provider.dart';
-import '../../identity/data/app_access.dart';
-import '../../identity/data/identity_repository.dart';
+import '../../../core/network/private_api.dart';
 
 class Wallet {
   Wallet.fromJson(Map<String, dynamic> json)
@@ -33,33 +28,15 @@ typedef WalletDetail = ({
   List<Map<String, dynamic>> history,
 });
 
-final walletRepositoryProvider = FutureProvider.autoDispose<WalletRepository>((
-  ref,
-) async {
-  final dio = ref.watch(dioProvider);
-  final cancel = CancelToken();
-  ref.onDispose(cancel.cancel);
-  final identity = await ref.watch(identityRepositoryProvider.future);
-  final user = identity.auth.currentUser;
-  if (user == null) throw StateError('Wallet session is unavailable.');
-  return WalletRepository(dio, (refresh) async {
-    if (identity.auth.currentUser?.uid != user.uid) return null;
-    final token = await user.getIdToken(refresh);
-    return identity.auth.currentUser?.uid == user.uid ? token : null;
-  }, cancelToken: cancel);
-});
+final walletRepositoryProvider = FutureProvider.autoDispose<WalletRepository>(
+  (ref) async => WalletRepository(await ref.watch(privateApiProvider.future)),
+);
 
 class WalletRepository {
-  WalletRepository(this._dio, this._token, {this.cancelToken});
-
-  final CancelToken? cancelToken;
-
-  final Dio _dio;
-  final Future<String?> Function(bool refresh) _token;
-  final _pending = <String, String>{};
-
+  WalletRepository(this.api);
+  final PrivateApi api;
   Future<WalletList> list({bool includeArchived = false, int page = 1}) async {
-    final body = await _call(
+    final body = await api.request(
       'GET',
       '/api/v1/wallets',
       query: {'include_archived': includeArchived ? '1' : '0', 'page': page},
@@ -76,7 +53,7 @@ class WalletRepository {
   }
 
   Future<WalletDetail> detail(String id) async {
-    final body = await _call('GET', '/api/v1/wallets/$id');
+    final body = await api.request('GET', '/api/v1/wallets/$id');
     final meta = body['meta'] as Map<String, dynamic>;
     return (
       wallet: Wallet.fromJson(body['data'] as Map<String, dynamic>),
@@ -97,7 +74,7 @@ class WalletRepository {
       'update' => '/api/v1/wallets/$id',
       _ => '/api/v1/wallets/$id/$operation',
     };
-    await _mutate(
+    await api.mutate(
       operation == 'update' ? 'PATCH' : 'POST',
       path,
       data,
@@ -113,68 +90,11 @@ class WalletRepository {
     String key, {
     String? id,
     String? confirmation,
-  }) {
+  }) async {
     final root = kind == 'transfer'
         ? '/api/v1/transfers'
         : '/api/v1/adjustments';
     final path = operation == 'create' ? root : '$root/$id/$operation';
-    return _mutate('POST', path, data, key, confirmation);
-  }
-
-  Future<void> _mutate(
-    String method,
-    String path,
-    Map<String, Object?> data,
-    String key,
-    String? confirmation,
-  ) async {
-    final intent = jsonEncode([method, path, data]);
-    final stableKey = _pending.putIfAbsent(intent, () => key);
-    await _call(
-      method,
-      path,
-      data: data,
-      key: stableKey,
-      confirmation: confirmation,
-    );
-    _pending.remove(intent);
-  }
-
-  Future<Map<String, dynamic>> _call(
-    String method,
-    String path, {
-    Map<String, Object?>? data,
-    Map<String, Object?>? query,
-    String? key,
-    String? confirmation,
-  }) async {
-    Future<Map<String, dynamic>> send(bool refresh) async {
-      final token = await _token(refresh);
-      if (token == null) throw StateError('Wallet session changed.');
-      final response = await _dio.request<Map<String, dynamic>>(
-        path,
-        data: data,
-        queryParameters: query,
-        cancelToken: cancelToken,
-        options: Options(
-          method: method,
-          followRedirects: false,
-          headers: {
-            ...androidBuildHeaders,
-            'Authorization': 'Bearer $token',
-            'Idempotency-Key': ?key,
-            'X-Balance-Confirmation': ?confirmation,
-          },
-        ),
-      );
-      return response.data!;
-    }
-
-    try {
-      return await send(false);
-    } on DioException catch (error) {
-      if (error.response?.statusCode != 401) rethrow;
-      return send(true);
-    }
+    await api.mutate('POST', path, data, key, confirmation);
   }
 }

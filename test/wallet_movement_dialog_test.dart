@@ -1,3 +1,4 @@
+import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
 import 'package:cakar/features/wallets/data/wallet_repository.dart';
@@ -25,7 +26,7 @@ final class _Profile extends IdentityViewModel {
 }
 
 final class _Server extends WalletRepository {
-  _Server() : super(Dio(), (_) async => null);
+  _Server() : super(PrivateApi(Dio(), (_) async => null));
 
   final calls =
       <({String key, String? confirmation, Map<String, Object?> data})>[];

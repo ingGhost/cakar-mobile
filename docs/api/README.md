@@ -6,7 +6,11 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 - SHA-256 baseline `3c7c683bf3be01641262b7bb839c23e18bc08159b066dc85f79332548a3ed8ad`.
 - [Katalog endpoint](Endpoint-Catalog.md) mendeskripsikan kontrak perencanaan. Keberadaan endpoint dalam dokumen belum membuktikan implementasi runtime.
 
-## Snapshot v1
+## Snapshot saat ini
+
+OpenAPI 1.0.1 menambahkan parameter opsional q pada GET /categories untuk pencarian M-23 lintas halaman. SHA-256 `2fc83f1a360de87e82189d05c14619f607c7c9b69766f1f62a1652ffc7dfeba0`. Sumber backend `ded9e6396af819c31df7f5a6f6f516c494543bcd`.
+
+## Snapshot awal v1
 
 OpenAPI `3.1.0`, kontrak `1.0.0`, base path `/api/v1`. Sumber byte-for-byte adalah `cakar-backend@c61a1ef1e74e3d23306f0cd77e862e90fe0b1a85:docs/api/openapi.v1.yaml`. SHA-256 kedua repositori sama dengan baseline paket di atas.
 

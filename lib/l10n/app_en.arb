@@ -113,5 +113,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "catalogTitle": "Categories and places",
+  "catalogPlace": "Place",
+  "catalogIncome": "Income",
+  "catalogExpense": "Expense",
+  "catalogName": "Name",
+  "catalogIcon": "Choose an icon",
+  "catalogAdd": "Add",
+  "catalogEdit": "Edit",
+  "catalogArchive": "Archive",
+  "catalogRestore": "Restore",
+  "catalogArchived": "Include archived",
+  "catalogLoading": "Loading options",
+  "catalogMore": "Load more",
+  "catalogSearch": "Search by name",
+  "catalogEmpty": "No items yet",
+  "catalogNoResults": "No matches",
+  "catalogFailed": "Unable to load options",
+  "catalogSaveError": "Could not save. Check the name and retry.",
+  "catalogConflict": "That place already exists. Choose a different name.",
+  "catalogSkip": "Skip place",
+  "catalogBack": "Back"
 }

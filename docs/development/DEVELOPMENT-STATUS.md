@@ -29,13 +29,21 @@ Bukti akhir B02 mencakup 11 tes Flutter, analyzer tanpa temuan, dan dua skenario
 
 **B02-R** 44 migrasi, bootstrap lokal HTTP 200, 34 tes PHP, 7 tes publikasi/Console, 14 tes Flutter, 2 tes Android terdahulu dan 18 tes PostgreSQL tambahan. Verifikasi APK dengan backend lokal yang dipulihkan dijadwalkan B09.
 
+## B03-001 · Kategori dan tempat
+
+B02-R terintegrasi di development (backend PR #5 cb40955, mobile PR #4 7188d23). **B03-001 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**. B03 tetap berjalan. REST autentikasi mobile memiliki sepuluh operasi katalog termasuk saran. M-23 dan M-25 tersedia sebagai picker untuk form B03-002. Menu profil membuka pengelolaan. Console lintas pengguna mengikuti B08-002.
+
+- D-10 / D-14. ID tetap saat rename. Kategori terpisah per jenis, ikon whitelist, arsip dan restore. Merchant pribadi dinormalisasi dengan spasi tunggal dan huruf kecil, tanpa penggabungan otomatis. Perubahan menyimpan snapshot sebelum dan sesudah di audit. Kunci idempotensi dipakai ulang saat retry. Saran memakai frekuensi 30 hari dan waktu pemakaian terakhir. Bukti dengan transaksi positif dan arsip dalam histori mengikuti B03-002.
+- Migrasi 45 grant kolom katalog menggunakan migrator terpisah, cakar_test lalu cakar_local. ACL lokal diverifikasi. Tanpa perubahan jurnal atau akses lintas lingkungan. HTTP app-config 200 dan wallets tanpa token 401. Satu revisi konfigurasi dan nol admin aktif.
+- PHP unit/feature 34 tes, 151 assertion. PostgreSQL MobileProfilePostgresTest + LedgerCommandPostgresTest 17 tes, 334 assertion. Setelah endpoint saran, dua tes katalog terarah lulus dengan 55 assertion. Termasuk icon invalid, literal %, pagination, isolasi pemilik, arsip, konflik dan replay. Pint dan Larastan lulus. OpenAPI 1.0.1 lulus lint 70 operasi dan lima contoh. Flutter analyze bersih, 17 tes lulus termasuk fallback ikon, pemilihan ikon, deduplikasi, retry kunci dan 401. [B09](../qa/B09-MOBILE.md) memuat QA perangkat yang ditunda.
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
-- **Baseline lokal** sudah dipulihkan. Role runtime masih ditolak membaca konfigurasi dan belum ada revisi terbit. Nomor 41 satu-satunya sumber hak runtime yang diterapkan saat pemulihan.
+- **Baseline lokal** sudah dipulihkan. Revisi awal terbit setelah persetujuan grant B01/B02 lokal. Verifikasi perangkat masih tertunda.
 - **Mobile:** uji visual perangkat fisik B00 dilewati. Narasi dan urutan fokus TalkBack, signing produksi, dan pengujian APK personal tetap mengikuti gate rilis.
-- **Backend:** Console aktual masih terkunci. Hak profil, entitlement, dan provisioning tambahan diberikan hanya di `cakar_test`. Queue purge dan R2 belum diverifikasi. ACL database luar CAKAR berada di luar cakupan.
-- **Kontrak:** tes endpoint aktual dan parsing DTO dilakukan per fitur; OAS v1.0.0 masih baseline. Pemeriksaan contoh saat ini mewakili alur terpilih. Runtime auth/revocation dan kontrak lengkap diverifikasi saat implementasi.
+- **Backend:** Console aktual masih terkunci. Akses mobile B01/B02 sudah tersedia di kedua database. Queue purge dan R2 belum diverifikasi. ACL database luar CAKAR berada di luar cakupan.
+- **Kontrak:** tes endpoint aktual dan parsing DTO dilakukan per fitur; OAS v1.0.1 menambah pencarian kategori. Pemeriksaan contoh saat ini mewakili alur terpilih. Runtime auth/revocation dan kontrak lengkap diverifikasi saat implementasi.
 - **Rilis:** seluruh QA MVP termasuk restore drill memerlukan bukti. Pemeriksaan perangkat, provider dan batas layanan tetap terlihat di review gate. Layanan domain keuangan belum aktif.
 
 ## Bukti Android B00-007
