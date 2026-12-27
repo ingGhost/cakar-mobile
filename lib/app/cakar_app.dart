@@ -1,3 +1,5 @@
+import '../features/reminders/presentation/reminder_lifecycle.dart';
+import '../features/reminders/presentation/reminder_settings_screen.dart';
 import 'navigation/home_shell.dart';
 import '../design_system/balance_visibility.dart';
 import '../features/settings/presentation/appearance_view_model.dart';
@@ -85,6 +87,29 @@ final _routerProvider = Provider<GoRouter>((ref) {
           ],
         ),
       if (hasIdentity)
+        GoRoute(
+          path: '/reminders',
+          builder: (_, _) => const ReminderSettingsScreen(),
+        ),
+      if (hasIdentity)
+        GoRoute(
+          path: '/reminder/:kind/:id',
+          builder: (_, state) {
+            final kind = state.pathParameters['kind'];
+            final id = state.pathParameters['id']!;
+            if (!RegExp(
+              r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+            ).hasMatch(id)) {
+              return const HomePage();
+            }
+            return switch (kind) {
+              'bill' => BillDetail(id),
+              'payable' || 'receivable' => DebtDetail(id),
+              _ => const HomePage(),
+            };
+          },
+        ),
+      if (hasIdentity)
         GoRoute(path: '/account', builder: (_, _) => const IdentityScreen()),
       if (hasIdentity)
         GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
@@ -120,7 +145,9 @@ class CakarApp extends ConsumerWidget {
           hidden: appearance?.hide ?? true,
           child: child!,
         );
-        return configured ? DeviceLockGate(child: content) : content;
+        return configured
+            ? ReminderLifecycle(child: DeviceLockGate(child: content))
+            : content;
       },
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
