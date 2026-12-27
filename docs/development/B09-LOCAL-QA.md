@@ -5,7 +5,7 @@ PO memilih `cakar_local`, Firebase Development, dan disk privat lokal untuk B09.
 | Cakupan | Hasil aktual |
 |---|---|
 | HTTPS origin | Proses Laravel sebelumnya memakai superuser. Origin tunnel kini menjalankan `bin/serve-local serve-https-origin` di 127.0.0.1:8001. Preflight memverifikasi PostgreSQL 17, `cakar_local.cakar`, dan `cakar_local_app` non-superuser. Smoke publik mengembalikan 200/200/401 dengan header yang diwajibkan. |
-| Firebase nyata pada HTTPS | Akun sintetis terverifikasi menghasilkan token yang mencapai Laravel. `GET /me` memberi 403 ketika profil belum tersedia, 403 setelah identitas dinonaktifkan, lalu 401 setelah akun Firebase sintetis dihapus. Pemeriksaan runtime memastikan profil lokal tidak terbentuk. Dev APK Android API 26 membuka login dari tunnel dan menangani kredensial yang ditolak. Provisioning dan cold restore akun Firebase yang sah lewat dev APK masih PARTIAL. |
+| Firebase nyata pada HTTPS | Dev APK API 26 lulus login, provisioning profil kosong, onboarding, cold restart dan penghapusan akun sintetis. API mengembalikan 202 untuk permintaan autentikasi ulang, 403 setelah permintaan, dan 401 setelah worker menghapus akun. Restart APK setelah permintaan tetap menampilkan layar masuk. |
 | Android alur tulis | Integrasi pada API 26 membuat dua dompet, mentransfer Rp 5.000 dengan biaya Rp 1.000, memverifikasi saldo asal Rp 94.000, membaca delta adjustment −Rp 4.000 dari server dan mengonfirmasi saldo Rp 90.000. Skenario lulus setelah harness menunggu dan mengisi dialog adjustment yang terlihat. |
 | Penghapusan akun pada Android | APK local debug reguler dengan flag purge lulus batal, konfirmasi dengan sandi dan pemulihan ke layar masuk setelah restart. Worker terpisah menghapus data dan foto privat pada `cakar_test` serta identitas di Auth Emulator. Token lama mendapat 401. |
 | Periode dan zona waktu | PostgreSQL lulus 1 tes dan 28 asersi untuk QA-15. Transaksi 31 Desember dan 1 Januari dipisahkan menurut tanggal efektif. Koreksi Desember memperbarui penutupan Desember dan saldo pembuka Januari. Default bulan mengikuti zona akun pada batas UTC. |
@@ -25,9 +25,12 @@ PO memilih `cakar_local`, Firebase Development, dan disk privat lokal untuk B09.
 |---|---|---|
 | local | `ff96b30b2bd29ca7184e86b88867668c62ff18f2c4150ff012c8831f7734ebc3` | `build/app/outputs/flutter-apk/app-local-debug.apk` |
 | dev | `0f8d0ffa3ab2faa9c3fd9a42017ef3e2742d58fffa3dd1b326d58b7772db21d6` | `build/app/outputs/flutter-apk/app-dev-debug.apk` |
+| dev QA purge | `1ae309713e0d8031b52a1baaf40251b74c2f89ac9614baea7afca1ca362f1f4f` | APK QA terpisah, 227.387.240 byte |
 
 Artefak debug lokal dibangun kembali tanpa fixture autentikasi setelah Flutter integration. Gate personal release masih terbuka untuk kriteria fungsional, aksesibilitas, visual, dan provisioning lokal yang belum memperoleh bukti penuh.
 
 ## Reproduksi QA penghapusan
 
 Dengan origin penerimaan sintetis pada port 19081 sesuai panduan backend B09, salin template emulator ke file sementara dan isi `API_BASE_URL` dengan `http://10.0.2.2:19081`. Bangun APK memakai `flutter build apk --debug --flavor local --dart-define=CAKAR_ACCOUNT_DELETION_ENABLED=true --dart-define-from-file=<konfigurasi-uji>`. Instal pada AVD API 26 yang khusus disiapkan untuk QA, lalu jalankan `python3 tool/qa_android_mvp.py <serial> <fixture-privat> --deletion`. Gunakan helper backend `mobile-deletion-smoke.php <fixture-privat> --already-accepted` untuk memverifikasi dan memproses job. SHA-256 APK debug purge `cee4c213fd3ff641f8ad20f46ab79d158ec702a347a5f26951ec1541ac168e56`, ukuran 207.186.620 byte.
+
+Untuk skenario dev, gunakan opsi `--flavor dev`, URL HTTPS yang diotorisasi, dan konfigurasi Firebase Development untuk Android `id.cakar.app.dev`. Aktifkan flag purge pada build QA dan gunakan `python3 tool/qa_android_mvp.py <serial> <fixture-privat> --dev-deletion`. Aktivasi purge origin QA dibatasi ke UID fixture. Verifikasi cleanup dengan helper backend sebelum menghapus fixture.
