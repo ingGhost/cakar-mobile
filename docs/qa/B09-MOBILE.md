@@ -4,8 +4,8 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 
 | ID | Status | Kriteria terkait | Verifikasi B09 |
 |---|---|---|---|
-| MQA-01 | DEFERRED | Q01–03, Q12 | Build APK normal local, instalasi baru dan upgrade, API 26 dan Android terbaru, koneksi ke cakar_local dengan Auth Emulator, offline dan retry. |
-| MQA-02 | DEFERRED | Q04–07, AUTH-04 | Flutter integration dan E2E dari splash sampai logout, onboarding sampai transaksi pertama, auth dev HTTPS bila tersedia, owner switch, revokasi dan gerbang. |
+| MQA-01 | PARTIAL | Q01–03, Q12 | Build APK normal local, instalasi baru dan upgrade, API 26 dan Android terbaru, koneksi ke cakar_local dengan Auth Emulator, offline dan retry. |
+| MQA-02 | PARTIAL | Q04–07, AUTH-04 | Flutter integration dan E2E dari splash sampai logout, onboarding sampai transaksi pertama, auth dev HTTPS bila tersedia, owner switch, revokasi dan gerbang. |
 | MQA-03 | DEFERRED | Q08–10, WAL-01–05 | Regresi mobile komprehensif tiap fitur MVP, ledger, pagination dan idempotensi pada jaringan buruk. Data sintetis finansial hanya pada target uji. |
 | MQA-04 | DEFERRED | Q11, UX-06 | Visual regression terang/gelap, ID/EN, skala teks, TalkBack, keyboard, ukuran target sentuh dan kontras. |
 | MQA-05 | DEFERRED | Q13, UXP-01–11 | Profil startup 20 peluncuran, hitungan request, scrolling dan memori. Investigasi ulang dua timeout API 37 dan peringatan penghentian opt-out Impeller. |
@@ -19,6 +19,8 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | B05-003 | DEFERRED | BIL-06 BIL-08 | M-61/63–65, QA-13. Verifikasi periode lama, perubahan serentak, konfirmasi seluruh sisa, pembatalan, unlink dan pemulihan jaringan pada APK. |
 | B06-001 | DEFERRED | REP-01 REP-02 | M-10 dan M-70. Periksa beranda normal, perubahan bulan, kondisi kosong, jaringan, negatif, scaling dan alur navigasi. |
 | B06-002 | DEFERRED | REP-03 REP-04 REP-05 | M-70–73. Uji perpindahan filter, grafik kosong dan aksesibilitas, drilldown posting dan rekonsiliasi pada APK. |
-| B07-001 | DEFERRED | UX-01 UX-02 UX-03 UX-04 UX-05 | M-08, M-10, M-30, M-80–85. Ukur Catat rutin, cek tema, terjemahan, nominal dan semantics, app switcher, PIN saat restart, reauth dan timeout pada APK. |
+| B07-001 | PARTIAL | UX-01 UX-02 UX-03 UX-04 UX-05 | M-08, M-10, M-30, M-80–85. Ukur Catat rutin, cek tema, terjemahan, nominal dan semantics, app switcher, PIN saat restart, reauth dan timeout pada APK. |
 | B07-002 | DEFERRED | REM-01 REM-02 REM-03 REM-04 | M-84. Uji izin ditolak/diperbolehkan, reboot, pergantian zona, beda akun, logout, notifikasi privat dan pembukaan data terautentikasi pada APK. |
 | B08-003 | DEFERRED | ADM-10–12, M-11, UI-QA-12/13 | Periksa publikasi, target dan expiry di APK, navigasi keyboard Console, dan korelasi audit dengan operasi aktual. |
+
+[Hasil APK reguler dan sisa kriteria](../development/B09-QUALITY-EVIDENCE.md). PARTIAL menandai bukti API 26 yang sudah ada dan pekerjaan yang masih terbuka.
