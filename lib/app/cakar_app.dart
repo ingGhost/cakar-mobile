@@ -1,3 +1,4 @@
+import '../features/transactions/presentation/history_screen.dart';
 import '../features/catalog/presentation/catalog_screen.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,11 @@ final _routerProvider = Provider<GoRouter>((ref) {
                 localDebug: environment.flavor == Flavor.local,
               ),
       ),
+      if (hasIdentity)
+        GoRoute(
+          path: '/transactions',
+          builder: (_, _) => const HistoryScreen(),
+        ),
       if (hasIdentity)
         GoRoute(path: '/catalog', builder: (_, _) => const CatalogScreen()),
       if (hasIdentity)

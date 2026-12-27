@@ -1,0 +1,430 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../design_system/cakar_icons.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../catalog/data/catalog_repository.dart';
+import '../../catalog/presentation/catalog_screen.dart';
+import '../../identity/presentation/identity_view_model.dart';
+import '../../wallets/data/wallet_repository.dart';
+import '../../wallets/presentation/wallet_view_model.dart';
+import '../data/transaction_repository.dart';
+import 'transaction_view_model.dart';
+
+DateTime businessToday() {
+  final clock = DateTime.now().toUtc().add(const Duration(hours: 7));
+  return DateTime(clock.year, clock.month, clock.day);
+}
+
+String dayKey(DateTime date) => date.toIso8601String().substring(0, 10);
+
+Future<CatalogItem?> pickCatalog(BuildContext context, CatalogKind kind) =>
+    Navigator.push<CatalogItem>(
+      context,
+      MaterialPageRoute(builder: (_) => CatalogScreen(pick: kind)),
+    );
+
+Future<Wallet?> pickWallet(
+  BuildContext context, {
+  bool includeArchived = false,
+}) => showModalBottomSheet<Wallet>(
+  context: context,
+  useSafeArea: true,
+  builder: (_) => _WalletPicker(includeArchived),
+);
+
+class _WalletPicker extends ConsumerStatefulWidget {
+  const _WalletPicker(this.archived);
+  final bool archived;
+  @override
+  ConsumerState<_WalletPicker> createState() => _WalletPickerState();
+}
+
+class _WalletPickerState extends ConsumerState<_WalletPicker> {
+  int page = 1;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final provider = walletListProvider((
+      includeArchived: widget.archived,
+      page: page,
+    ));
+    return SafeArea(
+      child: ref
+          .watch(provider)
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => Center(
+              child: TextButton(
+                onPressed: () => ref.invalidate(provider),
+                child: Text(s.retryIdentity),
+              ),
+            ),
+            data: (list) => ListView(
+              children: [
+                if (page > 1)
+                  TextButton(
+                    onPressed: () => setState(() => page--),
+                    child: Text(s.walletPrevious),
+                  ),
+                if (list.wallets.isEmpty) Center(child: Text(s.trxNeedWallet)),
+                for (final wallet in list.wallets)
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('wallet')),
+                    title: Text(wallet.name),
+                    subtitle: Text('Rp ${wallet.balance}'),
+                    onTap: () => Navigator.pop(context, wallet),
+                  ),
+                if (list.hasMore)
+                  TextButton(
+                    onPressed: () => setState(() => page++),
+                    child: Text(s.walletNext),
+                  ),
+              ],
+            ),
+          ),
+    );
+  }
+}
+
+class TransactionForm extends ConsumerStatefulWidget {
+  const TransactionForm({this.prior, this.cancel = false, super.key});
+  final Entry? prior;
+  final bool cancel;
+  @override
+  ConsumerState<TransactionForm> createState() => _TransactionFormState();
+}
+
+class _TransactionFormState extends ConsumerState<TransactionForm> {
+  late final amount = TextEditingController(text: widget.prior?.amount);
+  late final note = TextEditingController(text: widget.prior?.note);
+  late final place = TextEditingController(text: widget.prior?.merchantName);
+  late CatalogKind kind = widget.prior?.kind == 'income'
+      ? CatalogKind.income
+      : CatalogKind.expense;
+  late DateTime day = widget.prior == null
+      ? businessToday()
+      : DateTime.parse(widget.prior!.day);
+  late String? wallet = widget.prior?.wallet,
+      walletName = widget.prior?.walletName;
+  late String? merchant = widget.prior?.merchant;
+  late CatalogItem? category = widget.prior == null
+      ? null
+      : CatalogItem(
+          id: widget.prior!.category!,
+          name: widget.prior!.categoryName!,
+          kind: kind,
+          icon: widget.prior!.icon ?? 'tag',
+          archived: false,
+        );
+  bool busy = false;
+  String? error;
+  @override
+  void dispose() {
+    amount.dispose();
+    note.dispose();
+    place.dispose();
+    super.dispose();
+  }
+
+  Future<void> submit() async {
+    if (busy) return;
+    final s = AppLocalizations.of(context)!;
+    if (!widget.cancel) {
+      if (!RegExp(r'^[1-9][0-9]{0,18}$').hasMatch(amount.text)) {
+        setState(() => error = s.walletInvalidAmount);
+        return;
+      }
+      if (wallet == null || category == null) {
+        setState(() => error = s.walletRequired);
+        return;
+      }
+    }
+    final input = <String, Object?>{
+      if (!widget.cancel) ...{
+        'kind': kind.name,
+        'amount': amount.text,
+        'wallet_id': wallet,
+        'category_id': category!.id,
+        'effective_date': dayKey(day),
+        if (merchant == null && place.text.trim().isNotEmpty)
+          'merchant_name': place.text.trim()
+        else
+          'merchant_id': merchant,
+        'note': note.text.trim().isEmpty ? null : note.text.trim(),
+      },
+    };
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final repository = await ref.read(transactionRepositoryProvider.future);
+      if (!mounted) return;
+      Future<Entry> send(String? proof) => repository.write(
+        input,
+        prior: widget.prior,
+        cancel: widget.cancel,
+        confirmation: proof,
+      );
+      try {
+        await send(null);
+      } on DioException catch (e) {
+        final body = e.response?.data;
+        if (body is! Map ||
+            body['code'] != 'NEGATIVE_BALANCE_CONFIRMATION_REQUIRED' ||
+            body['confirmation_token'] is! String) {
+          rethrow;
+        }
+        if (!mounted) return;
+        final accept = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            content: Text(s.walletNegativeWarning),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(s.cancelDeletion),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(s.trxConfirm),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || accept != true) return;
+        await send(body['confirmation_token'] as String);
+      }
+      if (!mounted) return;
+      ref.invalidate(walletListProvider);
+      ref.invalidate(walletDetailProvider);
+      ref.invalidate(suggestionsProvider);
+      Navigator.pop(context, true);
+    } catch (e) {
+      final data = e is DioException ? e.response?.data : null;
+      if (mounted) {
+        setState(
+          () => error = switch (data is Map ? data['code'] : null) {
+            'REVISION_CONFLICT' => s.trxChanged,
+            'SOURCE_CORRECTION_REQUIRED' => s.trxSource,
+            _ => s.trxFailed,
+          },
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  void usePlace(CatalogItem? result) => setState(() {
+    merchant = result?.id;
+    place.text = result?.name ?? '';
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    if (ref.watch(identityViewModelProvider).asData?.value.stage !=
+        IdentityStage.profile) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    ref.watch(transactionRepositoryProvider);
+    final suggestions = widget.cancel
+        ? null
+        : ref.watch(suggestionsProvider(kind)).asData?.value;
+    if (wallet == null && suggestions?.walletId != null) {
+      final last = ref
+          .watch(walletDetailProvider(suggestions!.walletId!))
+          .asData
+          ?.value
+          .wallet;
+      if (last != null && !last.archived) {
+        wallet = last.id;
+        walletName = last.name;
+      }
+    }
+    return PopScope(
+      canPop: !busy,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.cancel
+                ? s.trxDelete
+                : widget.prior == null
+                ? s.trxNew
+                : s.catalogEdit,
+          ),
+        ),
+        body: SafeArea(
+          child: AbsorbPointer(
+            absorbing: busy,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (widget.cancel) ...[
+                  Text(s.trxCancelAsk),
+                  Text(
+                    '${widget.prior!.day} · ${widget.prior!.categoryName} · Rp ${widget.prior!.amount}',
+                  ),
+                ] else ...[
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final k in [CatalogKind.expense, CatalogKind.income])
+                        ChoiceChip(
+                          label: Text(k.label(s)),
+                          avatar: Icon(CakarIcons.resolve(k.symbol)),
+                          selected: kind == k,
+                          onSelected: (_) {
+                            if (k != kind) {
+                              setState(() {
+                                kind = k;
+                                category = null;
+                              });
+                            }
+                          },
+                        ),
+                    ],
+                  ),
+                  TextField(
+                    controller: amount,
+                    keyboardType: TextInputType.number,
+                    maxLength: 19,
+                    decoration: InputDecoration(
+                      labelText: s.trxAmount,
+                      prefixText: 'Rp ',
+                      counterText: '',
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('wallet')),
+                    title: Text(walletName ?? s.trxWallet),
+                    onTap: () async {
+                      final selected = await pickWallet(context);
+                      if (selected != null && mounted) {
+                        setState(() {
+                          wallet = selected.id;
+                          walletName = selected.name;
+                        });
+                      }
+                    },
+                  ),
+                  ListTile(
+                    leading: Icon(
+                      CakarIcons.resolve(
+                        category?.icon ?? 'tag',
+                        fallback: CakarIconFallback.category,
+                      ),
+                    ),
+                    title: Text(category?.name ?? s.trxCategory),
+                    onTap: () async {
+                      final selected = await pickCatalog(context, kind);
+                      if (selected != null && mounted) {
+                        setState(() => category = selected);
+                      }
+                    },
+                  ),
+                  if (suggestions != null)
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        for (final c in suggestions.categories)
+                          ActionChip(
+                            avatar: Icon(
+                              CakarIcons.resolve(
+                                c.icon,
+                                fallback: CakarIconFallback.category,
+                              ),
+                            ),
+                            label: Text(c.name),
+                            onPressed: () => setState(() => category = c),
+                          ),
+                      ],
+                    ),
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('calendar-days')),
+                    title: Text(dayKey(day)),
+                    subtitle: Text(s.trxDay),
+                    onTap: () async {
+                      final next = await showDatePicker(
+                        context: context,
+                        initialDate: day,
+                        firstDate: DateTime(1),
+                        lastDate: businessToday(),
+                      );
+                      if (next != null && mounted) setState(() => day = next);
+                    },
+                  ),
+                  ExpansionTile(
+                    title: Text(s.trxOptional),
+                    initiallyExpanded: widget.prior != null,
+                    children: [
+                      TextField(
+                        controller: place,
+                        maxLength: 200,
+                        onChanged: (_) => merchant = null,
+                        decoration: InputDecoration(
+                          labelText: s.trxPlace,
+                          suffixIcon: IconButton(
+                            tooltip: s.catalogPlace,
+                            icon: Icon(CakarIcons.resolve('store')),
+                            onPressed: () async {
+                              final picked = await pickCatalog(
+                                context,
+                                CatalogKind.merchant,
+                              );
+                              if (mounted && picked != null) usePlace(picked);
+                            },
+                          ),
+                        ),
+                      ),
+                      if (suggestions != null)
+                        Wrap(
+                          spacing: 6,
+                          children: [
+                            for (final item in suggestions.places)
+                              ActionChip(
+                                avatar: Icon(CakarIcons.resolve('store')),
+                                label: Text(item.name),
+                                onPressed: () => usePlace(item),
+                              ),
+                          ],
+                        ),
+                      TextField(
+                        controller: note,
+                        maxLength: 2000,
+                        maxLines: 3,
+                        decoration: InputDecoration(labelText: s.trxNote),
+                      ),
+                    ],
+                  ),
+                ],
+                if (error != null)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: busy ? null : submit,
+                  icon: Icon(
+                    CakarIcons.resolve(widget.cancel ? 'undo-2' : 'check'),
+                  ),
+                  label: Text(widget.cancel ? s.trxDelete : s.walletSave),
+                ),
+                if (busy) const LinearProgressIndicator(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

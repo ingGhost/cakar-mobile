@@ -8,6 +8,10 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 
 ## Snapshot saat ini
 
+OpenAPI 1.0.2. Tambahan opsional label, linked, voided dan total terfilter lintas halaman transaksi. SHA-256 `0ef8307f8afa3d47047f3b89ac833cd08fc38d2e9af962ebdb0f9db0b21a309f`. Sumber backend `2467bf25b04b27ea3e4dbbedfea10c45004f1825`.
+
+## Snapshot sebelumnya
+
 OpenAPI 1.0.1 menambahkan parameter opsional q pada GET /categories untuk pencarian M-23 lintas halaman. SHA-256 `2fc83f1a360de87e82189d05c14619f607c7c9b69766f1f62a1652ffc7dfeba0`. Sumber backend `ded9e6396af819c31df7f5a6f6f516c494543bcd`.
 
 ## Snapshot awal v1
