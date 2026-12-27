@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/data/catalog_repository.dart';
@@ -384,8 +385,12 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
                 child: Wrap(
                   spacing: 20,
                   children: [
-                    Text('${s.catalogIncome}  Rp ${first!.income}'),
-                    Text('${s.catalogExpense}  Rp ${first.expense}'),
+                    Text(
+                      '${s.catalogIncome}  ${BalanceVisibility.amount(context, first!.income)}',
+                    ),
+                    Text(
+                      '${s.catalogExpense}  ${BalanceVisibility.amount(context, first.expense)}',
+                    ),
                   ],
                 ),
               ),

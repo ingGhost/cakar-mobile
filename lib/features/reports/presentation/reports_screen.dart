@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -149,8 +150,12 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                           group.month,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        Text('${s.catalogExpense} · Rp $total'),
-                        if (total == BigInt.zero) Text(s.reportNoExpense),
+                        Text(
+                          '${s.catalogExpense} · ${BalanceVisibility.amount(context, total.toString())}',
+                        ),
+                        if (total == BigInt.zero &&
+                            !BalanceVisibility.isHidden(context))
+                          Text(s.reportNoExpense),
                       ],
                     ),
                   );
@@ -170,7 +175,9 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 4,
                       children: [
-                        Text('Rp ${row.amount} · $percent%'),
+                        Text(
+                          '${BalanceVisibility.amount(context, row.amount)}${BalanceVisibility.isHidden(context) ? '' : ' · $percent%'}',
+                        ),
                         _Bar(row.amount, scale),
                       ],
                     ),
@@ -215,9 +222,13 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 4,
                       children: [
-                        Text('${s.catalogIncome} · Rp ${row.income}'),
+                        Text(
+                          '${s.catalogIncome} · ${BalanceVisibility.amount(context, row.income)}',
+                        ),
                         _Bar(row.income, scale),
-                        Text('${s.catalogExpense} · Rp ${row.expense}'),
+                        Text(
+                          '${s.catalogExpense} · ${BalanceVisibility.amount(context, row.expense)}',
+                        ),
                         _Bar(row.expense, scale, expense: true),
                       ],
                     ),
@@ -265,7 +276,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
   Widget _money(String label, String value) => ListTile(
     contentPadding: EdgeInsets.zero,
     title: Text(label),
-    subtitle: Text('Rp $value'),
+    subtitle: Text(BalanceVisibility.amount(context, value)),
   );
 }
 
@@ -308,7 +319,7 @@ class _CategoryDetailState extends ConsumerState<_CategoryDetail> {
                 itemBuilder: (context, i) {
                   if (i == 0) {
                     return Text(
-                      '${widget.month} · ${s.catalogExpense} Rp ${data.totals.firstOrNull?.amount ?? '0'}',
+                      '${widget.month} · ${s.catalogExpense} ${BalanceVisibility.amount(context, data.totals.firstOrNull?.amount ?? '0')}',
                     );
                   }
                   if (i > data.postings.length) {
@@ -331,7 +342,7 @@ class _CategoryDetailState extends ConsumerState<_CategoryDetail> {
                   final row = data.postings[i - 1];
                   return ListTile(
                     key: ValueKey(row.id),
-                    title: Text('Rp ${row.amount}'),
+                    title: Text(BalanceVisibility.amount(context, row.amount)),
                     subtitle: Text(
                       row.reversal
                           ? '${row.date} · ${s.walletReversal}'
@@ -353,12 +364,14 @@ class _Bar extends StatelessWidget {
   final bool expense;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: LinearProgressIndicator(
-      value: barFraction(amount, scale),
-      color: expense ? Theme.of(context).colorScheme.tertiary : null,
-    ),
-  );
+  Widget build(BuildContext context) => BalanceVisibility.isHidden(context)
+      ? const SizedBox.shrink()
+      : ExcludeSemantics(
+          child: LinearProgressIndicator(
+            value: barFraction(amount, scale),
+            color: expense ? Theme.of(context).colorScheme.tertiary : null,
+          ),
+        );
 }
 
 class _Retry extends StatelessWidget {

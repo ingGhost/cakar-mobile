@@ -74,7 +74,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('IDR 18446744073709551614'), findsOneWidget);
+      expect(find.text('Rp 18.446.744.073.709.551.614'), findsOneWidget);
       expect(find.text('Dana'), findsNothing);
       await tester.tap(find.byType(SwitchListTile));
       await tester.pumpAndSettle();
@@ -83,7 +83,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Riwayat mutasi terakhir'), findsOneWidget);
       expect(find.text('Aktifkan kembali'), findsOneWidget);
-      expect(find.text('IDR 9223372036854775807'), findsNWidgets(2));
+      expect(find.text('Rp 9.223.372.036.854.775.807'), findsOneWidget);
+      expect(find.text('IDR 9223372036854775807'), findsOneWidget);
     },
   );
 
@@ -181,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
     nextPage.complete((wallets: <Wallet>[], total: '777', hasMore: true));
     await tester.pumpAndSettle();
-    expect(find.text('IDR 22'), findsOneWidget);
+    expect(find.text('Rp 22'), findsOneWidget);
     expect(find.text('Load more wallets'), findsNothing);
     await tester.drag(find.byType(ListView), const Offset(0, 380));
     await tester.pumpAndSettle();

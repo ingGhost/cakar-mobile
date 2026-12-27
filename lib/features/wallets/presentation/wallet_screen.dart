@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -140,7 +141,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Text(
-                  'IDR ${first.value!.total}',
+                  BalanceVisibility.amount(context, first.value!.total),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 SwitchListTile(
@@ -190,7 +191,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             ),
             title: Text(wallet.name),
             subtitle: Text(
-              '${_type(strings, wallet.type)} · IDR ${wallet.balance}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
+              '${_type(strings, wallet.type)} · ${BalanceVisibility.amount(context, wallet.balance)}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
             ),
             trailing: IconButton(
               key: ValueKey('wallet-open-${wallet.id}'),
@@ -234,7 +235,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
               ),
               Text(wallet.name, style: Theme.of(context).textTheme.titleLarge),
               Text(
-                'IDR ${wallet.balance}',
+                BalanceVisibility.amount(context, wallet.balance),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               Text('${strings.walletOpeningDate}: ${wallet.openingDate}'),

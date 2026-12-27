@@ -1,0 +1,65 @@
+import 'package:cakar/app/navigation/home_shell.dart';
+import 'package:cakar/l10n/generated/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('Home shell provides direct tabs and a central action sheet', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        ShellRoute(
+          builder: (_, state, child) =>
+              HomeShell(path: state.uri.path, body: child),
+          routes: [
+            for (final path in ['home', 'transactions', 'bills', 'more'])
+              GoRoute(
+                path: '/$path',
+                builder: (_, _) => Scaffold(body: Text('Page $path')),
+              ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bills'));
+    await tester.pumpAndSettle();
+    expect(find.text('Page bills'), findsOneWidget);
+    await tester.tap(find.text('Record'));
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Expense',
+      'Income',
+      'Transfer',
+      'Payables',
+      'Receivables',
+      'Add bill',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
+    Navigator.of(
+      tester.element(find.text('Expense')),
+      rootNavigator: true,
+    ).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Page more'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

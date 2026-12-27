@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -144,7 +145,7 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
                             ),
                             title: Text(loan.party),
                             subtitle: Text(
-                              '${s.debtRemaining} Rp ${loan.remaining}\n${loanLabel(s, loan.status)}${loan.overdue ? ' · ${s.debtOverdue}' : ''}${loan.due == null ? '' : ' · ${loan.due}'}',
+                              '${s.debtRemaining} ${BalanceVisibility.amount(context, loan.remaining)}\n${loanLabel(s, loan.status)}${loan.overdue ? ' · ${s.debtOverdue}' : ''}${loan.due == null ? '' : ' · ${loan.due}'}',
                             ),
                             onTap: () => open(loan.id),
                           ),
@@ -255,10 +256,12 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                         children: [
                           Text(s.debtRemaining),
                           Text(
-                            'Rp ${loan.remaining}',
+                            BalanceVisibility.amount(context, loan.remaining),
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          Text('${s.debtPrincipal} Rp ${loan.principal}'),
+                          Text(
+                            '${s.debtPrincipal} ${BalanceVisibility.amount(context, loan.principal)}',
+                          ),
                           Text('${s.debtPaid} Rp ${loan.paid}'),
                           if (loan.due != null)
                             Text('${s.debtDue} ${loan.due}'),
@@ -317,7 +320,9 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                     title: Text(
                       loan.origin == 'new' ? s.debtNew : s.debtExisting,
                     ),
-                    subtitle: Text('${loan.date} · Rp ${loan.principal}'),
+                    subtitle: Text(
+                      '${loan.date} · ${BalanceVisibility.amount(context, loan.principal)}',
+                    ),
                   ),
                   Text(
                     s.debtHistory,

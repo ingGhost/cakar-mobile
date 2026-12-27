@@ -1,3 +1,8 @@
+import 'navigation/home_shell.dart';
+import '../design_system/balance_visibility.dart';
+import '../features/settings/presentation/appearance_view_model.dart';
+import '../features/settings/presentation/device_lock_gate.dart';
+import '../features/settings/presentation/settings_screen.dart';
 import '../features/reports/presentation/reports_screen.dart';
 import '../features/bills/presentation/bill_screen.dart';
 import '../features/debts/presentation/debt_screen.dart';
@@ -31,14 +36,15 @@ final _routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     refreshListenable: refresh,
     redirect: (_, route) {
-      if (route.uri.path == '/') return null;
-      if (!hasIdentity) return '/';
+      if (!hasIdentity) return route.uri.path == '/' ? null : '/';
       final identity = ref.read(identityViewModelProvider);
       if (identity.isLoading &&
           identity.value?.stage == IdentityStage.profile) {
         return null;
       }
-      return identity.asData?.value.stage == IdentityStage.profile ? null : '/';
+      final profile = identity.asData?.value.stage == IdentityStage.profile;
+      if (route.uri.path == '/') return profile ? '/home' : null;
+      return profile ? null : '/';
     },
     routes: [
       GoRoute(
@@ -65,12 +71,23 @@ final _routerProvider = Provider<GoRouter>((ref) {
           },
         ),
       if (hasIdentity)
-        GoRoute(path: '/bills', builder: (_, _) => const BillScreen()),
-      if (hasIdentity)
-        GoRoute(
-          path: '/transactions',
-          builder: (_, _) => const HistoryScreen(),
+        ShellRoute(
+          builder: (_, state, child) =>
+              HomeShell(path: state.uri.path, body: child),
+          routes: [
+            GoRoute(path: '/home', builder: (_, _) => const HomePage()),
+            GoRoute(
+              path: '/transactions',
+              builder: (_, _) => const HistoryScreen(),
+            ),
+            GoRoute(path: '/bills', builder: (_, _) => const BillScreen()),
+            GoRoute(path: '/more', builder: (_, _) => const MorePage()),
+          ],
         ),
+      if (hasIdentity)
+        GoRoute(path: '/account', builder: (_, _) => const IdentityScreen()),
+      if (hasIdentity)
+        GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       if (hasIdentity)
         GoRoute(path: '/debts', builder: (_, _) => const DebtScreen()),
       if (hasIdentity)
@@ -88,13 +105,30 @@ class CakarApp extends ConsumerWidget {
   const CakarApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    theme: CakarTheme.light,
-    darkTheme: CakarTheme.dark,
-    debugShowCheckedModeBanner: false,
-    routerConfig: ref.watch(_routerProvider),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final configured = identityConfigured(ref.watch(environmentProvider));
+    final appearance = ref.watch(appearanceProvider).asData?.value;
+    return MaterialApp.router(
+      locale: appearance?.locale == null ? null : Locale(appearance!.locale!),
+      themeMode: switch (appearance?.theme) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
+      builder: (_, child) {
+        final content = BalanceVisibility(
+          hidden: appearance?.hide ?? true,
+          child: child!,
+        );
+        return configured ? DeviceLockGate(child: content) : content;
+      },
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: CakarTheme.light,
+      darkTheme: CakarTheme.dark,
+      debugShowCheckedModeBanner: false,
+      routerConfig: ref.watch(_routerProvider),
+    );
+  }
 }
