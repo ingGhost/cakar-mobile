@@ -8,12 +8,15 @@ import time
 import xml.etree.ElementTree as xml
 from pathlib import Path
 
-package = 'id.cakar.app.local'
 serial, fixture_path, *options = sys.argv[1:]
+dev_deletion = options == ['--dev-deletion']
+package = 'id.cakar.app.dev' if dev_deletion else 'id.cakar.app.local'
 fixture = json.loads(Path(fixture_path).read_text())
 email = fixture['CAKAR_TEST_EMAIL']
 if not re.fullmatch(r'emulator-\d+', serial) or not email.endswith('@example.invalid'):
     raise SystemExit('Use an isolated emulator and a synthetic account.')
+if dev_deletion and not re.fullmatch(r'cakar-b09-[a-f0-9-]+@example\.invalid', email):
+    raise SystemExit('Use the isolated HTTPS QA identity.')
 
 def adb(*arguments, input_bytes=None):
     return subprocess.run(['adb', '-s', serial, *arguments], input=input_bytes,
@@ -60,6 +63,11 @@ def login():
         back()
         time.sleep(.4)
     choose('Sign in', 'Masuk')
+    if dev_deletion:
+        ready = wait('Do this later', 'Lakukan nanti', 'Home', 'Beranda')
+        if any(label in labels(ready) for label in ('Do this later', 'Lakukan nanti')):
+            tap(ready)
+            print('PASS dev APK completes first-session onboarding', flush=True)
     wait('Home', 'Beranda')
 
 def more(*expected):
@@ -111,8 +119,13 @@ if options == ['--announcement']:
     print('PASS APK displays a targeted announcement in the account language', flush=True)
     raise SystemExit()
 
-if options == ['--deletion']:
+if options in (['--deletion'], ['--dev-deletion']):
     login()
+    if dev_deletion:
+        adb('shell', 'am', 'force-stop', package)
+        adb('shell', 'am', 'start', '-W', '-n', package + '/id.cakar.app.MainActivity')
+        wait('Home', 'Beranda')
+        print('PASS dev APK restores a Firebase session over HTTPS', flush=True)
     more('My profile', 'Profil saya')
     choose('Delete account', 'Hapus akun')
     choose('Cancel', 'Batal')
