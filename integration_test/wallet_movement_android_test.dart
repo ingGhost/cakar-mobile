@@ -105,11 +105,26 @@ void main() {
       await waitFor(tester, adjust);
       await tester.tap(adjust);
       await waitFor(tester, fields);
-      await tester.enterText(fields.at(0), '90000');
-      await tester.enterText(fields.at(1), '2026-01-02');
-      await tester.enterText(fields.at(2), 'Synthetic balance recount');
+      await tester.pumpAndSettle();
+      final adjustmentFields = find.descendant(
+        of: find.widgetWithText(AlertDialog, s.walletAdjustment),
+        matching: find.byType(TextFormField),
+      );
+      expect(adjustmentFields, findsNWidgets(3));
+      for (final (index, value) in [
+        (0, '90000'),
+        (1, '2026-01-02'),
+        (2, 'Synthetic balance recount'),
+      ]) {
+        final field = adjustmentFields.at(index);
+        await tester.ensureVisible(field);
+        await tester.enterText(field, value);
+        await tester.pump();
+      }
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await tester.ensureVisible(review);
-      await tester.tap(review);
+      await tester.tap(review.hitTestable());
       await waitFor(tester, confirm);
       final delta = find.text('${s.walletDelta}: IDR -4000');
       await tester.ensureVisible(delta);

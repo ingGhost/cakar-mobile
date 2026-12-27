@@ -162,6 +162,10 @@ Restore PostgreSQL 17 dari cakar_test lulus rekonsiliasi dan isolasi. Smoke HTTP
 
 Skenario lintas fitur lulus pada PostgreSQL native dan tampilan APK API 26. Restore bukti privat lokal dan purge pengguna sintetis lulus. Sebelas rute Console merender memakai role uji. APK API 26 memulihkan preferensi Indonesia/gelap/sembunyikan saldo dan membaca pengumuman privat bertarget. Tunnel HTTPS lulus smoke, tetapi terhubung ke cakar_local dengan role superuser dan belum memenuhi syarat uji login. R2 DEFERRED. Lihat [checklist dan defect QA MVP](B09-MVP-REVIEW.md).
 
+## B09 · Verifikasi lokal dan HTTPS
+
+Tunnel lokal memakai cakar_local_app non-superuser. Dev APK membuka login, token Firebase sintetis terverifikasi lewat HTTPS, dan akses ditolak setelah identitas dinonaktifkan dan dihapus. Pengujian tulis Android membuka dompet, transfer dan adjustment. Chrome membuka 11 modul Console uji setelah MFA. QA batas tahun dan koreksi historis lulus. Baca [bukti terbaru dan gate lokal](B09-LOCAL-QA.md).
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
