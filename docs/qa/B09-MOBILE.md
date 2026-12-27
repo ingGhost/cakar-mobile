@@ -14,3 +14,4 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | B03-003 | DEFERRED | TRX-06 | M-21–25, QA-26a. Kamera dan galeri, hapus salinan cache, preview, kehilangan koneksi, proses mati dan retry, ganti dan hapus, review visual CR-001, uji R2 privat berizin. |
 | B04-001 | DEFERRED | DEB-01 DEB-03 | M-50–52, MF-07. Cek pinjaman baru dan lama, dua jenis, status, tanggal, konfirmasi kas negatif, pemuatan detail dan presisi IDR. |
 | B04-002 | DEFERRED | DEB-02 DEB-04 | M-51–53, QA-07/08. Verifikasi bunga masuk dan biaya keluar, pelunasan, dompet negatif, koreksi dan pembatalan, status setelah refresh. |
+| B05-001 | DEFERRED | BIL-01 BIL-02 BIL-03 BIL-05 BIL-09 | M-60–65. Pilih bulan, tempo pendek, tunggakan dan progres. Cek 180 periode, input bertahap, performa dan sinkronisasi setelah pergantian bulan. |

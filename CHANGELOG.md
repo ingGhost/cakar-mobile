@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B05-001. Jadwal dan checklist tagihan per bulan.
+
 - B04-002. Cicilan dan pelunasan, koreksi dan reversal.
 
 - B04-001. Pokok utang dan piutang, status dan histori.

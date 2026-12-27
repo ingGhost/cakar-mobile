@@ -1,3 +1,4 @@
+import '../features/bills/presentation/bill_screen.dart';
 import '../features/debts/presentation/debt_screen.dart';
 import '../features/transactions/presentation/history_screen.dart';
 import '../features/catalog/presentation/catalog_screen.dart';
@@ -47,6 +48,8 @@ final _routerProvider = Provider<GoRouter>((ref) {
                 localDebug: environment.flavor == Flavor.local,
               ),
       ),
+      if (hasIdentity)
+        GoRoute(path: '/bills', builder: (_, _) => const BillScreen()),
       if (hasIdentity)
         GoRoute(
           path: '/transactions',
