@@ -7,6 +7,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/debt_repository.dart';
 import 'debt_form.dart';
+import 'payment_form.dart';
 import 'debt_view_model.dart';
 
 String loanLabel(AppLocalizations s, String value) => switch (value) {
@@ -265,6 +266,51 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                       ),
                     ),
                   ),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      if (loan.status != 'settled')
+                        FilledButton.icon(
+                          onPressed: () => Navigator.push<void>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PaymentForm(loan),
+                            ),
+                          ),
+                          icon: Icon(CakarIcons.resolve('hand-coins')),
+                          label: Text(
+                            loan.kind == 'payable' ? s.debtPay : s.debtCollect,
+                          ),
+                        ),
+                      TextButton.icon(
+                        onPressed: () => Navigator.push<Loan>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DebtForm(loan.kind, prior: loan),
+                          ),
+                        ),
+                        icon: Icon(CakarIcons.resolve('pencil')),
+                        label: Text(s.catalogEdit),
+                      ),
+                      if (loan.paid == '0')
+                        TextButton.icon(
+                          onPressed: () async {
+                            final removed = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PaymentForm(loan, cancelLoan: true),
+                              ),
+                            );
+                            if (context.mounted && removed == true) {
+                              Navigator.pop(context);
+                            }
+                          },
+                          icon: Icon(CakarIcons.resolve('undo-2')),
+                          label: Text(s.debtCancel),
+                        ),
+                    ],
+                  ),
                   if (loan.note != null) Text(loan.note!),
                   ListTile(
                     leading: Icon(CakarIcons.resolve(loanIcon(loan.kind))),
@@ -288,6 +334,17 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                             for (final item in list.rows)
                               ListTile(
                                 leading: Icon(CakarIcons.resolve('coins')),
+                                trailing: Icon(
+                                  CakarIcons.resolve('pencil'),
+                                  semanticLabel: s.catalogEdit,
+                                ),
+                                onTap: () => Navigator.push<void>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        PaymentForm(loan, prior: item),
+                                  ),
+                                ),
                                 title: Text('Rp ${item.principal}'),
                                 subtitle: Text(
                                   '${item.date} · ${s.debtFee} Rp ${item.fee}',

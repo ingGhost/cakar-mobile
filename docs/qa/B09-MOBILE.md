@@ -13,3 +13,4 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | B03-002 | DEFERRED | TRX-01 TRX-02 TRX-03 TRX-04 TRX-05 | AUTH-04, M-20–25. Uji alur pertama, filter, jumlah besar, pemutusan koneksi, pergantian akun dan koreksi lintas periode pada APK. |
 | B03-003 | DEFERRED | TRX-06 | M-21–25, QA-26a. Kamera dan galeri, hapus salinan cache, preview, kehilangan koneksi, proses mati dan retry, ganti dan hapus, review visual CR-001, uji R2 privat berizin. |
 | B04-001 | DEFERRED | DEB-01 DEB-03 | M-50–52, MF-07. Cek pinjaman baru dan lama, dua jenis, status, tanggal, konfirmasi kas negatif, pemuatan detail dan presisi IDR. |
+| B04-002 | DEFERRED | DEB-02 DEB-04 | M-51–53, QA-07/08. Verifikasi bunga masuk dan biaya keluar, pelunasan, dompet negatif, koreksi dan pembatalan, status setelah refresh. |

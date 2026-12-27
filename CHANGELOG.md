@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B04-002. Cicilan dan pelunasan, koreksi dan reversal.
+
 - B04-001. Pokok utang dan piutang, status dan histori.
 
 - B03-003. Bukti privat dan retry terpisah.
