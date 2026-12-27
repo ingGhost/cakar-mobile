@@ -8,6 +8,10 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 
 ## Snapshot saat ini
 
+OpenAPI 1.0.11. GET /announcements memakai sesi mobile dan hanya menampilkan pengumuman aktif sesuai target. SHA-256 `3924049dbdf1296b79b9c60e59c6ac7651387806377357a4ea710a59cde527c9`. Sumber backend `f85fdea21af1abdcb164079aa2a058ddde724eaf`.
+
+## Snapshot sebelumnya
+
 OpenAPI 1.0.10. Preferensi menyertakan offset jatuh tempo dan proyeksi opsional dengan zona serta target terbatas. SHA-256 `cc419c9d14cd587903775ee6997b314483e5f35e7a920948dd25cda8aa44a082`. Sumber backend `3f8384c4f2d804f125bbd1a153eba4ef3f48c018`.
 
 ## Snapshot sebelumnya

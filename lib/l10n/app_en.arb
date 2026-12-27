@@ -342,5 +342,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "announcementTitle": "Announcements",
+  "announcementRetry": "Retry announcements",
+  "announcementEmpty": "No active announcements."
 }

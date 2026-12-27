@@ -146,6 +146,10 @@ Backend lulus uji dashboard, MFA dan isolasi 5 tes / 73 assertion di cakar_test.
 
 Filter akun/paket, status, provisioning identitas terverifikasi, reset dan permintaan purge lulus pada fixture cakar_test. Aksi keuangan Console mengikuti perintah domain, termasuk pembatalan cicilan tertaut. PHPUnit 35/369, PostgreSQL 45/1.134, Console 6/90, purge 2/47. Firebase nyata, aktivasi role LOGIN lokal dan tinjauan keyboard belum dijalankan. Kode mobile dan kontrak API tetap sama.
 
+## B08-003 · Pengumuman, audit dan operasional
+
+Implementasi pengumuman bertarget, audit baca-saja dan telemetri antrean tersedia. Verifikasi scope, draf, publikasi, kedaluwarsa, revisi dan ACL menggunakan fixture cakar_test. PHPUnit 35/369, regresi PostgreSQL 46/1.152, Console PostgreSQL 7/95, Flutter analyze bersih dan 44 unit/widget lulus. OpenAPI 1.0.11 valid (70 operasi, 5 contoh). Migrasi 56 dan grant B08 hanya diterapkan di cakar_test. QA perangkat dan review Console interaktif mengikuti B09.
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
