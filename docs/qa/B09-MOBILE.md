@@ -21,7 +21,7 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | B06-002 | DEFERRED | REP-03 REP-04 REP-05 | M-70–73. Uji perpindahan filter, grafik kosong dan aksesibilitas, drilldown posting dan rekonsiliasi pada APK. |
 | B07-001 | PARTIAL | UX-01 UX-02 UX-03 UX-04 UX-05 | M-08, M-10, M-30, M-80–85. Ukur Catat rutin, cek tema, terjemahan, nominal dan semantics, app switcher, PIN saat restart, reauth dan timeout pada APK. |
 | B07-002 | DEFERRED | REM-01 REM-02 REM-03 REM-04 | M-84. Uji izin ditolak/diperbolehkan, reboot, pergantian zona, beda akun, logout, notifikasi privat dan pembukaan data terautentikasi pada APK. |
-| B08-003 | DEFERRED | ADM-10–12, M-11, UI-QA-12/13 | Periksa publikasi, target dan expiry di APK, navigasi keyboard Console, dan korelasi audit dengan operasi aktual. |
+| B08-003 | PARTIAL | ADM-10–12, M-11, UI-QA-12/13 | Periksa publikasi, target dan expiry di APK, navigasi keyboard Console, dan korelasi audit dengan operasi aktual. |
 
 [Hasil APK reguler dan sisa kriteria](../development/B09-QUALITY-EVIDENCE.md). PARTIAL menandai bukti API 26 yang sudah ada dan pekerjaan yang masih terbuka.
 

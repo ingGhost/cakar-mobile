@@ -81,6 +81,36 @@ if options == ['--history-pages']:
     print('PASS APK loads the next history page and reaches its anchor', flush=True)
     raise SystemExit()
 
+if options == ['--appearance']:
+    login()
+    more('Settings', 'Pengaturan')
+    choose('Theme', 'Tema')
+    choose('Dark', 'Gelap')
+    choose('Hide summary amounts', 'Sembunyikan nominal ringkasan')
+    choose('Language', 'Bahasa')
+    choose('Bahasa Indonesia')
+    wait('Pengaturan')
+    adb('shell', 'am', 'force-stop', package)
+    adb('shell', 'am', 'start', '-W', '-n', package + '/id.cakar.app.MainActivity')
+    wait('Beranda')
+    choose('Tagihan')
+    wait('QA Installment · 1/6')
+    visible = [value for node in nodes() for value in labels(node)]
+    assert any('Disembunyikan' in value for value in visible)
+    assert not any('Rp 150.000' in value for value in visible)
+    more('Pengaturan')
+    wait('Gelap')
+    print('PASS APK restores Indonesian, dark preference and hidden amounts after restart', flush=True)
+    raise SystemExit()
+
+if options == ['--announcement']:
+    adb('shell', 'am', 'force-stop', package)
+    adb('shell', 'am', 'start', '-W', '-n', package + '/id.cakar.app.MainActivity')
+    choose('Announcements', 'Pengumuman')
+    wait('Private notice for the test account.', 'Pesan privat untuk akun uji.')
+    print('PASS APK displays a targeted announcement in the account language', flush=True)
+    raise SystemExit()
+
 login()
 more('Wallets', 'Dompet')
 wait('QA Source')
