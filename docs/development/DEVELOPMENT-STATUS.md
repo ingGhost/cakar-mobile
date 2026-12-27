@@ -152,11 +152,11 @@ Implementasi pengumuman bertarget, audit baca-saja dan telemetri antrean tersedi
 
 ## B09 · QA dan hardening
 
-B08-003 terintegrasi melalui backend #20 `ae19b85` dan mobile #19 `fddc16d`. B09 dimulai dari kedua merge tersebut. APK local reguler lulus alur login, pemulihan sesi, timeout/retry dan kunci aplikasi di API 26. Regresi PostgreSQL dan restore terisolasi lulus rekonsiliasi. Replay tombstone pascarestore, QA perangkat yang tersisa dan gate rilis masih terbuka. Bukti B09-002 menambah pengukuran 20 cold launch API 26, smoke API 37, dan dua tes aksesibilitas Flutter. Checkpoint B09-001 terintegrasi melalui backend #21 `8ff0266` dan mobile #20 `36b1e1c`. Lihat [bukti B09](B09-QUALITY-EVIDENCE.md).
+B08-003 terintegrasi melalui backend #20 `ae19b85` dan mobile #19 `fddc16d`. B09 dimulai dari kedua merge tersebut. APK local reguler lulus alur login, pemulihan sesi, timeout/retry dan kunci aplikasi di API 26. Regresi PostgreSQL dan restore terisolasi lulus rekonsiliasi. Replay tombstone di lingkungan target, QA perangkat yang tersisa dan gate rilis masih terbuka. Bukti B09-002 menambah pengukuran 20 cold launch API 26, smoke API 37, dan dua tes aksesibilitas Flutter. Checkpoint B09-001 terintegrasi melalui backend #21 `8ff0266` dan mobile #20 `36b1e1c`. Lihat [bukti B09](B09-QUALITY-EVIDENCE.md).
 
 ## B09-003 · Restore dan runbook
 
-Restore PostgreSQL 17 dari cakar_test lulus rekonsiliasi dan isolasi. Smoke HTTPS loopback lulus, termasuk penolakan HTTP dan hostname sertifikat yang salah. Smoke runtime read-only cakar_local lulus. Replay tombstone masih dibatasi ke cakar_test. Compose remote, pengujian DEV, dan gate B09 masih terbuka. B09-002 terintegrasi melalui backend #22 `15ede75` dan mobile #21 `5eea827`.
+Restore PostgreSQL 17 dari cakar_test lulus rekonsiliasi dan isolasi. Smoke HTTPS loopback lulus, termasuk penolakan HTTP dan hostname sertifikat yang salah. Smoke runtime read-only cakar_local lulus. Replay tombstone sintetis lulus pada salinan restore terisolasi. Prosedur replay untuk lingkungan target masih terbuka. Compose remote, pengujian DEV, dan gate B09 masih terbuka. B09-002 terintegrasi melalui backend #22 `15ede75` dan mobile #21 `5eea827`.
 
 ## Bukti yang masih tertunda
 
