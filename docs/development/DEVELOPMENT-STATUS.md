@@ -2,7 +2,7 @@
 
 **B02-R — IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED.** [Bukti](B02-R-PHASE-REVIEW.md) · [Backlog B09](../qa/B09-MOBILE.md). PO mengizinkan implementasi berlanjut setelah integrasi PR ke development. Belum ada penerimaan QA akhir.
 
-**Gate review B02 — Dompet dan financial ledger.** Kedua PR B01 sudah di-merge ke development. Pengujian perangkat fisik B00 tetap dikecualikan sesuai keputusan PO. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
+**Riwayat B02 — Dompet dan financial ledger.** Kedua PR B01 sudah di-merge ke development. Pengujian perangkat fisik B00 tetap dikecualikan sesuai keputusan PO. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
 
 | Tugas | Status | Bukti |
 |---|---|---|
@@ -44,6 +44,16 @@ B03-001 terintegrasi di development (backend PR #6 142e9f9 dan mobile PR #5 760b
 - API dan UI transaksi manual mencakup pemasukan, pengeluaran, merchant opsional, saran 30 hari, detail, filter periode dan pencarian, cursor tanggal/ID, jumlah rupiah server, koreksi dan pembatalan. Total income/expense di sini hanya baris transaksi aktif sesuai filter. Laporan neto akuntansi mengikuti ledger di B06. Arsip tetap terbaca. Pembayaran tertaut dikunci untuk alur sumber. Hak migrasi 46 diterapkan pada uji lalu lokal. Tidak ada perubahan langsung posting.
 - PostgreSQL 17.11 melalui cakar_test_app, MobileProfilePostgresTest dan LedgerCommandPostgresTest lulus 21 tes / 441 assertion. Saldo 100000 → 50000 → 30000 → 100000. Koreksi 50000 ke 70000, arsip/rename, pembatalan, pagination, validasi, ranking 30 hari, konfirmasi saldo negatif, dan retry konkuren 9007199254740993 terverifikasi. Uji provisioning yang diperluas lulus 1 tes / 23 assertion termasuk catatan pertama serta larangan membatalkan sumber tertaut. Runtime lokal terverifikasi dengan 46 migrasi dan nol pengguna/jurnal.
 - PHP 35 tes / 191 assertion, Pint, Larastan, OpenAPI 1.0.2 (70 operasi / 5 contoh), Flutter analyze dan 20 unit/widget lulus. Tiga tes transaksi diulang setelah penguatan guard dan lulus. Draft dan identitas retry saat ini di memori proses. Uji interupsi dan pemulihan operasi lintas proses memerlukan hardening sebelum rilis. Bukti perangkat di B09. B03-003 berikutnya.
+
+
+## B03-003 · Bukti privat dan retry terpisah
+
+B03-002 terintegrasi ke development (backend PR #7 05e8dfe, mobile PR #6 fcdd2cf). **B03-003 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- **B03 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED.** TRX-06, CR-001, QA-26a. Foto privat opsional di formulir dan detail transaksi manual. Retry unggahan memakai kunci yang sama dan tidak memanggil posting ulang. Koreksi mempertahankan lampiran. Pembatalan dengan foto memerlukan persetujuan hapus versi yang tepat. Perubahan bukti dan akses admin dicatat di audit.
+- Laravel memvalidasi MIME dan piksel, melakukan enkode ulang, membatasi anggaran dan mengantrekan pembersihan objek. Migrasi 47 lulus di cakar_test sebelum cakar_local. Verifikasi lokal menemukan 47 migrasi, 0 pengguna dan 0 event, tanpa UPDATE/DELETE jurnal atau CONNECT lintas lingkungan. HTTP /up dan app-config 200, wallets anonim 401, admin 403.
+- 35 tes PHP / 206 assertion, PostgreSQL 22 / 503 termasuk isolasi dan regresi ledger. Pengulangan terarah setelah perluasan tes antrean terenkripsi 2 / 82 (tumpang tindih). Composer, Larastan, Pint, OpenAPI 70 operasi dan 5 contoh lulus. Flutter format, analyze dan 22 tes lulus termasuk retry setelah 401 dan satu kali simpan transaksi walau unggahan gagal.
+- Verifikasi R2 nyata menunggu penyediaan terpisah. Kamera, pemilihan ulang setelah proses mati, privasi pada lock/logout, visual M-21–25 dan tinjauan PO perubahan visual ditunda ke B09. Pengelolaan transaksi di Console A-32/33 mengikuti B08. Tidak ada build APK baru.
 
 
 ## Bukti yang masih tertunda

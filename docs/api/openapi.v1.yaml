@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.2
+  version: 1.0.3
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -3365,7 +3365,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Action'
+              allOf:
+              - $ref: '#/components/schemas/Action'
+              - type: object
+                properties:
+                  remove_receipt:
+                    type: string
+                    description: Explicit consent required when attached. Supply the quoted receipt ID and revision from the current ETag.
   /transactions/{transaction_id}/receipt:
     get:
       operationId: getReceipt
@@ -3508,6 +3514,12 @@ paths:
       - name: X-Balance-Confirmation
         in: header
         required: false
+        schema:
+          type: string
+      - name: If-Match
+        in: header
+        required: false
+        description: Required on replacement. Quoted receipt ID and revision (id:revision).
         schema:
           type: string
       responses:
@@ -3659,6 +3671,12 @@ paths:
       - name: X-Balance-Confirmation
         in: header
         required: false
+        schema:
+          type: string
+      - name: If-Match
+        in: header
+        required: true
+        description: Quoted receipt ID and revision (id:revision) to reject stale deletion.
         schema:
           type: string
       responses:

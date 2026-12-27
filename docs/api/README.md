@@ -8,6 +8,10 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 
 ## Snapshot saat ini
 
+OpenAPI 1.0.3. PUT penggantian dan DELETE mensyaratkan If-Match berupa "id:revision". Pembatalan dengan lampiran mensyaratkan remove_receipt dengan nilai identik. SHA-256 `de605ce727d42b775c8b8b8a9d39e4c1d0457ba1d37dfd74d6adf3e6c36f8980`. Sumber backend `62138be6b4950139102e25c08cc4b695ee6412f4`.
+
+## Snapshot sebelumnya
+
 OpenAPI 1.0.2. Tambahan opsional label, linked, voided dan total terfilter lintas halaman transaksi. SHA-256 `0ef8307f8afa3d47047f3b89ac833cd08fc38d2e9af962ebdb0f9db0b21a309f`. Sumber backend `2467bf25b04b27ea3e4dbbedfea10c45004f1825`.
 
 ## Snapshot sebelumnya

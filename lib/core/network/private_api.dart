@@ -75,26 +75,48 @@ class PrivateApi {
     String? key,
     String? confirmation,
   }) async {
-    Future<Map<String, dynamic>> send(bool refresh) async {
+    final response = await transport<Map<String, dynamic>>(
+      method,
+      path,
+      query: query,
+      key: key,
+      confirmation: confirmation,
+      body: () => data,
+    );
+    return response.data!;
+  }
+
+  Future<Response<T>> transport<T>(
+    String method,
+    String path, {
+    Map<String, Object?>? query,
+    String? key,
+    String? confirmation,
+    String? match,
+    Object? Function()? body,
+    ResponseType responseType = ResponseType.json,
+  }) async {
+    Future<Response<T>> send(bool refresh) async {
       final token = await _token(refresh);
       if (token == null) throw StateError('Private session changed.');
-      final response = await _dio.request<Map<String, dynamic>>(
+      return _dio.request<T>(
         path,
-        data: data,
+        data: body?.call(),
         queryParameters: query,
         cancelToken: cancelToken,
         options: Options(
           method: method,
+          responseType: responseType,
           followRedirects: false,
           headers: {
             ...androidBuildHeaders,
+            'If-Match': ?match,
             'Authorization': 'Bearer $token',
             'Idempotency-Key': ?key,
             'X-Balance-Confirmation': ?confirmation,
           },
         ),
       );
-      return response.data!;
     }
 
     try {

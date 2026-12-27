@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import '../../wallets/data/wallet_repository.dart';
 import '../../wallets/presentation/wallet_view_model.dart';
 import '../data/transaction_repository.dart';
 import 'transaction_view_model.dart';
+import 'receipt_editor.dart';
 
 DateTime businessToday() {
   final clock = DateTime.now().toUtc().add(const Duration(hours: 7));
@@ -119,6 +122,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
           archived: false,
         );
   bool busy = false;
+  Uint8List? draft;
   String? error;
   @override
   void dispose() {
@@ -168,8 +172,9 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
         cancel: widget.cancel,
         confirmation: proof,
       );
+      Entry saved;
       try {
-        await send(null);
+        saved = await send(null);
       } on DioException catch (e) {
         final body = e.response?.data;
         if (body is! Map ||
@@ -195,12 +200,22 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
           ),
         );
         if (!mounted || accept != true) return;
-        await send(body['confirmation_token'] as String);
+        saved = await send(body['confirmation_token'] as String);
       }
       if (!mounted) return;
       ref.invalidate(walletListProvider);
       ref.invalidate(walletDetailProvider);
       ref.invalidate(suggestionsProvider);
+      if (draft != null) {
+        Navigator.pushReplacement<bool, bool>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ReceiptEditor(saved, upload: draft),
+          ),
+          result: true,
+        );
+        return;
+      }
       Navigator.pop(context, true);
     } catch (e) {
       final data = e is DioException ? e.response?.data : null;
@@ -265,6 +280,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
               children: [
                 if (widget.cancel) ...[
                   Text(s.trxCancelAsk),
+                  if (widget.prior?.receipt != null) Text(s.receiptCancel),
                   Text(
                     '${widget.prior!.day} · ${widget.prior!.categoryName} · Rp ${widget.prior!.amount}',
                   ),
@@ -397,6 +413,10 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                         maxLength: 2000,
                         maxLines: 3,
                         decoration: InputDecoration(labelText: s.trxNote),
+                      ),
+                      PhotoChoice(
+                        bytes: draft,
+                        select: (bytes) => setState(() => draft = bytes),
                       ),
                     ],
                   ),

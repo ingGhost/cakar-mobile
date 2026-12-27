@@ -13,6 +13,7 @@ import '../../identity/presentation/identity_view_model.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../data/transaction_repository.dart';
 import 'transaction_form.dart';
+import 'receipt_editor.dart';
 import 'transaction_view_model.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
@@ -76,6 +77,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             if (row.merchantName != null) Text(row.merchantName!),
             if (row.note != null) Text(row.note!),
             const SizedBox(height: 16),
+            if (row.source == 'manual' &&
+                ['expense', 'income'].contains(row.kind))
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pop(sheet, 'receipt'),
+                icon: Icon(CakarIcons.resolve('paperclip')),
+                label: Text(
+                  row.receipt == null ? s.receiptTitle : s.receiptView,
+                ),
+              ),
             if (row.editable) ...[
               FilledButton.icon(
                 onPressed: () => Navigator.pop(sheet, 'edit'),
@@ -100,6 +110,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ),
     );
     if (!mounted || result == null) return;
+    if (result == 'receipt') {
+      await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => ReceiptEditor(row)),
+      );
+      if (mounted) ref.invalidate(historyProvider);
+      return;
+    }
     if (result == 'wallets') {
       await context.push('/wallets');
       if (mounted) ref.invalidate(historyProvider);
