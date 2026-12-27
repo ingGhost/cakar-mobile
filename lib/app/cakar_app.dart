@@ -1,3 +1,5 @@
+import '../features/catalog/presentation/catalog_screen.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +45,8 @@ final _routerProvider = Provider<GoRouter>((ref) {
                 localDebug: environment.flavor == Flavor.local,
               ),
       ),
+      if (hasIdentity)
+        GoRoute(path: '/catalog', builder: (_, _) => const CatalogScreen()),
       if (hasIdentity)
         GoRoute(path: '/wallets', builder: (_, _) => const WalletScreen()),
     ],

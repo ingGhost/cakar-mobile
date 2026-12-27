@@ -9,3 +9,4 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | MQA-03 | DEFERRED | Q08–10, WAL-01–05 | Regresi mobile komprehensif tiap fitur MVP, ledger, pagination dan idempotensi pada jaringan buruk. Data sintetis finansial hanya pada target uji. |
 | MQA-04 | DEFERRED | Q11, UX-06 | Visual regression terang/gelap, ID/EN, skala teks, TalkBack, keyboard, ukuran target sentuh dan kontras. |
 | MQA-05 | DEFERRED | Q13, UXP-01–11 | Profil startup 20 peluncuran, hitungan request, scrolling dan memori. Investigasi ulang dua timeout API 37 dan peringatan penghentian opt-out Impeller. |
+| MQA-06 | DEFERRED | TRX-04/05, UX-03/06 | M-23/25/81, simpan kategori langsung ke draft, pindah akun, arsip, pencarian, picker ikon dan tempat opsional di perangkat. |
