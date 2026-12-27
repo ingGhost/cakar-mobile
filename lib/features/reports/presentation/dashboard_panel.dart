@@ -111,6 +111,12 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
               _Amount(s.catalogIncome, row.income),
               _Amount(s.catalogExpense, row.expense),
             ]),
+            if (GoRouter.maybeOf(context) case final router?)
+              OutlinedButton.icon(
+                icon: Icon(CakarIcons.resolve('chart-pie')),
+                onPressed: () => router.push('/reports?month=${row.month}'),
+                label: Text(s.reportsTitle),
+              ),
             _DashboardSection(s.reportRecent, [
               if (row.recent.isEmpty) Text(s.trxEmpty),
               for (final item in row.recent)

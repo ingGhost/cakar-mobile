@@ -1,0 +1,381 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/collection_loading.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../identity/presentation/identity_view_model.dart';
+import '../../transactions/presentation/transaction_form.dart';
+import '../../wallets/data/wallet_repository.dart';
+import '../data/report_repository.dart';
+import 'report_view_model.dart';
+
+enum _View { categories, trend, cash }
+
+class ReportsScreen extends ConsumerStatefulWidget {
+  const ReportsScreen({super.key, this.month});
+  final String? month;
+
+  @override
+  ConsumerState<ReportsScreen> createState() => _ReportsState();
+}
+
+class _ReportsState extends ConsumerState<ReportsScreen> {
+  late String? month = widget.month;
+  _View view = _View.categories;
+  Wallet? wallet;
+
+  Future<void> pick() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: month == null
+          ? businessToday()
+          : DateTime.parse('$month-01'),
+      firstDate: DateTime(1),
+      lastDate: DateTime(9999, 12, 31),
+    );
+    if (mounted && date != null) {
+      setState(() => month = dayKey(date).substring(0, 7));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(identityViewModelProvider).asData?.value.stage !=
+        IdentityStage.profile) {
+      return const Scaffold();
+    }
+    final s = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.reportsTitle)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                spacing: 8,
+                children: [
+                  for (final item in _View.values)
+                    ChoiceChip(
+                      label: Text(switch (item) {
+                        _View.categories => s.reportCategories,
+                        _View.trend => s.reportTrend,
+                        _View.cash => s.reportReconciliation,
+                      }),
+                      selected: item == view,
+                      onSelected: (_) => setState(() => view = item),
+                    ),
+                ],
+              ),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: pick,
+                  icon: Icon(CakarIcons.resolve('calendar-days')),
+                  label: Text(month ?? s.reportCurrentMonth),
+                ),
+                if (view == _View.cash)
+                  OutlinedButton.icon(
+                    icon: Icon(CakarIcons.resolve('wallet')),
+                    label: Text(wallet?.name ?? s.reportAllWallets),
+                    onPressed: () async {
+                      final picked = await pickWallet(
+                        context,
+                        includeArchived: true,
+                      );
+                      if (mounted && picked != null) {
+                        setState(() => wallet = picked);
+                      }
+                    },
+                  ),
+                if (view == _View.cash && wallet != null)
+                  IconButton(
+                    tooltip: s.reportAllWallets,
+                    icon: Icon(CakarIcons.resolve('x')),
+                    onPressed: () => setState(() => wallet = null),
+                  ),
+              ],
+            ),
+            Expanded(
+              child: switch (view) {
+                _View.categories => _categories(s),
+                _View.trend => _trend(s),
+                _View.cash => _cash(s),
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _categories(AppLocalizations s) {
+    final provider = categoriesReportProvider((
+      month: month,
+      category: null,
+      page: 1,
+    ));
+    return ref
+        .watch(provider)
+        .when(
+          loading: () => CollectionLoading(label: s.reportCategories),
+          error: (_, _) => _Retry(() => ref.invalidate(provider)),
+          data: (group) {
+            final total = group.totals.fold(
+              BigInt.zero,
+              (sum, row) => sum + BigInt.parse(row.amount),
+            );
+            final scale = total == BigInt.zero
+                ? BigInt.zero
+                : largestMagnitude([
+                    total.toString(),
+                    ...group.totals.map((e) => e.amount),
+                  ]);
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: group.totals.length + 1,
+              itemBuilder: (context, i) {
+                if (i == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          group.month,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        Text('${s.catalogExpense} · Rp $total'),
+                        if (total == BigInt.zero) Text(s.reportNoExpense),
+                      ],
+                    ),
+                  );
+                }
+                final row = group.totals[i - 1];
+                final percentage = total == BigInt.zero
+                    ? BigInt.zero
+                    : (BigInt.parse(row.amount) * BigInt.from(1000)) ~/ total;
+                final absolute = percentage.abs();
+                final percent =
+                    '${percentage.isNegative ? '-' : ''}${absolute ~/ BigInt.from(10)}.${absolute % BigInt.from(10)}';
+                return Card(
+                  child: ListTile(
+                    leading: Icon(CakarIcons.resolve(row.icon)),
+                    title: Text(row.name),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Text('Rp ${row.amount} · $percent%'),
+                        _Bar(row.amount, scale),
+                      ],
+                    ),
+                    onTap: () => Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => _CategoryDetail(row, group.month),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
+  }
+
+  Widget _trend(AppLocalizations s) {
+    final provider = trendReportProvider(month);
+    return ref
+        .watch(provider)
+        .when(
+          loading: () => CollectionLoading(label: s.reportTrend),
+          error: (_, _) => _Retry(() => ref.invalidate(provider)),
+          data: (items) {
+            final scale = largestMagnitude(
+              items.expand((r) => [r.income, r.expense]),
+            );
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: items.length,
+              itemBuilder: (context, i) {
+                final row = items[i];
+                return Card(
+                  child: ListTile(
+                    onTap: () => setState(() {
+                      month = row.month;
+                      view = _View.categories;
+                    }),
+                    title: Text(row.month),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [
+                        Text('${s.catalogIncome} · Rp ${row.income}'),
+                        _Bar(row.income, scale),
+                        Text('${s.catalogExpense} · Rp ${row.expense}'),
+                        _Bar(row.expense, scale, expense: true),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
+  }
+
+  Widget _cash(AppLocalizations s) {
+    final provider = reconciliationProvider((month: month, wallet: wallet?.id));
+    final row = ref.watch(provider);
+    // The all-wallet summary can be compared to the cash components independently.
+    final summary = wallet == null
+        ? ref.watch(summaryReportProvider(month))
+        : null;
+    return row.when(
+      loading: () => CollectionLoading(label: s.reportReconciliation),
+      error: (_, _) => _Retry(() => ref.invalidate(provider)),
+      data: (data) => ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(data.month, style: Theme.of(context).textTheme.titleLarge),
+          _money(s.reportStartCash, data.opening),
+          _money(s.reportClosingCash, data.closing),
+          _money(s.reportCashChange, data.change),
+          const Divider(),
+          _money(s.catalogIncome, data.income),
+          _money(s.catalogExpense, data.expense),
+          if (summary?.asData?.value case final total?)
+            _money(s.reportNet, total.net),
+          _money(s.reportPrincipal, data.principal),
+          _money(s.reportOpeningMovement, data.openingMovements),
+          _money(s.walletAdjustment, data.adjustment),
+          _money(s.walletTransfer, data.transfer),
+          const Divider(),
+          _money(s.reportDifference, data.difference),
+        ],
+      ),
+    );
+  }
+
+  Widget _money(String label, String value) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(label),
+    subtitle: Text('Rp $value'),
+  );
+}
+
+class _CategoryDetail extends ConsumerStatefulWidget {
+  const _CategoryDetail(this.category, this.month);
+  final CategoryTotal category;
+  final String month;
+
+  @override
+  ConsumerState<_CategoryDetail> createState() => _CategoryDetailState();
+}
+
+class _CategoryDetailState extends ConsumerState<_CategoryDetail> {
+  int page = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    if (ref.watch(identityViewModelProvider).asData?.value.stage !=
+        IdentityStage.profile) {
+      return const Scaffold();
+    }
+    final provider = categoriesReportProvider((
+      month: widget.month,
+      category: widget.category.id,
+      page: page,
+    ));
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.category.name)),
+      body: SafeArea(
+        child: ref
+            .watch(provider)
+            .when(
+              loading: () => CollectionLoading(label: widget.category.name),
+              error: (_, _) => _Retry(() => ref.invalidate(provider)),
+              data: (data) => ListView.builder(
+                key: ValueKey(page),
+                padding: const EdgeInsets.all(16),
+                itemCount: data.postings.length + 2,
+                itemBuilder: (context, i) {
+                  if (i == 0) {
+                    return Text(
+                      '${widget.month} · ${s.catalogExpense} Rp ${data.totals.firstOrNull?.amount ?? '0'}',
+                    );
+                  }
+                  if (i > data.postings.length) {
+                    return Wrap(
+                      children: [
+                        if (data.postings.isEmpty) Text(s.trxEmpty),
+                        if (page > 1)
+                          TextButton(
+                            onPressed: () => setState(() => page--),
+                            child: Text(s.walletPrevious),
+                          ),
+                        if (data.more)
+                          TextButton(
+                            onPressed: () => setState(() => page++),
+                            child: Text(s.walletNext),
+                          ),
+                      ],
+                    );
+                  }
+                  final row = data.postings[i - 1];
+                  return ListTile(
+                    key: ValueKey(row.id),
+                    title: Text('Rp ${row.amount}'),
+                    subtitle: Text(
+                      row.reversal
+                          ? '${row.date} · ${s.walletReversal}'
+                          : row.date,
+                    ),
+                  );
+                },
+              ),
+            ),
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar(this.amount, this.scale, {this.expense = false});
+  final String amount;
+  final BigInt scale;
+  final bool expense;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: LinearProgressIndicator(
+      value: barFraction(amount, scale),
+      color: expense ? Theme.of(context).colorScheme.tertiary : null,
+    ),
+  );
+}
+
+class _Retry extends StatelessWidget {
+  const _Retry(this.retry);
+  final VoidCallback retry;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(liveRegion: true, child: Text(s.reportUnavailable)),
+          TextButton(onPressed: retry, child: Text(s.retryIdentity)),
+        ],
+      ),
+    );
+  }
+}

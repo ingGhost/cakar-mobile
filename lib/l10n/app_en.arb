@@ -277,5 +277,18 @@
   "reportArrearsUnknown": "Arrears with unknown amounts",
   "reportArchivedIncluded": "Includes archived wallets",
   "reportRecent": "Recent transactions in this period",
-  "reportUnavailable": "Could not load the overview."
+  "reportUnavailable": "Could not load the overview.",
+  "reportsTitle": "Reports",
+  "reportCategories": "Spending categories",
+  "reportTrend": "Monthly trend",
+  "reportReconciliation": "Cash reconciliation",
+  "reportAllWallets": "All wallets",
+  "reportNoExpense": "Net expense is zero for this period.",
+  "reportStartCash": "Opening cash",
+  "reportClosingCash": "Closing cash",
+  "reportCashChange": "Cash change",
+  "reportPrincipal": "Loan principal movement",
+  "reportOpeningMovement": "Wallet opening entries",
+  "reportDifference": "Reconciliation difference",
+  "reportNet": "Net income less expense"
 }
