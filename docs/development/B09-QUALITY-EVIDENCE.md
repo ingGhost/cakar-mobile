@@ -22,7 +22,14 @@ Masing-masing 10 GET berurutan pada PHP development server dan Auth Emulator. Se
 | dashboard | 3.090 ms | 48 ms | 51 ms |
 | transactions | 3.071 ms | 39 ms | 52 ms |
 
-Angka ini bukti regresi lokal. Profil startup 20 peluncuran sampai UI actionable, pengukuran perangkat target, aksesibilitas, regresi visual, dan uji beban pada konfigurasi target masih terbuka.
+Angka ini bukti regresi lokal. Profil dengan pengukuran langsung layar actionable, pengukuran perangkat target, aksesibilitas, regresi visual, dan uji beban pada konfigurasi target masih terbuka.
+
+## B09-002 · Kompatibilitas dan startup
+
+- APK reguler dengan checksum di atas diuji pada AVD Android API 26 dan API 37. API 37 lulus instalasi, layar login mode malam 2×, login sintetis, dan pemulihan sesi setelah restart. Percobaan input awal pada API 37 dikoreksi dengan membaca ulang posisi field setelah keyboard bergeser.
+- Android API 26 menjalankan 20 cold launch signed-out setelah proses dihentikan. Waktu `am start -W` median 2.065,5 ms dan p95 3.030 ms. Deteksi layar masuk melalui UIAutomator median 4.040 ms dan p95 5.029 ms. Angka kedua mencakup jeda probing dan waktu dump aksesibilitas. AVD memakai software rendering dan APK debug. Target p95 5 detik sampai layar actionable belum terverifikasi melalui metode ini.
+- Flutter format dan analyze lulus. 46 unit/widget lulus, termasuk pemeriksaan baru target sentuh Android dan label semantik layar login dengan Indonesia/terang serta Inggris/gelap, lebar 320 dan skala teks 2×. Bukti ini melengkapi smoke emulator. Fokus TalkBack, kontras dan regresi visual seluruh layar tetap terbuka.
+- Build Vite backend, Composer validate, dan Pint lulus. Paket debug yang sama dipakai pada kedua AVD dan tidak berisi bahan autentikasi fixture.
 
 ## Restore PostgreSQL 17
 

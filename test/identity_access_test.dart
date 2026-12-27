@@ -1,3 +1,4 @@
+import 'package:cakar/design_system/cakar_theme.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/data/identity_repository.dart';
 import 'package:cakar/features/identity/presentation/identity_screen.dart';
@@ -55,6 +56,45 @@ final class DeletionModel extends IdentityViewModel {
 }
 
 void main() {
+  for (final (locale, theme) in [
+    (const Locale('id'), CakarTheme.light),
+    (const Locale('en'), CakarTheme.dark),
+  ]) {
+    testWidgets('Login controls remain accessible for ${locale.languageCode}', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.binding.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(
+        tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+      );
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              identityViewModelProvider.overrideWith(OptionalUpdateModel.new),
+            ],
+            child: MaterialApp(
+              locale: locale,
+              theme: theme,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const IdentityScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        expect(tester.takeException(), isNull);
+      } finally {
+        semantics.dispose();
+      }
+    });
+  }
+
   testWidgets(
     'Deletion stays gated and requires explicit password confirmation',
     (tester) async {
