@@ -150,6 +150,10 @@ Filter akun/paket, status, provisioning identitas terverifikasi, reset dan permi
 
 Implementasi pengumuman bertarget, audit baca-saja dan telemetri antrean tersedia. Verifikasi scope, draf, publikasi, kedaluwarsa, revisi dan ACL menggunakan fixture cakar_test. PHPUnit 35/369, regresi PostgreSQL 46/1.152, Console PostgreSQL 7/95, Flutter analyze bersih dan 44 unit/widget lulus. OpenAPI 1.0.11 valid (70 operasi, 5 contoh). Migrasi 56 dan grant B08 hanya diterapkan di cakar_test. QA perangkat dan review Console interaktif mengikuti B09.
 
+## B09 · QA dan hardening
+
+B08-003 terintegrasi melalui backend #20 `ae19b85` dan mobile #19 `fddc16d`. B09 dimulai dari kedua merge tersebut. APK local reguler lulus alur login, pemulihan sesi, timeout/retry dan kunci aplikasi di API 26. Regresi PostgreSQL dan restore terisolasi lulus rekonsiliasi. Replay tombstone pascarestore, QA perangkat yang tersisa dan gate rilis masih terbuka. Lihat [bukti B09](B09-QUALITY-EVIDENCE.md).
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
