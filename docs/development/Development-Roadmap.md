@@ -86,7 +86,7 @@ B02-R-01–06 harus ditinjau sebelum B03. Lihat [addendum](../architecture/CAKAR
 |---|---|---|---|---|---|---|---|
 | B09-001 | Gate B08 | BE + MO | NFR-01, NFR-02, NFR-03, NFR-07 · ADR 013–017 | Uji keamanan, privasi, failure mode dan konsistensi lintas sistem | Matriks negatif, purge, race dan offline memenuhi baseline | PostgreSQL, HTTP retries, uji device offline dan privacy | Verifikasi terisolasi lulus sebagian, gate terbuka |
 | B09-002 | B09-001 | BE + MO | NFR-04, NFR-05, NFR-06, NFR-08, NFR-09 · ADR 013–017 | Uji budget kinerja/reliabilitas, aksesibilitas dan kompatibilitas | Ambang QA terukur pada konfigurasi dan perangkat yang disetujui | Load dengan data sintetis, API 26 dan target device, TalkBack | Bukti API 26/37 dan aksesibilitas widget tersedia, gate terbuka |
-| B09-003 | B09-002 | BE + MO | NFR-10, NFR-11, NFR-12 · ADR 013–017 | Runbook remote Docker Compose manual, observability dan restore drill | Restore terisolasi bisa merekonsiliasi jurnal; seluruh QA MVP ditinjau | Restore drill terotorisasi, smoke deploy lingkungan yang disetujui, matriks QA | Antre |
+| B09-003 | B09-002 | BE + MO | NFR-10, NFR-11, NFR-12 · ADR 013–017 | Runbook remote Docker Compose manual, observability dan restore drill | Restore terisolasi bisa merekonsiliasi jurnal; seluruh QA MVP ditinjau | Restore drill terotorisasi, smoke deploy lingkungan yang disetujui, matriks QA | Restore dan smoke lokal lulus, replay serta kesiapan remote terbuka |
 ## B10 — Rilis personal
 
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |
