@@ -138,6 +138,10 @@ B07-001 terintegrasi melalui backend #16 ef22cd7 dan mobile #15 cb86438. **B07-0
 - Migrasi 55 diterapkan pada cakar_test, lalu cakar_local sesudah tes. 396 hak kolom pada 19 tabel lulus pemeriksaan pada masing-masing target. Tidak ada grant DELETE, perubahan owner atau hak jurnal. PostgreSQL 42 tes / 1.078 assertion dan PHP 35 / 366 lulus. Composer, Pint, Larastan, OpenAPI 70 operasi / 5 contoh, Flutter format/analyze serta 43 unit/widget lulus. Jadwal timezone/DST, deduplikasi, privasi dan penolakan payload rute invalid diuji. Izin perangkat, reboot, Doze, ketepatan pengiriman dan pengosongan notifikasi sistem diuji di B09.
 
 
+## B08-001 · Ringkasan CAKAR Console
+
+Backend lulus uji dashboard, MFA dan isolasi 5 tes / 73 assertion di cakar_test. Kode mobile dan OpenAPI tetap sama. Review keyboard melalui browser masih terbuka.
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

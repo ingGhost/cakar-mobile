@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B08-001. Dashboard Console baca-saja dan verifikasi MFA di PostgreSQL uji.
+
 - B07-002. Pengingat lokal dan preferensi akun.
 
 - B07-001. Navigasi, privasi tampilan dan PIN perangkat.
