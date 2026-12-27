@@ -1,0 +1,115 @@
+"""Run an authenticated smoke on the normal local APK with a synthetic fixture."""
+import json
+import re
+import shlex
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as xml
+from pathlib import Path
+
+package = 'id.cakar.app.local'
+serial, fixture_path, *options = sys.argv[1:]
+fixture = json.loads(Path(fixture_path).read_text())
+email = fixture['CAKAR_TEST_EMAIL']
+if not re.fullmatch(r'emulator-\d+', serial) or not email.endswith('@example.invalid'):
+    raise SystemExit('Use an isolated emulator and a synthetic account.')
+
+def adb(*arguments, input_bytes=None):
+    return subprocess.run(['adb', '-s', serial, *arguments], input=input_bytes,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=25).stdout
+
+def nodes():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/cakar-qa.xml')
+    return list(xml.fromstring(adb('exec-out', 'cat', '/sdcard/cakar-qa.xml')).iter('node'))
+
+def labels(node):
+    return [node.get('text', ''), *node.get('content-desc', '').splitlines()]
+
+def wait(*expected):
+    for _ in range(10):
+        try:
+            for node in reversed(nodes()):
+                if any(expected_label in labels(node) for expected_label in expected):
+                    return node
+        except (subprocess.SubprocessError, xml.ParseError):
+            pass
+        time.sleep(.3)
+    raise AssertionError('Missing screen state: ' + ' / '.join(expected))
+
+def tap(node):
+    x, y, right, bottom = map(int, re.findall(r'\d+', node.get('bounds')))
+    adb('shell', 'input', 'tap', str((x + right) // 2), str((y + bottom) // 2))
+
+def choose(*expected):
+    tap(wait(*expected))
+
+def back():
+    adb('shell', 'input', 'keyevent', '4')
+
+def login():
+    adb('shell', 'am', 'start', '-W', '-n', package + '/id.cakar.app.MainActivity')
+    wait('Sign in', 'Masuk')
+    for index, value in enumerate((email, fixture['CAKAR_TEST_PASSWORD'])):
+        fields = [n for n in nodes() if n.get('class') == 'android.widget.EditText']
+        assert len(fields) == 2, 'Expected email and password fields'
+        tap(fields[index])
+        time.sleep(.7)
+        adb('shell', input_bytes=('input text ' + shlex.quote(value) + '\nexit\n').encode())
+        time.sleep(.3)
+        back()
+        time.sleep(.4)
+    choose('Sign in', 'Masuk')
+    wait('Home', 'Beranda')
+
+def more(*expected):
+    choose('More', 'Lainnya')
+    choose(*expected)
+
+def scroll_find(expected):
+    for _ in range(14):
+        for node in nodes():
+            if any(expected in label for label in labels(node)):
+                return node
+        adb('shell', 'input', 'swipe', '540', '1650', '540', '680', '400')
+    raise AssertionError('Missing item after scrolling: ' + expected)
+
+if options == ['--history-pages']:
+    choose('Transactions', 'Transaksi')
+    tap(scroll_find('Load more'))
+    scroll_find('QA pagination anchor')
+    print('PASS APK loads the next history page and reaches its anchor', flush=True)
+    raise SystemExit()
+
+login()
+more('Wallets', 'Dompet')
+wait('QA Source')
+wait('QA Target')
+choose('Open wallet details', 'Buka detail dompet')
+wait('Recent ledger activity', 'Riwayat mutasi terakhir')
+back()
+print('PASS APK wallet list and ledger history', flush=True)
+
+choose('Transactions', 'Transaksi')
+wait('QA Household Bill', 'QA regular expense', 'QA Source', 'QA Target')
+print('PASS APK transaction history with committed postings', flush=True)
+more('Loans', 'Utang & piutang')
+wait('QA Payable')
+choose('Receivables', 'Piutang')
+wait('QA Receivable')
+back()
+print('PASS APK payable and receivable lists', flush=True)
+
+choose('Bills', 'Tagihan')
+wait('QA Installment · 1/6')
+wait('QA Household Bill')
+print('PASS APK bill checklist and installment', flush=True)
+more('Reports', 'Laporan')
+choose('Cash reconciliation', 'Rekonsiliasi kas')
+wait('Closing cash', 'Kas akhir periode')
+choose('Monthly trend', 'Tren bulanan')
+print('PASS APK report navigation and cash reconciliation', flush=True)
+back()
+more('Reminders', 'Pengingat')
+wait('Reminders', 'Pengingat')
+print('PASS APK reminder settings route', flush=True)

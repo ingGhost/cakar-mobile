@@ -21,9 +21,10 @@ String billStatus(AppLocalizations s, Occurrence row) => [
   },
   if (row.overdue) s.debtOverdue,
 ].join(' · ');
-String billAmount(AppLocalizations s, Occurrence row) => row.left == null
+String billAmount(BuildContext context, AppLocalizations s, Occurrence row) =>
+    row.left == null
     ? s.billUnknown
-    : '${row.target == null ? s.billEstimate : s.billLeft} Rp ${row.left}';
+    : '${row.target == null ? s.billEstimate : s.billLeft} ${BalanceVisibility.amount(context, row.left!)}';
 
 class BillScreen extends ConsumerStatefulWidget {
   const BillScreen({super.key, this.template});
@@ -227,7 +228,7 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                             '${item.name}${item.count == null ? '' : ' · ${item.position}/${item.count}'}',
                           ),
                           subtitle: Text(
-                            '${item.period} · ${billStatus(s, item)}\n${billAmount(s, item)}${item.due == null ? '' : ' · ${item.due}'}',
+                            '${item.period} · ${billStatus(s, item)}\n${billAmount(context, s, item)}${item.due == null ? '' : ' · ${item.due}'}',
                           ),
                           onTap: () => Navigator.push<void>(
                             context,
@@ -287,16 +288,18 @@ class BillDetail extends ConsumerWidget {
                   if (row.due != null) Text('${s.debtDue} ${row.due}'),
                   const SizedBox(height: 16),
                   Text(
-                    billAmount(s, row),
+                    billAmount(context, s, row),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   Text(
-                    '${s.billEstimate} ${row.estimate == null ? s.billUnknown : 'Rp ${row.estimate}'}',
+                    '${s.billEstimate} ${row.estimate == null ? s.billUnknown : BalanceVisibility.amount(context, row.estimate!)}',
                   ),
                   Text(
-                    '${s.billTarget} ${row.target == null ? s.billUnknown : 'Rp ${row.target}'}',
+                    '${s.billTarget} ${row.target == null ? s.billUnknown : BalanceVisibility.amount(context, row.target!)}',
                   ),
-                  Text('${s.billPaid} Rp ${row.paid}'),
+                  Text(
+                    '${s.billPaid} ${BalanceVisibility.amount(context, row.paid)}',
+                  ),
                   if (row.status != 'paid')
                     FilledButton.icon(
                       onPressed: () => Navigator.push<void>(

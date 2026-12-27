@@ -83,8 +83,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Riwayat mutasi terakhir'), findsOneWidget);
       expect(find.text('Aktifkan kembali'), findsOneWidget);
-      expect(find.text('Rp 9.223.372.036.854.775.807'), findsOneWidget);
-      expect(find.text('IDR 9223372036854775807'), findsOneWidget);
+      expect(find.text('Rp 9.223.372.036.854.775.807'), findsNWidgets(2));
     },
   );
 

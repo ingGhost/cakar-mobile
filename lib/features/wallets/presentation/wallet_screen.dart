@@ -309,7 +309,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
               item['reversal_of'] == null ? 'activity' : 'undo-2',
             ),
           ),
-          title: Text('IDR ${item['amount']}'),
+          title: Text(
+            BalanceVisibility.amount(context, item['amount'] as String),
+          ),
           subtitle: Text(
             '${item['effective_date']} · ${item['reversal_of'] != null ? strings.walletReversal : switch (item['type']) {
                     'opening' => strings.walletOpeningBalance,

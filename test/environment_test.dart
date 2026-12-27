@@ -31,4 +31,20 @@ void main() {
       environment.apiBaseUrl.toString(),
     );
   });
+
+  test('Development, staging and production require HTTPS', () {
+    for (final flavor in [Flavor.dev, Flavor.staging, Flavor.prod]) {
+      expect(
+        () => AppEnvironment.parse(flavor.name, 'http://example.invalid'),
+        throwsFormatException,
+      );
+      expect(
+        AppEnvironment.parse(
+          flavor.name,
+          'https://example.invalid',
+        ).apiBaseUrl?.scheme,
+        'https',
+      );
+    }
+  });
 }

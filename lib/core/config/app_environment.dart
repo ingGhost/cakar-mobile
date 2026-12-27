@@ -20,13 +20,14 @@ class AppEnvironment {
 
     final uri = Uri.tryParse(baseUrl);
     if (uri == null ||
-        !{'http', 'https'}.contains(uri.scheme) ||
+        (uri.scheme != 'https' &&
+            !(flavor == Flavor.local && uri.scheme == 'http')) ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
         uri.hasQuery ||
         uri.hasFragment) {
       throw const FormatException(
-        'API_BASE_URL harus berupa URL dasar HTTP(S).',
+        'API_BASE_URL memerlukan HTTPS, kecuali untuk flavor local.',
       );
     }
     return AppEnvironment(flavor, apiBaseUrl: uri);

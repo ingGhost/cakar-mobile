@@ -24,3 +24,5 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | B08-003 | DEFERRED | ADM-10–12, M-11, UI-QA-12/13 | Periksa publikasi, target dan expiry di APK, navigasi keyboard Console, dan korelasi audit dengan operasi aktual. |
 
 [Hasil APK reguler dan sisa kriteria](../development/B09-QUALITY-EVIDENCE.md). PARTIAL menandai bukti API 26 yang sudah ada dan pekerjaan yang masih terbuka.
+
+[B09 MVP review](../development/B09-MVP-REVIEW.md) mencatat APK, paging, batas pengujian media dan status tiap grup.

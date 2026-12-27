@@ -1,4 +1,5 @@
 import 'package:cakar/core/network/private_api.dart';
+import 'package:cakar/design_system/balance_visibility.dart';
 import 'package:cakar/features/bills/data/bill_repository.dart';
 import 'package:cakar/features/bills/presentation/bill_screen.dart';
 import 'package:cakar/features/bills/presentation/bill_view_model.dart';
@@ -103,18 +104,23 @@ class _Bills extends BillRepository {
   }
 }
 
-Future<void> _launch(WidgetTester tester, _Bills repo) async {
+Future<void> _launch(
+  WidgetTester tester,
+  _Bills repo, {
+  bool hidden = false,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         identityViewModelProvider.overrideWith(_Profile.new),
         billRepositoryProvider.overrideWith((ref) async => repo),
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: BillScreen(),
+        builder: (_, child) => BalanceVisibility(hidden: hidden, child: child!),
+        home: const BillScreen(),
       ),
     ),
   );
@@ -122,6 +128,15 @@ Future<void> _launch(WidgetTester tester, _Bills repo) async {
 }
 
 void main() {
+  testWidgets('Checklist rows mask amounts when balances are hidden', (
+    tester,
+  ) async {
+    await _launch(tester, _Bills(), hidden: true);
+    await tester.tap(find.text('Fixture · 2/6'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Rp 120,000'), findsNothing);
+    expect(find.text('Estimate Hidden'), findsWidgets);
+  });
   test(
     'Early payoff requires a confirmed value and retains exact large amounts',
     () {
@@ -182,7 +197,7 @@ void main() {
       expect(repo.details, 1);
       expect(find.textContaining('Settled 1/6'), findsOneWidget);
       expect(find.text('Confirmed amount Unknown'), findsOneWidget);
-      expect(find.text('Estimate Rp 120000'), findsWidgets);
+      expect(find.text('Estimate Rp 120,000'), findsWidgets);
     },
   );
   testWidgets(
@@ -190,9 +205,13 @@ void main() {
     (tester) async {
       final repo = _Bills();
       await _launch(tester, repo);
-      final s = AppLocalizations.of(tester.element(find.byType(BillScreen)))!;
-      expect(billAmount(s, occurrence()), 'Unknown');
-      expect(billAmount(s, occurrence(estimate: '0')), 'Estimate Rp 0');
+      final context = tester.element(find.byType(BillScreen));
+      final s = AppLocalizations.of(context)!;
+      expect(billAmount(context, s, occurrence()), 'Unknown');
+      expect(
+        billAmount(context, s, occurrence(estimate: '0')),
+        'Estimate Rp 0',
+      );
       await tester.tap(find.text('Add bill'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Instalments'));

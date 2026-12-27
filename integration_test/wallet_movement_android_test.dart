@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'mobile_login_emulator_test.dart' show reachProfile, waitFor;
+import 'mobile_login_emulator_test.dart' show reachHome, waitFor;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -30,8 +30,8 @@ void main() {
       await tester.enterText(login.at(0), email);
       await tester.enterText(login.at(1), password);
       await tester.tap(find.widgetWithText(FilledButton, s.signIn));
-      await reachProfile(tester, s);
-      final wallets = find.widgetWithText(FilledButton, s.walletsTitle);
+      await reachHome(tester, s);
+      final wallets = find.text(s.walletsTitle).hitTestable();
       await waitFor(tester, wallets);
       await tester.tap(wallets);
 
@@ -97,7 +97,7 @@ void main() {
       await tester.tap(review);
       await waitFor(tester, confirm);
       await tester.tap(confirm);
-      await waitFor(tester, find.text('IDR 94000'));
+      await waitFor(tester, find.text('Rp 94,000'));
 
       final adjust = find
           .byKey(const ValueKey('wallet-new-adjustment'))
@@ -115,7 +115,7 @@ void main() {
       await tester.ensureVisible(delta);
       expect(delta, findsOneWidget);
       await tester.tap(confirm);
-      await waitFor(tester, find.text('IDR 90000'));
+      await waitFor(tester, find.text('Rp 90,000'));
     },
   );
 }
