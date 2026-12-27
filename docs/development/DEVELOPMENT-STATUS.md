@@ -142,6 +142,10 @@ B07-001 terintegrasi melalui backend #16 ef22cd7 dan mobile #15 cb86438. **B07-0
 
 Backend lulus uji dashboard, MFA dan isolasi 5 tes / 73 assertion di cakar_test. Kode mobile dan OpenAPI tetap sama. Review keyboard melalui browser masih terbuka.
 
+## B08-002 · Pengelolaan akun dan keuangan
+
+Filter akun/paket, status, provisioning identitas terverifikasi, reset dan permintaan purge lulus pada fixture cakar_test. Aksi keuangan Console mengikuti perintah domain, termasuk pembatalan cicilan tertaut. PHPUnit 35/369, PostgreSQL 45/1.134, Console 6/90, purge 2/47. Firebase nyata, aktivasi role LOGIN lokal dan tinjauan keyboard belum dijalankan. Kode mobile dan kontrak API tetap sama.
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
