@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.1
+  version: 1.0.2
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -2724,6 +2724,14 @@ paths:
                   meta:
                     type: object
                     properties:
+                      income:
+                        type: string
+                        pattern: '^[0-9]+$'
+                        description: All active income rows matching these filters across pages, in IDR.
+                      expense:
+                        type: string
+                        pattern: '^[0-9]+$'
+                        description: All active expense rows matching these filters across pages, in IDR.
                       next_cursor:
                         anyOf:
                         - type: string
@@ -10154,6 +10162,14 @@ components:
           - *id005
           - type: 'null'
         revision: *id001
+        wallet_name: *id014
+        merchant_name: *id014
+        category_name: *id014
+        icon_key: *id014
+        linked:
+          type: boolean
+        voided:
+          type: boolean
         receipt:
           anyOf:
           - $ref: '#/components/schemas/Receipt'

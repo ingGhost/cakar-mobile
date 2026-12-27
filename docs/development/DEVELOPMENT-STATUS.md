@@ -37,6 +37,15 @@ B02-R terintegrasi di development (backend PR #5 cb40955, mobile PR #4 7188d23).
 - Migrasi 45 grant kolom katalog menggunakan migrator terpisah, cakar_test lalu cakar_local. ACL lokal diverifikasi. Tanpa perubahan jurnal atau akses lintas lingkungan. HTTP app-config 200 dan wallets tanpa token 401. Satu revisi konfigurasi dan nol admin aktif.
 - PHP unit/feature 34 tes, 151 assertion. PostgreSQL MobileProfilePostgresTest + LedgerCommandPostgresTest 17 tes, 334 assertion. Setelah endpoint saran, dua tes katalog terarah lulus dengan 55 assertion. Termasuk icon invalid, literal %, pagination, isolasi pemilik, arsip, konflik dan replay. Pint dan Larastan lulus. OpenAPI 1.0.1 lulus lint 70 operasi dan lima contoh. Flutter analyze bersih, 17 tes lulus termasuk fallback ikon, pemilihan ikon, deduplikasi, retry kunci dan 401. [B09](../qa/B09-MOBILE.md) memuat QA perangkat yang ditunda.
 
+## B03-002 · Transaksi manual, koreksi ledger dan riwayat
+
+B03-001 terintegrasi di development (backend PR #6 142e9f9 dan mobile PR #5 760bb06). **B03-002 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- API dan UI transaksi manual mencakup pemasukan, pengeluaran, merchant opsional, saran 30 hari, detail, filter periode dan pencarian, cursor tanggal/ID, jumlah rupiah server, koreksi dan pembatalan. Total income/expense di sini hanya baris transaksi aktif sesuai filter. Laporan neto akuntansi mengikuti ledger di B06. Arsip tetap terbaca. Pembayaran tertaut dikunci untuk alur sumber. Hak migrasi 46 diterapkan pada uji lalu lokal. Tidak ada perubahan langsung posting.
+- PostgreSQL 17.11 melalui cakar_test_app, MobileProfilePostgresTest dan LedgerCommandPostgresTest lulus 21 tes / 441 assertion. Saldo 100000 → 50000 → 30000 → 100000. Koreksi 50000 ke 70000, arsip/rename, pembatalan, pagination, validasi, ranking 30 hari, konfirmasi saldo negatif, dan retry konkuren 9007199254740993 terverifikasi. Uji provisioning yang diperluas lulus 1 tes / 23 assertion termasuk catatan pertama serta larangan membatalkan sumber tertaut. Runtime lokal terverifikasi dengan 46 migrasi dan nol pengguna/jurnal.
+- PHP 35 tes / 191 assertion, Pint, Larastan, OpenAPI 1.0.2 (70 operasi / 5 contoh), Flutter analyze dan 20 unit/widget lulus. Tiga tes transaksi diulang setelah penguatan guard dan lulus. Draft dan identitas retry saat ini di memori proses. Uji interupsi dan pemulihan operasi lintas proses memerlukan hardening sebelum rilis. Bukti perangkat di B09. B03-003 berikutnya.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

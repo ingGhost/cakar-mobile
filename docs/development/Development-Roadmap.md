@@ -46,7 +46,7 @@ B02-R-01–06 harus ditinjau sebelum B03. Lihat [addendum](../architecture/CAKAR
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |
 |---|---|---|---|---|---|---|---|
 | B03-001 | Gate B02 | BE + MO | TRX-04, TRX-05, UX-06 · ADR 005–008, 012–013, 017; CR-001/002 | Kategori dan merchant per owner, picker dan semantic icons | Key registry tervalidasi; item arsip tetap tampil di histori | Policy, kontrak, widget picker dan fallback | Implementasi selesai, QA perangkat B09 |
-| B03-002 | B03-001 | BE + MO | TRX-01, TRX-02, TRX-03 · ADR 005–008, 012–013, 017; CR-001/002 | Posting manual, riwayat/date filter, koreksi sumber dan pembatalan | Satu sumber per posting; linked source lewat alur pemilik; selesai verifikasi onboarding AUTH-04 | PG racy retry, effective date, widget dan Android end-to-end | Antre |
+| B03-002 | B03-001 | BE + MO | TRX-01, TRX-02, TRX-03 · ADR 005–008, 012–013, 017; CR-001/002 | Posting manual, riwayat/date filter, koreksi sumber dan pembatalan | Satu sumber per posting; linked source lewat alur pemilik; selesai verifikasi onboarding AUTH-04 | PG racy retry, effective date, widget dan Android end-to-end | Implementasi selesai, QA perangkat B09 |
 | B03-003 | B03-002 | BE + MO | TRX-06 · ADR 005–008, 012–013, 017; CR-001/002 | Bukti foto opsional R2, hapus dan retry independen | Kegagalan upload tidak membatalkan transaksi; akses objek privat | Uji MIME/ukuran/ACL/retry, perangkat picker dan service test berizin | Antre |
 ## B04 — Utang dan piutang
 
