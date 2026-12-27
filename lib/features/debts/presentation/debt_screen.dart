@@ -1,0 +1,310 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/collection_loading.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../identity/presentation/identity_view_model.dart';
+import '../data/debt_repository.dart';
+import 'debt_form.dart';
+import 'debt_view_model.dart';
+
+String loanLabel(AppLocalizations s, String value) => switch (value) {
+  'payable' => s.debtPayable,
+  'receivable' => s.debtReceivable,
+  'settled' => s.debtSettled,
+  'partial' => s.debtPartial,
+  'overdue' => s.debtOverdue,
+  'unpaid' => s.debtUnpaid,
+  _ => s.debtTitle,
+};
+String loanIcon(String kind) =>
+    kind == 'payable' ? 'arrow-down-left' : 'arrow-up-right';
+
+class DebtScreen extends ConsumerStatefulWidget {
+  const DebtScreen({super.key});
+  @override
+  ConsumerState<DebtScreen> createState() => _DebtScreenState();
+}
+
+class _DebtScreenState extends ConsumerState<DebtScreen> {
+  String kind = 'payable';
+  String? status;
+  int page = 1;
+
+  Future<void> open(String id) async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => DebtDetail(id)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    if (ref.watch(identityViewModelProvider).asData?.value.stage !=
+        IdentityStage.profile) {
+      return const Scaffold();
+    }
+    final provider = loansProvider((kind: kind, status: status, page: page));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(s.debtTitle),
+        actions: [
+          IconButton(
+            tooltip: s.retryIdentity,
+            onPressed: () => ref.invalidate(provider),
+            icon: Icon(CakarIcons.resolve('refresh-cw')),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        icon: Icon(CakarIcons.resolve('plus')),
+        label: Text(s.debtAdd),
+        onPressed: () async {
+          final created = await Navigator.push<Loan>(
+            context,
+            MaterialPageRoute(builder: (_) => DebtForm(kind)),
+          );
+          if (created != null && mounted) {
+            setState(() {
+              kind = created.kind;
+              page = 1;
+              status = null;
+            });
+            await open(created.id);
+          }
+        },
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final k in ['payable', 'receivable'])
+                  ChoiceChip(
+                    avatar: Icon(CakarIcons.resolve(loanIcon(k))),
+                    label: Text(loanLabel(s, k)),
+                    selected: k == kind,
+                    onSelected: (_) => setState(() {
+                      kind = k;
+                      page = 1;
+                    }),
+                  ),
+              ],
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                spacing: 8,
+                children: [
+                  for (final v in ['unpaid', 'partial', 'settled', 'overdue'])
+                    FilterChip(
+                      label: Text(loanLabel(s, v)),
+                      selected: v == status,
+                      onSelected: (on) => setState(() {
+                        status = on ? v : null;
+                        page = 1;
+                      }),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ref
+                  .watch(provider)
+                  .when(
+                    loading: () => CollectionLoading(label: s.debtTitle),
+                    error: (_, _) => _Retry(() => ref.invalidate(provider)),
+                    data: (list) => ListView.builder(
+                      key: ValueKey((kind, status, page)),
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+                      itemCount: list.rows.length + 1,
+                      itemBuilder: (context, i) {
+                        if (i == list.rows.length) {
+                          return Column(
+                            children: [
+                              if (list.rows.isEmpty) Text(s.debtEmpty),
+                              _Pages(
+                                page,
+                                list.more,
+                                (p) => setState(() => page = p),
+                              ),
+                            ],
+                          );
+                        }
+                        final loan = list.rows[i];
+                        return Card(
+                          child: ListTile(
+                            leading: Icon(
+                              CakarIcons.resolve(loanIcon(loan.kind)),
+                            ),
+                            title: Text(loan.party),
+                            subtitle: Text(
+                              '${s.debtRemaining} Rp ${loan.remaining}\n${loanLabel(s, loan.status)}${loan.overdue ? ' · ${s.debtOverdue}' : ''}${loan.due == null ? '' : ' · ${loan.due}'}',
+                            ),
+                            onTap: () => open(loan.id),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Retry extends StatelessWidget {
+  const _Retry(this.retry);
+  final VoidCallback retry;
+  @override
+  Widget build(BuildContext context) => Center(
+    child: TextButton.icon(
+      onPressed: retry,
+      icon: Icon(CakarIcons.resolve('refresh-cw')),
+      label: Text(AppLocalizations.of(context)!.retryIdentity),
+    ),
+  );
+}
+
+class _Pages extends StatelessWidget {
+  const _Pages(this.page, this.more, this.go);
+  final int page;
+  final bool more;
+  final ValueChanged<int> go;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    return Wrap(
+      children: [
+        if (page > 1)
+          TextButton(
+            onPressed: () => go(page - 1),
+            child: Text(s.walletPrevious),
+          ),
+        if (more)
+          TextButton(onPressed: () => go(page + 1), child: Text(s.walletNext)),
+      ],
+    );
+  }
+}
+
+class DebtDetail extends ConsumerStatefulWidget {
+  const DebtDetail(this.id, {super.key});
+  final String id;
+  @override
+  ConsumerState<DebtDetail> createState() => _DebtDetailState();
+}
+
+class _DebtDetailState extends ConsumerState<DebtDetail> {
+  int page = 1;
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    if (ref.watch(identityViewModelProvider).asData?.value.stage !=
+        IdentityStage.profile) {
+      return const Scaffold();
+    }
+    final detail = loanProvider(widget.id);
+    final history = paymentsProvider((id: widget.id, page: page));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(s.debtTitle),
+        actions: [
+          IconButton(
+            tooltip: s.retryIdentity,
+            onPressed: () {
+              ref.invalidate(detail);
+              ref.invalidate(history);
+            },
+            icon: Icon(CakarIcons.resolve('refresh-cw')),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: ref
+            .watch(detail)
+            .when(
+              loading: () => CollectionLoading(label: s.debtTitle),
+              error: (_, _) => _Retry(() => ref.invalidate(detail)),
+              data: (loan) => ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text(
+                    loan.party,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  Text(
+                    [
+                      loanLabel(s, loan.kind),
+                      loanLabel(s, loan.status),
+                      if (loan.overdue) s.debtOverdue,
+                    ].join(' · '),
+                  ),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s.debtRemaining),
+                          Text(
+                            'Rp ${loan.remaining}',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          Text('${s.debtPrincipal} Rp ${loan.principal}'),
+                          Text('${s.debtPaid} Rp ${loan.paid}'),
+                          if (loan.due != null)
+                            Text('${s.debtDue} ${loan.due}'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (loan.note != null) Text(loan.note!),
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve(loanIcon(loan.kind))),
+                    title: Text(
+                      loan.origin == 'new' ? s.debtNew : s.debtExisting,
+                    ),
+                    subtitle: Text('${loan.date} · Rp ${loan.principal}'),
+                  ),
+                  Text(
+                    s.debtHistory,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  ref
+                      .watch(history)
+                      .when(
+                        loading: () => const LinearProgressIndicator(),
+                        error: (_, _) => _Retry(() => ref.invalidate(history)),
+                        data: (list) => Column(
+                          children: [
+                            if (list.rows.isEmpty) Text(s.debtNoPayment),
+                            for (final item in list.rows)
+                              ListTile(
+                                leading: Icon(CakarIcons.resolve('coins')),
+                                title: Text('Rp ${item.principal}'),
+                                subtitle: Text(
+                                  '${item.date} · ${s.debtFee} Rp ${item.fee}',
+                                ),
+                              ),
+                            _Pages(
+                              page,
+                              list.more,
+                              (p) => setState(() => page = p),
+                            ),
+                          ],
+                        ),
+                      ),
+                ],
+              ),
+            ),
+      ),
+    );
+  }
+}

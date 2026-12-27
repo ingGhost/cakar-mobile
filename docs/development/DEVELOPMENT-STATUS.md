@@ -56,6 +56,15 @@ B03-002 terintegrasi ke development (backend PR #7 05e8dfe, mobile PR #6 fcdd2cf
 - Verifikasi R2 nyata menunggu penyediaan terpisah. Kamera, pemilihan ulang setelah proses mati, privasi pada lock/logout, visual M-21–25 dan tinjauan PO perubahan visual ditunda ke B09. Pengelolaan transaksi di Console A-32/33 mengikuti B08. Tidak ada build APK baru.
 
 
+## B04-001 · Pokok utang dan piutang, status dan histori
+
+B03 terintegrasi di development melalui backend #8 b1f85bc dan mobile #7 2d9406c. **B04-001 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- DEB-01 dan DEB-03. Pinjaman baru memakai dompet. Pokok lama berpasangan dengan opening equity tanpa mengubah kas. Jurnal, pinjaman, akun dan baris debit/kredit berada dalam satu transaksi agar FK langsung dan trigger deferred tetap berlaku. Pokok tidak masuk pendapatan atau pengeluaran. Daftar per jenis dan status, detail dan riwayat pembayaran memakai paginasi server.
+- Migrasi 48 di cakar_test lalu cakar_local. PostgreSQL 24 tes / 565 assertion lulus termasuk regresi ledger, retry, tanggal, pemilik, status, kas dan peringatan saldo negatif. Lokal 48 migrasi, 0 event, role dan isolasi benar, health/config 200, wallets anonim 401, Console tertutup. PHP 35 tes / 226 assertion, Larastan, Composer, Pint dan OpenAPI 70 operasi / 5 contoh lulus. Kontrak 1.0.3 tidak berubah.
+- Flutter analyze dan format lulus. Dari 24 tes, 23 lulus pada putaran pertama. Tes form yang gagal mencari tombol di luar viewport diperbaiki dengan menggulir daftar. Kedua tes pinjaman lulus saat diulang. Pembayaran dan koreksi menyusul pada B04-002, keterkaitan tagihan B05, Console A-35 pada B08.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.
