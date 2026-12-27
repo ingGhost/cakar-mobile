@@ -160,7 +160,7 @@ Restore PostgreSQL 17 dari cakar_test lulus rekonsiliasi dan isolasi. Smoke HTTP
 
 ## B09 · Regresi MVP lanjutan
 
-Skenario lintas fitur lulus pada PostgreSQL native dan tampilan APK API 26. Restore bukti privat lokal dan purge pengguna sintetis lulus. Sebelas rute Console merender memakai role uji. Tunnel HTTPS lulus smoke, tetapi terhubung ke cakar_local dengan role superuser dan belum memenuhi syarat uji login. R2 DEFERRED. Lihat [checklist dan defect QA MVP](B09-MVP-REVIEW.md).
+Skenario lintas fitur lulus pada PostgreSQL native dan tampilan APK API 26. Restore bukti privat lokal dan purge pengguna sintetis lulus. Sebelas rute Console merender memakai role uji. APK API 26 memulihkan preferensi Indonesia/gelap/sembunyikan saldo dan membaca pengumuman privat bertarget. Tunnel HTTPS lulus smoke, tetapi terhubung ke cakar_local dengan role superuser dan belum memenuhi syarat uji login. R2 DEFERRED. Lihat [checklist dan defect QA MVP](B09-MVP-REVIEW.md).
 
 ## Bukti yang masih tertunda
 
