@@ -77,7 +77,7 @@ B02-R-01–06 harus ditinjau sebelum B03. Lihat [addendum](../architecture/CAKAR
 
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |
 |---|---|---|---|---|---|---|---|
-| B08-001 | Gate B07 | BE | ADM-01, ADM-02 · ADR 001–002, 007, 010–011, 013–014, 017 | Aktifkan alur admin ber-MFA yang terverifikasi dan dashboard global | Guard fail-closed; angka global dari query yang terotorisasi | MFA/session feature, audit, UI keyboard | Antre |
+| B08-001 | Gate B07 | BE | ADM-01, ADM-02 · ADR 001–002, 007, 010–011, 013–014, 017 | Aktifkan alur admin ber-MFA yang terverifikasi dan dashboard global | Guard fail-closed; angka global dari query yang terotorisasi | MFA/session feature, audit, UI keyboard | PostgreSQL dan MFA lulus, review keyboard tertunda |
 | B08-002 | B08-001 | BE | ADM-03, ADM-04 · ADR 001–002, 007, 010–011, 013–014, 017 | User management dan finansial global lewat command domain | Owner eksplisit; koreksi dengan alasan dan audit, tanpa direct CRUD ledger | Policy tenant, PG command parity, UI review | Antre |
 | B08-003 | B08-002 | BE + MO | ADM-10, ADM-11, ADM-12 · ADR 001–002, 007, 010–011, 013–014, 017 | Announcement publish/preview, audit, job health dan monitoring | Konfigurasi invalid tidak menimpa yang aktif; log teredaksi | Feature, job/retry, tes mobile announcement dan dashboard | Antre |
 ## B09 — Hardening dan kesiapan rilis
