@@ -131,6 +131,7 @@ app.*.symbols
 .env.*
 /config/*.json
 !/config/*.example.json
+!/config/local.emulator.json
 google-services.json
 firebase_options.dart
 *.keystore

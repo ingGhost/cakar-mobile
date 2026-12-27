@@ -156,3 +156,7 @@ PO wants one master package before development: Human PDFs/Word (full PRD/IA/bra
 
 ## Mandatory iconography and receipts — revision 1.1
 CR-002: icon-registry.json is canonical for all navigations, categories, wallet types, transaction types, merchant (store), obligations, actions, status and states. Category picker displays whitelist in grid with labels/search and selected state; icon_key required on create/update; tag default. Show icon + label for semantic rows, chips, graphs legends and menu. Fallback for missing legacy data; validate at backend. 24dp/20px standard; 48dp touch target; labels TalkBack/ARIA, never convey status only via color. CR-001: optional camera/gallery, preview, upload retry, delete in manual transaction form/detail; admin private viewer and audit. Old mockups are visual references; these contracts override omissions.
+
+## B02-R
+
+Layar awal M-00, pemulihan M-90, dan komponen status mengikuti [Addendum Mobile UX & Performance v1.1](../architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](../development/B02-R-PHASE-REVIEW.md).

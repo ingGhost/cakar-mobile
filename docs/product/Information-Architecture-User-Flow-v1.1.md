@@ -401,3 +401,7 @@ Lihat 01-Product/Decision-Register.md dan 04-Architecture/ADR. Semua D-01–18 t
 ## 10. Delta UI yang mengikat
 - MF-02: setelah field wajib, opsional merchant/catatan/foto; kamera/galeri → preview → save transaksi dahulu → upload, retry terpisah. MF-03: detail preview/ganti/hapus foto tanpa posting baru. Admin detail audited.
 - MF-02/03/12 dan semua flow lain: ikon semantik sesuai registry, pilihan custom di kategori, fallback untuk data legacy; label tetap tersedia.
+
+## B02-R
+
+MF-01 dan alur pemulihan sesi mengikuti [Addendum Mobile UX & Performance v1.1](../architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](../development/B02-R-PHASE-REVIEW.md).

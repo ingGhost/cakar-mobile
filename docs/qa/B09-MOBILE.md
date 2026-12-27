@@ -1,0 +1,11 @@
+# B09 — Backlog verifikasi mobile
+
+Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target yang dicatat. Status di bawah berlaku untuk kandidat terbaru dan pengujian ulang lintas fitur MVP sebelum rilis. Simpan versi, SHA APK, API perangkat, log tersanitasi, hasil tiap alur, dan bukti perbaikan.
+
+| ID | Status | Kriteria terkait | Verifikasi B09 |
+|---|---|---|---|
+| MQA-01 | DEFERRED | Q01–03, Q12 | Build APK normal local, instalasi baru dan upgrade, API 26 dan Android terbaru, koneksi ke cakar_local dengan Auth Emulator, offline dan retry. |
+| MQA-02 | DEFERRED | Q04–07, AUTH-04 | Flutter integration dan E2E dari splash sampai logout, onboarding sampai transaksi pertama, auth dev HTTPS bila tersedia, owner switch, revokasi dan gerbang. |
+| MQA-03 | DEFERRED | Q08–10, WAL-01–05 | Regresi mobile komprehensif tiap fitur MVP, ledger, pagination dan idempotensi pada jaringan buruk. Data sintetis finansial hanya pada target uji. |
+| MQA-04 | DEFERRED | Q11, UX-06 | Visual regression terang/gelap, ID/EN, skala teks, TalkBack, keyboard, ukuran target sentuh dan kontras. |
+| MQA-05 | DEFERRED | Q13, UXP-01–11 | Profil startup 20 peluncuran, hitungan request, scrolling dan memori. Investigasi ulang dua timeout API 37 dan peringatan penghentian opt-out Impeller. |

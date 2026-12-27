@@ -50,4 +50,8 @@ All cases NOT RUN until implementation. Acceptance gates: all feature IDs comple
 | QA-33 | Remote release digest rollback + restore drill | same image manifest promotion, health/smoke, no volume deletion; documented actual RPO/RTO |
 
 ## Record evidence
-For each test store commit SHA, environment, build, run date, result and sanitized artifact; defect severity/owner/retest. Manual QA checklist all 71 screens, loading-empty-error-offline/maintenance/update/locked states as applicable. Evidence in private repo without actual personal data. 
+For each test store commit SHA, environment, build, run date, result and sanitized artifact; defect severity/owner/retest. Manual QA checklist all 71 screens, loading-empty-error-offline/maintenance/update/locked states as applicable. Evidence in private repo without actual personal data.
+
+## B02-R
+
+Kriteria B02-R-Q01–13 mengikuti [Addendum Mobile UX & Performance v1.1](../architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](../development/B02-R-PHASE-REVIEW.md).

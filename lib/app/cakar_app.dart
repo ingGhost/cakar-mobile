@@ -5,25 +5,50 @@ import 'package:go_router/go_router.dart';
 import '../core/config/app_environment.dart';
 import '../features/identity/data/identity_repository.dart';
 import '../features/identity/presentation/identity_screen.dart';
+import '../features/identity/presentation/identity_view_model.dart';
+import '../design_system/bootstrap_status.dart';
 import '../design_system/cakar_theme.dart';
 import '../l10n/generated/app_localizations.dart';
-import '../features/foundation/presentation/foundation_screen.dart';
 import '../features/wallets/presentation/wallet_screen.dart';
 
+class _RouteRefresh extends ChangeNotifier {
+  void update() => notifyListeners();
+}
+
 final _routerProvider = Provider<GoRouter>((ref) {
-  final hasIdentity = identityConfigured(ref.watch(environmentProvider));
+  final environment = ref.watch(environmentProvider);
+  final hasIdentity = identityConfigured(environment);
+  final refresh = _RouteRefresh();
+  if (hasIdentity) {
+    ref.listen(identityViewModelProvider, (_, _) => refresh.update());
+  }
   final router = GoRouter(
+    refreshListenable: refresh,
+    redirect: (_, route) {
+      if (route.uri.path == '/') return null;
+      if (!hasIdentity) return '/';
+      final identity = ref.read(identityViewModelProvider);
+      if (identity.isLoading &&
+          identity.value?.stage == IdentityStage.profile) {
+        return null;
+      }
+      return identity.asData?.value.stage == IdentityStage.profile ? null : '/';
+    },
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) =>
-            hasIdentity ? const IdentityScreen() : const FoundationScreen(),
+        builder: (_, _) => hasIdentity
+            ? const IdentityScreen()
+            : ConfigurationRecoveryScreen(
+                localDebug: environment.flavor == Flavor.local,
+              ),
       ),
       if (hasIdentity)
         GoRoute(path: '/wallets', builder: (_, _) => const WalletScreen()),
     ],
   );
   ref.onDispose(router.dispose);
+  ref.onDispose(refresh.dispose);
   return router;
 });
 

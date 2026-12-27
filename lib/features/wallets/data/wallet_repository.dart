@@ -37,6 +37,8 @@ final walletRepositoryProvider = FutureProvider.autoDispose<WalletRepository>((
   ref,
 ) async {
   final dio = ref.watch(dioProvider);
+  final cancel = CancelToken();
+  ref.onDispose(cancel.cancel);
   final identity = await ref.watch(identityRepositoryProvider.future);
   final user = identity.auth.currentUser;
   if (user == null) throw StateError('Wallet session is unavailable.');
@@ -44,11 +46,13 @@ final walletRepositoryProvider = FutureProvider.autoDispose<WalletRepository>((
     if (identity.auth.currentUser?.uid != user.uid) return null;
     final token = await user.getIdToken(refresh);
     return identity.auth.currentUser?.uid == user.uid ? token : null;
-  });
+  }, cancelToken: cancel);
 });
 
 class WalletRepository {
-  WalletRepository(this._dio, this._token);
+  WalletRepository(this._dio, this._token, {this.cancelToken});
+
+  final CancelToken? cancelToken;
 
   final Dio _dio;
   final Future<String?> Function(bool refresh) _token;
@@ -79,16 +83,6 @@ class WalletRepository {
       openingBalance: meta['opening_balance'] as String,
       history: (meta['history'] as List).cast<Map<String, dynamic>>(),
     );
-  }
-
-  Future<List<Wallet>> activeWallets() async {
-    final wallets = <Wallet>[];
-    var page = 1;
-    while (true) {
-      final batch = await list(page: page++);
-      wallets.addAll(batch.wallets);
-      if (!batch.hasMore) return wallets;
-    }
   }
 
   Future<void> write(
@@ -161,6 +155,7 @@ class WalletRepository {
         path,
         data: data,
         queryParameters: query,
+        cancelToken: cancelToken,
         options: Options(
           method: method,
           followRedirects: false,

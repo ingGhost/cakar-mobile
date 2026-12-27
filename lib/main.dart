@@ -15,5 +15,11 @@ void main() {
       yield LicenseEntryWithLineBreaks([family], license);
     }
   });
-  runApp(bootstrap(AppEnvironment.fromBuild()));
+  try {
+    runApp(bootstrap(AppEnvironment.fromBuild()));
+  } on FormatException {
+    runApp(configurationRecovery());
+  } on ArgumentError {
+    runApp(configurationRecovery());
+  }
 }

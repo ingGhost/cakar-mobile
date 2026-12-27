@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/wallet_repository.dart';
@@ -70,197 +71,254 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   );
 
   Widget _wallets(AppLocalizations strings) {
+    // Keep successful pages alive while detail is open; returning should
+    // preserve the filter, scroll position and request count.
+    final requested = List.generate(
+      _page,
+      (index) => walletListProvider((
+        includeArchived: _includeArchived,
+        page: index + 1,
+      )),
+    );
+    final pages = requested.map(ref.watch).toList();
     final selected = _selected;
     if (selected != null) {
       final detail = walletDetailProvider(selected);
       return ref
           .watch(detail)
           .when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => CollectionLoading(label: strings.walletLoading),
             error: (_, _) => Center(
-              child: TextButton(
-                onPressed: () => setState(() => _selected = null),
-                child: Text(strings.walletBack),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _retry(strings, () => ref.invalidate(detail)),
+                  TextButton(
+                    onPressed: () => setState(() => _selected = null),
+                    child: Text(strings.walletBack),
+                  ),
+                ],
               ),
             ),
             data: (data) => _detail(strings, data),
           );
     }
-    final provider = walletListProvider((
-      includeArchived: _includeArchived,
-      page: _page,
-    ));
-    return ref
-        .watch(provider)
-        .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => Center(
-            child: TextButton(
-              onPressed: () => ref.invalidate(provider),
-              child: Text(strings.retryIdentity),
+    final first = pages.first;
+    if (!first.hasValue) {
+      return first.hasError
+          ? _retry(strings, () => ref.invalidate(requested.first))
+          : CollectionLoading(label: strings.walletLoading);
+    }
+    final wallets = <String, Wallet>{
+      for (final page in pages)
+        for (final wallet in page.value?.wallets ?? const <Wallet>[])
+          wallet.id: wallet,
+    }.values.toList(growable: false);
+    final last = pages.last;
+    return RefreshIndicator(
+      onRefresh: () async {
+        setState(() => _page = 1);
+        try {
+          ref.invalidate(requested.first);
+          await ref.read(requested.first.future);
+        } on Object {
+          // The provider presents the retry state.
+        }
+      },
+      child: ListView.builder(
+        key: PageStorageKey(_includeArchived),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        itemCount: wallets.length + 2,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  strings.walletTotal,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(
+                  'IDR ${first.value!.total}',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                SwitchListTile(
+                  title: Text(strings.walletIncludeArchived),
+                  value: _includeArchived,
+                  onChanged: (value) => setState(() {
+                    _includeArchived = value;
+                    _page = 1;
+                  }),
+                ),
+                FilledButton.icon(
+                  icon: Icon(CakarIcons.resolve('plus')),
+                  onPressed: () => _edit('create'),
+                  label: Text(strings.walletNew),
+                ),
+              ],
+            );
+          }
+          if (index == wallets.length + 1) {
+            final failed = pages.indexWhere((page) => page.hasError);
+            return Column(
+              children: [
+                if (wallets.isEmpty && !last.isLoading && failed < 0)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(strings.walletEmpty),
+                  ),
+                if (failed >= 0)
+                  _retry(strings, () => ref.invalidate(requested[failed]))
+                else if (pages.any((page) => page.isLoading))
+                  LinearProgressIndicator(semanticsLabel: strings.walletLoading)
+                else if (last.value?.hasMore == true)
+                  TextButton(
+                    onPressed: () {
+                      if (_page == requested.length) setState(() => _page++);
+                    },
+                    child: Text(strings.walletLoadMore),
+                  ),
+              ],
+            );
+          }
+          final wallet = wallets[index - 1];
+          return ListTile(
+            key: ValueKey(wallet.id),
+            leading: Icon(
+              CakarIcons.resolve(wallet.archived ? 'archive' : 'wallet'),
             ),
-          ),
-          data: (data) => ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(
-                strings.walletTotal,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Text(
-                'IDR ${data.total}',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              SwitchListTile(
-                title: Text(strings.walletIncludeArchived),
-                value: _includeArchived,
-                onChanged: (value) => setState(() {
-                  _includeArchived = value;
-                  _page = 1;
-                }),
-              ),
-              FilledButton.icon(
-                icon: Icon(CakarIcons.resolve('plus')),
-                onPressed: () => _edit('create'),
-                label: Text(strings.walletNew),
-              ),
-              if (data.wallets.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(strings.walletEmpty),
-                ),
-              for (final wallet in data.wallets)
-                ListTile(
-                  key: ValueKey(wallet.id),
-                  leading: Icon(
-                    CakarIcons.resolve(wallet.archived ? 'archive' : 'wallet'),
-                  ),
-                  title: Text(wallet.name),
-                  subtitle: Text(
-                    '${_type(strings, wallet.type)} · IDR ${wallet.balance}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
-                  ),
-                  trailing: IconButton(
-                    key: ValueKey('wallet-open-${wallet.id}'),
-                    tooltip: strings.walletOpenDetail,
-                    onPressed: () => setState(() => _selected = wallet.id),
-                    icon: Icon(CakarIcons.resolve('arrow-up-right')),
-                  ),
-                  onTap: () => setState(() => _selected = wallet.id),
-                ),
-              if (_page > 1 || data.hasMore)
-                Wrap(
-                  children: [
-                    if (_page > 1)
-                      TextButton(
-                        onPressed: () => setState(() => _page--),
-                        child: Text(strings.walletPrevious),
-                      ),
-                    if (data.hasMore)
-                      TextButton(
-                        onPressed: () => setState(() => _page++),
-                        child: Text(strings.walletNext),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        );
+            title: Text(wallet.name),
+            subtitle: Text(
+              '${_type(strings, wallet.type)} · IDR ${wallet.balance}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
+            ),
+            trailing: IconButton(
+              key: ValueKey('wallet-open-${wallet.id}'),
+              tooltip: strings.walletOpenDetail,
+              onPressed: () => setState(() => _selected = wallet.id),
+              icon: Icon(CakarIcons.resolve('arrow-up-right')),
+            ),
+            onTap: () => setState(() => _selected = wallet.id),
+          );
+        },
+      ),
+    );
   }
+
+  Widget _retry(AppLocalizations strings, VoidCallback retry) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(strings.walletLoadFailed),
+      TextButton(onPressed: retry, child: Text(strings.retryIdentity)),
+    ],
+  );
 
   Widget _detail(AppLocalizations strings, WalletDetail data) {
     final wallet = data.wallet;
-    return ListView(
+    return ListView.builder(
+      key: PageStorageKey(wallet.id),
       padding: const EdgeInsets.all(16),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => setState(() => _selected = null),
-            icon: Icon(CakarIcons.resolve('arrow-left')),
-            label: Text(strings.walletBack),
-          ),
-        ),
-        Text(wallet.name, style: Theme.of(context).textTheme.titleLarge),
-        Text(
-          'IDR ${wallet.balance}',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        Text('${strings.walletOpeningDate}: ${wallet.openingDate}'),
-        if (!wallet.archived)
-          Wrap(
-            spacing: 8,
+      itemCount: data.history.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextButton.icon(
-                key: const ValueKey('wallet-new-transfer'),
-                onPressed: () => _movement(wallet, 'transfer', 'create'),
-                icon: Icon(CakarIcons.resolve('arrow-left-right')),
-                label: Text(strings.walletTransfer),
-              ),
-              TextButton.icon(
-                key: const ValueKey('wallet-new-adjustment'),
-                onPressed: () => _movement(wallet, 'adjustment', 'create'),
-                icon: Icon(CakarIcons.resolve('sliders-horizontal')),
-                label: Text(strings.walletAdjustment),
-              ),
-            ],
-          ),
-        Wrap(
-          spacing: 8,
-          children: [
-            TextButton.icon(
-              onPressed: () => _edit('update', data),
-              icon: Icon(CakarIcons.resolve('pencil')),
-              label: Text(strings.walletEdit),
-            ),
-            TextButton.icon(
-              onPressed: () => _edit('correct-opening', data),
-              icon: Icon(CakarIcons.resolve('undo-2')),
-              label: Text(strings.walletCorrect),
-            ),
-            TextButton.icon(
-              onPressed: () =>
-                  _edit(wallet.archived ? 'restore' : 'archive', data),
-              icon: Icon(
-                CakarIcons.resolve(
-                  wallet.archived ? 'archive-restore' : 'archive',
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _selected = null),
+                  icon: Icon(CakarIcons.resolve('arrow-left')),
+                  label: Text(strings.walletBack),
                 ),
               ),
-              label: Text(
-                wallet.archived ? strings.walletRestore : strings.walletArchive,
+              Text(wallet.name, style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'IDR ${wallet.balance}',
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
-            ),
-          ],
-        ),
-        Text(
-          strings.walletHistory,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        if (data.history.isEmpty) Text(strings.walletHistoryEmpty),
-        for (final item in data.history)
-          ListTile(
-            trailing: item['movement'] is Map<String, dynamic>
-                ? _movementActions(
-                    strings,
-                    wallet,
-                    item['movement'] as Map<String, dynamic>,
-                  )
-                : null,
-            leading: Icon(
-              CakarIcons.resolve(
-                item['reversal_of'] == null ? 'activity' : 'undo-2',
+              Text('${strings.walletOpeningDate}: ${wallet.openingDate}'),
+              if (!wallet.archived)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton.icon(
+                      key: const ValueKey('wallet-new-transfer'),
+                      onPressed: () => _movement(wallet, 'transfer', 'create'),
+                      icon: Icon(CakarIcons.resolve('arrow-left-right')),
+                      label: Text(strings.walletTransfer),
+                    ),
+                    TextButton.icon(
+                      key: const ValueKey('wallet-new-adjustment'),
+                      onPressed: () =>
+                          _movement(wallet, 'adjustment', 'create'),
+                      icon: Icon(CakarIcons.resolve('sliders-horizontal')),
+                      label: Text(strings.walletAdjustment),
+                    ),
+                  ],
+                ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => _edit('update', data),
+                    icon: Icon(CakarIcons.resolve('pencil')),
+                    label: Text(strings.walletEdit),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _edit('correct-opening', data),
+                    icon: Icon(CakarIcons.resolve('undo-2')),
+                    label: Text(strings.walletCorrect),
+                  ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        _edit(wallet.archived ? 'restore' : 'archive', data),
+                    icon: Icon(
+                      CakarIcons.resolve(
+                        wallet.archived ? 'archive-restore' : 'archive',
+                      ),
+                    ),
+                    label: Text(
+                      wallet.archived
+                          ? strings.walletRestore
+                          : strings.walletArchive,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            title: Text('IDR ${item['amount']}'),
-            subtitle: Text(
-              '${item['effective_date']} · ${item['reversal_of'] != null ? strings.walletReversal : switch (item['type']) {
-                      'opening' => strings.walletOpeningBalance,
-                      'transfer' => strings.walletTransfer,
-                      'adjustment' => strings.walletAdjustment,
-                      _ => strings.walletMovement,
-                    }}',
+              Text(
+                strings.walletHistory,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              if (data.history.isEmpty) Text(strings.walletHistoryEmpty),
+            ],
+          );
+        }
+        final item = data.history[index - 1];
+        return ListTile(
+          trailing: item['movement'] is Map<String, dynamic>
+              ? _movementActions(
+                  strings,
+                  wallet,
+                  item['movement'] as Map<String, dynamic>,
+                )
+              : null,
+          leading: Icon(
+            CakarIcons.resolve(
+              item['reversal_of'] == null ? 'activity' : 'undo-2',
             ),
           ),
-      ],
+          title: Text('IDR ${item['amount']}'),
+          subtitle: Text(
+            '${item['effective_date']} · ${item['reversal_of'] != null ? strings.walletReversal : switch (item['type']) {
+                    'opening' => strings.walletOpeningBalance,
+                    'transfer' => strings.walletTransfer,
+                    'adjustment' => strings.walletAdjustment,
+                    _ => strings.walletMovement,
+                  }}',
+          ),
+        );
+      },
     );
   }
 
@@ -288,13 +346,6 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       final repository = await ref.read(walletRepositoryProvider.future);
       final options = <String, String>{wallet.id: wallet.name};
       if (operation != 'cancel') {
-        if (kind == 'transfer') {
-          options.addEntries(
-            (await repository.activeWallets()).map(
-              (wallet) => MapEntry(wallet.id, wallet.name),
-            ),
-          );
-        }
         for (final id in [
           original?['wallet_id'],
           original?['destination_wallet_id'],

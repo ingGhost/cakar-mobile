@@ -15,6 +15,22 @@ Future<void> waitFor(WidgetTester tester, Finder finder) async {
   expect(finder, findsWidgets);
 }
 
+Future<void> reachProfile(WidgetTester tester, AppLocalizations strings) async {
+  final skip = find.widgetWithText(TextButton, strings.onboardingSkip);
+  final profile = find.text(strings.profileTitle);
+  await waitFor(
+    tester,
+    find.byWidgetPredicate(
+      (widget) =>
+          widget is Text &&
+          (widget.data == strings.onboardingSkip ||
+              widget.data == strings.profileTitle),
+    ),
+  );
+  if (skip.evaluate().isNotEmpty) await tester.tap(skip);
+  await waitFor(tester, profile);
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -40,7 +56,7 @@ void main() {
     await tester.enterText(fields.at(1), password);
     await tester.tap(find.widgetWithText(FilledButton, strings.signIn));
 
-    await waitFor(tester, find.text(strings.profileTitle));
+    await reachProfile(tester, strings);
     expect(find.text(email), findsOneWidget);
     expect(find.text(strings.profileTitle), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, strings.signOut));

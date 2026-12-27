@@ -90,5 +90,22 @@
   "walletDelta": "Selisih dari server",
   "walletReviewMovement": "Tinjau mutasi",
   "walletDifferent": "Pilih dompet tujuan yang berbeda.",
-  "walletMovementActions": "Tindakan mutasi"
+  "walletMovementActions": "Tindakan mutasi",
+  "configurationTitle": "Konfigurasi diperlukan",
+  "configurationUnavailable": "Aplikasi belum terhubung ke lingkungan yang valid.",
+  "configurationLocalHelp": "Siapkan API dan Firebase Auth Emulator lokal, lalu jalankan ulang dengan konfigurasi berikut.",
+  "onboardingTitle": "Selamat datang di CAKAR",
+  "onboardingBody": "Siapkan dompet pertama untuk mulai mencatat. Anda juga bisa melakukannya nanti.",
+  "onboardingWallets": "Siapkan dompet",
+  "onboardingSkip": "Nanti saja",
+  "requestTimeout": "Permintaan terlalu lama. Coba lagi.",
+  "networkUnavailable": "Layanan tidak terjangkau. Periksa koneksi Anda, lalu coba lagi.",
+  "loginRejected": "Email atau kata sandi tidak sesuai.",
+  "supportRequestId": "ID permintaan: {id}",
+  "@supportRequestId": {"placeholders": {"id": {"type": "String"}}},
+  "showPassword": "Tampilkan kata sandi",
+  "hidePassword": "Sembunyikan kata sandi",
+  "walletLoading": "Memuat dompet",
+  "walletLoadMore": "Muat dompet berikutnya",
+  "walletLoadFailed": "Dompet belum dapat dimuat."
 }

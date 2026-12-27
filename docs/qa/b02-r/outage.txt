@@ -1,0 +1,2 @@
+PASS API stalled: bounded timeout with retry, no protected content
+PASS API healthy after resume: retry returned to login
