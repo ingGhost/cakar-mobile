@@ -55,3 +55,10 @@ For each test store commit SHA, environment, build, run date, result and sanitiz
 ## B02-R
 
 Kriteria B02-R-Q01–13 mengikuti [Addendum Mobile UX & Performance v1.1](../architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](../development/B02-R-PHASE-REVIEW.md).
+
+## B05-003 · Kriteria tambahan BIL-06, BIL-08 dan QA-13
+
+1. Jadwal berikutnya memperbarui periode scheduler yang memenuhi syarat. Nama, catatan, kategori, wallet dan pembayaran tetap sama pada periode lalu, parsial, lunas dan koreksi manual. Perbaikan setelah jeda tidak mengisi bulan jeda.
+2. JSONB memuat persis empat kunci metadata. Tolak snapshot lintas pemilik, dompet pembayaran arsip dan sumber lama tanpa bukti. Konflik revisi dengan pembayaran paralel tidak memindahkan uang. Purge menghapus snapshot satu akun tanpa mengubah akun lain.
+3. Tolak pelunasan ganda, tidak lengkap atau nominal tidak pasti. Pembatalan membuka kembali alokasi dan membalik mutasi tepat sekali. Unlink mempertahankan pengeluaran manual. Konfirmasi jeda dan pelunasan harus eksplisit.
+4. Bukti PostgreSQL dan Flutter ada pada DEVELOPMENT-STATUS.md. Verifikasi APK, aksesibilitas dan alur lengkap ada di B09-MOBILE.md.

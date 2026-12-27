@@ -23,6 +23,7 @@ class Occurrence {
   Occurrence.fromJson(Map<String, dynamic> row)
     : id = row['id'] as String,
       name = row['name'] as String,
+      note = row['note'] as String?,
       kind = row['kind'] as String,
       template = row['template_id'] as String,
       period = row['period'] as String,
@@ -42,7 +43,7 @@ class Occurrence {
       position = row['position'] as int?,
       settled = row['paid_periods'] as int;
   final String id, name, kind, template, period, category, paid, status;
-  final String? wallet, debt, due, target, estimate, left;
+  final String? note, wallet, debt, due, target, estimate, left;
   final int revision, templateRevision, settled;
   final int? count, position;
   final bool overdue;
@@ -136,6 +137,109 @@ class BillRepository {
     );
     return BillPayment.fromJson(result['data'] as Map<String, dynamic>);
   }
+
+  Future<SchedulePage> templates(int page) async {
+    final body = await api.request('GET', schedules, query: {'page': page});
+    return (
+      items: (body['data'] as List)
+          .cast<Map<String, dynamic>>()
+          .map(Schedule.fromJson)
+          .toList(growable: false),
+      more: body['meta']['has_more'] as bool,
+    );
+  }
+
+  Future<void> change(
+    Schedule schedule,
+    String action,
+    Map<String, Object?> fields,
+  ) async {
+    final editing = action == 'edit';
+    await api.mutate(
+      editing ? 'PATCH' : 'POST',
+      '$schedules/${schedule.id}${editing ? "" : "/$action"}',
+      {...fields, 'revision': schedule.revision},
+      const Uuid().v4(),
+      null,
+    );
+  }
+
+  Future<List<Occurrence>> remaining(Schedule schedule) async {
+    final items = <Occurrence>[];
+    for (int page = 1; page <= 2; page++) {
+      final body = await api.request(
+        'GET',
+        occurrences,
+        query: {'template_id': schedule.id, 'page': page, 'per_page': 100},
+      );
+      items.addAll(
+        (body['data'] as List).cast<Map<String, dynamic>>().map(
+          Occurrence.fromJson,
+        ),
+      );
+      if (body['meta']['has_more'] != true) break;
+    }
+    if (items.length != schedule.count ||
+        items.map((e) => e.id).toSet().length != items.length ||
+        items.any(
+          (e) =>
+              e.template != schedule.id ||
+              e.templateRevision != schedule.revision,
+        )) {
+      throw StateError('Schedule changed');
+    }
+    return items.where((e) => e.status != 'paid').toList(growable: false);
+  }
+
+  Future<BillPayment> payoff(
+    Schedule schedule,
+    Map<String, Object?> body,
+    String? proof,
+  ) async {
+    final response = await api.mutate(
+      'POST',
+      '$schedules/${schedule.id}/early-payoff',
+      {...body, 'revision': schedule.revision},
+      const Uuid().v4(),
+      proof,
+    );
+    return BillPayment.fromJson(response['data'] as Map<String, dynamic>);
+  }
+
+  Future<BillPayment> undo(BillPayment payment, String? proof) async {
+    final action = payment.kind == 'linked' ? 'unlink' : 'cancel';
+    final response = await api.mutate(
+      'POST',
+      '/api/v1/bill-payments/${payment.id}/$action',
+      {'revision': payment.revision},
+      const Uuid().v4(),
+      proof,
+    );
+    return BillPayment.fromJson(response['data'] as Map<String, dynamic>);
+  }
+}
+
+typedef SchedulePage = ({List<Schedule> items, bool more});
+
+class Schedule {
+  Schedule.fromJson(Map<String, dynamic> row)
+    : id = row['id'] as String,
+      name = row['name'] as String,
+      kind = row['kind'] as String,
+      status = row['status'] as String,
+      category = row['category_id'] as String,
+      wallet = row['wallet_id'] as String?,
+      note = row['note'] as String?,
+      end = row['end_month'] as String?,
+      start = row['start_month'] as String,
+      count = row['period_count'] as int?,
+      revision = row['revision'] as int,
+      day = row['due_day'] as int?,
+      estimate = row['estimate'] as String?;
+  final String id, name, kind, status, category, start;
+  final String? wallet, note, end, estimate;
+  final int revision;
+  final int? count, day;
 }
 
 typedef BillPayments = ({List<BillPayment> items, bool more});

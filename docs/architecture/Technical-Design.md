@@ -70,3 +70,10 @@ Pin exact dependency versions/lockfiles, confirm Flutter/plugin minimum API26, P
 ## B02-R
 
 Bootstrap, routing, dan pengambilan data bertahap mengikuti [Addendum Mobile UX & Performance v1.1](CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](../development/B02-R-PHASE-REVIEW.md).
+
+## B05-003 · Keputusan PO untuk versi jadwal
+
+- Setiap periode membawa nama, kategori, dompet bawaan dan catatan saat dibuat. Server memilih metadata melalui daftar tetap. Kolom JSONB internal tidak diterima dari klien. Identitas kategori pengeluaran dan dompet diperiksa terpisah dengan pemilik, lalu referensi aktif divalidasi saat perubahan dan pembayaran. Riwayat tetap dapat dibaca sesudah arsip.
+- Berlaku mulai bulan berikut menurut zona pengguna. Kunci pemilik, kunci jadwal, validasi revisi, pembekuan data lama, pengisian bulan yang terlewat, revisi periode mendatang, audit dan idempotensi berada di satu transaksi. Tanpa snapshot, wajib ada revisi awal dan hasil bill.create identik milik pengguna. Konflik 409 SCHEDULE_HISTORY_UNVERIFIED membatalkan perubahan jika asal metadata tidak terbukti.
+- Periode berjalan, tunggakan, alokasi termasuk yang dibatalkan dan koreksi eksplisit tetap utuh. Periode mendatang buatan scheduler yang memenuhi syarat ikut berubah. Estimasi khusus dan target aktual dipertahankan. Jeda dan lanjut disimpan berdasarkan revisi dan bulan efektif dalam audit. Perbaikan kalender mengecualikan interval jeda.
+- Pelunasan dini memerlukan seluruh sisa, konfirmasi nominal belum pasti dan satu jurnal dengan alokasi per periode. Pokok terkait melewati command pembayaran utang. Pembatalan memakai reversal sumber. Pelepasan tautan hanya menonaktifkan alokasi dan tautan. Purge akun menghapus occurrence, rekaman idempotensi dan audit terkait pemilik.

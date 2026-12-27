@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B05-003. Pelunasan dini, pembatalan dan histori jadwal.
+
 - B05-002. Pembayaran tagihan, tautan transaksi dan cicilan utang.
 
 - B05-001. Jadwal dan checklist tagihan per bulan.

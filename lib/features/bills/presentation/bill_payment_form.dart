@@ -14,6 +14,7 @@ import '../data/bill_repository.dart';
 import 'bill_view_model.dart';
 
 void refreshBills(WidgetRef ref) {
+  ref.invalidate(schedulesProvider);
   ref.invalidate(checklistProvider);
   ref.invalidate(occurrenceProvider);
   ref.invalidate(billPaymentsProvider);
@@ -26,12 +27,41 @@ String billError(AppLocalizations s, Object e) {
     'INCOMPATIBLE_TRANSACTION' || 'ALREADY_ALLOCATED' => s.billUnavailable,
     'ALLOCATION_EXCEEDED' => s.billTooMuch,
     'PRINCIPAL_EXCEEDED' => s.debtExceeded,
-    'REVISION_CONFLICT' => s.billChanged,
+    'SCHEDULE_HISTORY_UNVERIFIED' => s.billHistoryUnknown,
+    'NO_ELIGIBLE_PERIOD' || 'INVALID_SCHEDULE_CHANGE' => s.billIneligible,
+    'INCOMPLETE_PAYOFF' || 'REVISION_CONFLICT' => s.billChanged,
+    'INVALID_PAYOFF_AMOUNT' || 'RESOURCE_NOT_FOUND' => s.billPayInvalid,
     'CONFIRMED_TARGET_REQUIRED' ||
     'VALIDATION_FAILED' ||
     'WALLET_UNAVAILABLE' => s.billPayInvalid,
     _ => s.trxFailed,
   };
+}
+
+Future<bool> billReview(
+  BuildContext context,
+  String title,
+  String message,
+) async {
+  final s = AppLocalizations.of(context)!;
+  return await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(child: Text(message)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(s.cancelDeletion),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(s.trxConfirm),
+            ),
+          ],
+        ),
+      ) ??
+      false;
 }
 
 class BillPaymentForm extends ConsumerStatefulWidget {
@@ -368,6 +398,39 @@ class BillPaymentHistory extends ConsumerStatefulWidget {
 
 class _BillPaymentHistoryState extends ConsumerState<BillPaymentHistory> {
   int page = 1;
+  bool busy = false;
+  Future<void> undo(BillPayment payment) async {
+    if (busy) return;
+    final s = AppLocalizations.of(context)!;
+    final linked = payment.kind == 'linked';
+    final ok = await billReview(
+      context,
+      linked ? s.billUnlink : s.billUndo,
+      '${payment.date} · Rp ${payment.amount}\n${linked ? s.billRetain : s.billReversal}',
+    );
+    if (!mounted || !ok) return;
+    setState(() => busy = true);
+    try {
+      final repo = await ref.read(billRepositoryProvider.future);
+      if (!mounted) return;
+      final result = await confirmLoanRisk(
+        context,
+        (proof) => repo.undo(payment, proof),
+      );
+      if (mounted && result != null) {
+        page = 1;
+        refreshBills(ref);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(billError(s, e))));
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
@@ -381,10 +444,18 @@ class _BillPaymentHistoryState extends ConsumerState<BillPaymentHistory> {
               data: (result) => Column(
                 children: [
                   if (result.items.isEmpty) Text(s.debtNoPayment),
+                  if (busy) const LinearProgressIndicator(),
                   for (final payment in result.items)
                     ListTile(
                       leading: Icon(CakarIcons.resolve('receipt')),
                       title: Text('Rp ${payment.portions[widget.row.id]}'),
+                      trailing: IconButton(
+                        tooltip: payment.kind == 'linked'
+                            ? s.billUnlink
+                            : s.billUndo,
+                        icon: Icon(CakarIcons.resolve('x')),
+                        onPressed: busy ? null : () => undo(payment),
+                      ),
                       subtitle: Text(
                         '${payment.date} · ${payment.kind == 'linked' ? s.billLinked : s.billPaid}',
                       ),
