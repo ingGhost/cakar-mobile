@@ -262,7 +262,9 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                           Text(
                             '${s.debtPrincipal} ${BalanceVisibility.amount(context, loan.principal)}',
                           ),
-                          Text('${s.debtPaid} Rp ${loan.paid}'),
+                          Text(
+                            '${s.debtPaid} ${BalanceVisibility.amount(context, loan.paid)}',
+                          ),
                           if (loan.due != null)
                             Text('${s.debtDue} ${loan.due}'),
                         ],
@@ -350,9 +352,14 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                                         PaymentForm(loan, prior: item),
                                   ),
                                 ),
-                                title: Text('Rp ${item.principal}'),
+                                title: Text(
+                                  BalanceVisibility.amount(
+                                    context,
+                                    item.principal,
+                                  ),
+                                ),
                                 subtitle: Text(
-                                  '${item.date} · ${s.debtFee} Rp ${item.fee}',
+                                  '${item.date} · ${s.debtFee} ${BalanceVisibility.amount(context, item.fee)}',
                                 ),
                               ),
                             _Pages(

@@ -70,7 +70,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           children: [
             Text(label(s, row), style: Theme.of(sheet).textTheme.titleLarge),
             Text(
-              'Rp ${row.amount}',
+              BalanceVisibility.amount(sheet, row.amount),
               style: Theme.of(sheet).textTheme.headlineSmall,
             ),
             Text(row.day),
@@ -450,7 +450,10 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
                   constraints: BoxConstraints(
                     maxWidth: MediaQuery.sizeOf(context).width * .38,
                   ),
-                  child: Text('Rp ${entry.amount}', textAlign: TextAlign.end),
+                  child: Text(
+                    BalanceVisibility.amount(context, entry.amount),
+                    textAlign: TextAlign.end,
+                  ),
                 ),
                 onTap: () => widget.open(entry),
               ),

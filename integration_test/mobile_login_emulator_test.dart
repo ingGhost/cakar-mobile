@@ -15,20 +15,19 @@ Future<void> waitFor(WidgetTester tester, Finder finder) async {
   expect(finder, findsWidgets);
 }
 
-Future<void> reachProfile(WidgetTester tester, AppLocalizations strings) async {
-  final skip = find.widgetWithText(TextButton, strings.onboardingSkip);
-  final profile = find.text(strings.profileTitle);
+Future<void> reachHome(WidgetTester tester, AppLocalizations strings) async {
+  final skip = find.text(strings.onboardingSkip);
+  final navigation = find.byType(NavigationBar);
   await waitFor(
     tester,
     find.byWidgetPredicate(
       (widget) =>
-          widget is Text &&
-          (widget.data == strings.onboardingSkip ||
-              widget.data == strings.profileTitle),
+          widget is NavigationBar ||
+          (widget is Text && widget.data == strings.onboardingSkip),
     ),
   );
   if (skip.evaluate().isNotEmpty) await tester.tap(skip);
-  await waitFor(tester, profile);
+  await waitFor(tester, navigation);
 }
 
 void main() {
@@ -56,7 +55,11 @@ void main() {
     await tester.enterText(fields.at(1), password);
     await tester.tap(find.widgetWithText(FilledButton, strings.signIn));
 
-    await reachProfile(tester, strings);
+    await reachHome(tester, strings);
+    await tester.tap(find.text(strings.navMore).hitTestable());
+    await waitFor(tester, find.text(strings.profileTitle));
+    await tester.tap(find.text(strings.profileTitle));
+    await waitFor(tester, find.text(email));
     expect(find.text(email), findsOneWidget);
     expect(find.text(strings.profileTitle), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, strings.signOut));

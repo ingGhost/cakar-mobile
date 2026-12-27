@@ -158,6 +158,10 @@ B08-003 terintegrasi melalui backend #20 `ae19b85` dan mobile #19 `fddc16d`. B09
 
 Restore PostgreSQL 17 dari cakar_test lulus rekonsiliasi dan isolasi. Smoke HTTPS loopback lulus, termasuk penolakan HTTP dan hostname sertifikat yang salah. Smoke runtime read-only cakar_local lulus. Replay tombstone sintetis lulus pada salinan restore terisolasi. Prosedur replay untuk lingkungan target masih terbuka. Compose remote, pengujian DEV, dan gate B09 masih terbuka. B09-002 terintegrasi melalui backend #22 `15ede75` dan mobile #21 `5eea827`.
 
+## B09 · Regresi MVP lanjutan
+
+Skenario lintas fitur lulus pada PostgreSQL native dan tampilan APK API 26. Restore bukti privat lokal dan purge pengguna sintetis lulus. Sebelas rute Console merender memakai role uji. Tunnel HTTPS lulus smoke, tetapi terhubung ke cakar_local dengan role superuser dan belum memenuhi syarat uji login. R2 DEFERRED. Lihat [checklist dan defect QA MVP](B09-MVP-REVIEW.md).
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'mobile_login_emulator_test.dart' show reachProfile, waitFor;
+import 'mobile_login_emulator_test.dart' show reachHome, waitFor;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -31,8 +31,8 @@ void main() {
     await tester.enterText(fields.at(0), email);
     await tester.enterText(fields.at(1), password);
     await tester.tap(find.widgetWithText(FilledButton, strings.signIn));
-    await reachProfile(tester, strings);
-    final wallets = find.widgetWithText(FilledButton, strings.walletsTitle);
+    await reachHome(tester, strings);
+    final wallets = find.text(strings.walletsTitle).hitTestable();
     await waitFor(tester, wallets);
     await tester.tap(wallets);
     await waitFor(tester, find.byType(WalletScreen));
@@ -58,7 +58,7 @@ void main() {
     expect(find.text('QA Wallet'), findsOneWidget);
     await tester.tap(row);
     await waitFor(tester, find.text(strings.walletBack));
-    await waitFor(tester, find.text('IDR 150000'));
+    await waitFor(tester, find.text('Rp 150,000'));
     await tester.scrollUntilVisible(find.text(strings.walletHistory), 150);
     await tester.scrollUntilVisible(
       find.textContaining(strings.walletOpeningBalance),
