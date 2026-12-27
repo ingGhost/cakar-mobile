@@ -74,19 +74,40 @@ def more(*expected):
     choose('More', 'Lainnya')
     choose(*expected)
 
-def scroll_find(expected):
+def scroll_find(*expected):
     for _ in range(14):
         for node in nodes():
-            if any(expected in label for label in labels(node)):
+            if any(value in label for value in expected for label in labels(node)):
                 return node
         adb('shell', 'input', 'swipe', '540', '1650', '540', '680', '400')
-    raise AssertionError('Missing item after scrolling: ' + expected)
+    raise AssertionError('Missing item after scrolling: ' + ' / '.join(expected))
 
 if options == ['--history-pages']:
     choose('Transactions', 'Transaksi')
     tap(scroll_find('Load more'))
     scroll_find('QA pagination anchor')
     print('PASS APK loads the next history page and reaches its anchor', flush=True)
+    raise SystemExit()
+
+if options == ['--quick-expense']:
+    login()
+    record = wait('Record', 'Catat')
+    started = time.monotonic()
+    tap(record)
+    choose('Expense', 'Pengeluaran')
+    wait('New transaction', 'Catat transaksi')
+    fields = [n for n in nodes() if n.get('class') == 'android.widget.EditText']
+    assert len(fields) == 1, 'Optional fields should start collapsed'
+    tap(fields[0])
+    adb('shell', 'input', 'text', '1234')
+    back()
+    choose('QA Expense')
+    tap(scroll_find('Save', 'Simpan'))
+    wait('Home', 'Beranda')
+    elapsed = time.monotonic() - started
+    choose('Transactions', 'Transaksi')
+    scroll_find('1,234', '1.234')
+    print(f'PASS APK saves a routine expense without optional fields. ADB/UIAutomator elapsed {elapsed:.2f} s.', flush=True)
     raise SystemExit()
 
 if options == ['--appearance']:
