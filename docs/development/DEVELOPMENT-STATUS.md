@@ -83,6 +83,15 @@ B04 terintegrasi melalui backend #10 1322a85 dan mobile #9 941f59e. **B05-001 IM
 - PHP 35 tes / 281 assertion, Composer, Pint, Larastan, OpenAPI 70 operasi dan 5 contoh lulus. Flutter format, analyze dan 28 tes lulus, dua widget checklist diulang setelah perubahan total. Tidak ada pengujian APK.
 
 
+## B05-002 · Pembayaran tagihan, tautan transaksi dan cicilan utang
+
+B05-001 terintegrasi di development melalui backend #11 a732006 dan mobile #10 5353803. **B05-002 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- BIL-04/07, QA-09/10/14. Pembayaran memerlukan target aktual atau konfirmasi eksplisit. Mendukung parsial, tanggal pembayaran berbeda dari periode, pembayaran utang melalui satu event dan fee terpisah, serta link satu pengeluaran manual seutuhnya tanpa posting kedua. API linked dipetakan ke kind link pada indeks unik database. Flutter mengirim revisi transaksi dan occurrence, meminta konfirmasi sebelum mengirim dan memperbarui saldo, utang dan checklist.
+- 35 tes PHP / 296 assertion. PostgreSQL 34 tes / 801 assertion termasuk dua proses membayar Rp350.000 pada revisi yang sama, hanya satu berhasil. Cicilan utang Rp150.000 dengan biaya Rp1.000 mengurangi pokok Rp150.000, hanya biaya yang menjadi expense. Tes tautan 1 / 21 diulang sesudah penambahan validasi revisi transaksi. Migrasi 52 lulus di test lalu lokal, 361 privilege wajib pada 18 tabel diverifikasi di masing-masing database tanpa kesalahan. Lokal 0 event, 0 pengguna, proteksi jurnal tetap aktif.
+- Larastan, Pint, Composer, sinkronisasi OpenAPI 70 operasi dan 5 contoh, format, analyze dan 30 tes Flutter lulus. Unlink, koreksi melalui sumber dan pelunasan dini tetap B05-003. Perangkat ditunda ke B09.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

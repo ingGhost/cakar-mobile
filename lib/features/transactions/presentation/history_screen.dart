@@ -99,6 +99,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               ),
             ] else ...[
               Text(s.trxSource),
+              if (row.source == 'bill_payment' || row.linked)
+                TextButton(
+                  onPressed: () => Navigator.pop(sheet, 'bills'),
+                  child: Text(s.billTitle),
+                ),
               if (['wallet_movement', 'wallet_opening'].contains(row.source))
                 TextButton(
                   onPressed: () => Navigator.pop(sheet, 'wallets'),
@@ -115,6 +120,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         context,
         MaterialPageRoute(builder: (_) => ReceiptEditor(row)),
       );
+      if (mounted) ref.invalidate(historyProvider);
+      return;
+    }
+    if (result == 'bills') {
+      await context.push('/bills');
       if (mounted) ref.invalidate(historyProvider);
       return;
     }
@@ -137,6 +147,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         'debt' => s.debtPayable,
         'receivable' => s.debtReceivable,
         'debt_payment' => s.debtHistory,
+        'bill_payment' => s.billTitle,
         'transfer' => s.walletTransfer,
         'adjustment' => s.walletAdjustment,
         'opening' => s.walletOpeningBalance,

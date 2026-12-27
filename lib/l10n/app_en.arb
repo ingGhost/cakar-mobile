@@ -237,5 +237,16 @@
   "billPeriods": "Months (1–180)",
   "billLoan": "Link a payable (optional)",
   "billChanged": "Bill changed. Refresh details.",
-  "billInvalid": "Check the category, schedule and amounts. Instalments cannot exceed 180 months."
+  "billInvalid": "Check the category, schedule and amounts. Instalments cannot exceed 180 months.",
+  "billPay": "Pay bill",
+  "billLink": "Link expense",
+  "billLinked": "Linked",
+  "billLinkInfo": "Select a matching manual expense. This will not debit your wallet again.",
+  "billNewPayment": "New payment",
+  "billPayAmount": "Payment amount",
+  "billPayInvalid": "Check the wallet, date, payment and confirmed amount for this period.",
+  "billPick": "Choose expense",
+  "billConfirm": "Confirm payment",
+  "billTooMuch": "Payment exceeds the remaining bill.",
+  "billUnavailable": "Expense is incompatible or already linked."
 }

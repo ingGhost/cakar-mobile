@@ -15,3 +15,4 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | B04-001 | DEFERRED | DEB-01 DEB-03 | M-50–52, MF-07. Cek pinjaman baru dan lama, dua jenis, status, tanggal, konfirmasi kas negatif, pemuatan detail dan presisi IDR. |
 | B04-002 | DEFERRED | DEB-02 DEB-04 | M-51–53, QA-07/08. Verifikasi bunga masuk dan biaya keluar, pelunasan, dompet negatif, koreksi dan pembatalan, status setelah refresh. |
 | B05-001 | DEFERRED | BIL-01 BIL-02 BIL-03 BIL-05 BIL-09 | M-60–65. Pilih bulan, tempo pendek, tunggakan dan progres. Cek 180 periode, input bertahap, performa dan sinkronisasi setelah pergantian bulan. |
+| B05-002 | DEFERRED | BIL-04 BIL-07 | M-61/63, QA-09/10/14. Konfirmasi target, transaksi manual lintas bulan, bunga, tap ganda dan refresh saldo setelah gangguan koneksi. |

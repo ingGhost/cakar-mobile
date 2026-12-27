@@ -8,6 +8,7 @@ import '../../identity/presentation/identity_view_model.dart';
 import '../../transactions/presentation/transaction_form.dart';
 import '../data/bill_repository.dart';
 import 'bill_form.dart';
+import 'bill_payment_form.dart';
 import 'bill_view_model.dart';
 
 String billStatus(AppLocalizations s, Occurrence row) => [
@@ -280,6 +281,16 @@ class BillDetail extends ConsumerWidget {
                     '${s.billTarget} ${row.target == null ? s.billUnknown : 'Rp ${row.target}'}',
                   ),
                   Text('${s.billPaid} Rp ${row.paid}'),
+                  if (row.status != 'paid')
+                    FilledButton.icon(
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(builder: (_) => BillPaymentForm(row)),
+                      ),
+                      icon: Icon(CakarIcons.resolve('calendar-check')),
+                      label: Text(s.billPay),
+                    ),
+                  BillPaymentHistory(row),
                   OutlinedButton.icon(
                     onPressed: () => Navigator.push<String>(
                       context,

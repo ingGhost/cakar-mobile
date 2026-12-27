@@ -14,3 +14,11 @@ final occurrenceProvider = FutureProvider.autoDispose
           (await ref.watch(billRepositoryProvider.future)).detail(id),
       retry: (_, _) => null,
     );
+
+final billPaymentsProvider = FutureProvider.autoDispose
+    .family<BillPayments, ({String id, int page})>(
+      (ref, q) async =>
+          (await ref.watch(billRepositoryProvider.future))
+              .history(q.id, q.page),
+      retry: (_, _) => null,
+    );
