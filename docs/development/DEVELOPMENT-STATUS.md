@@ -129,6 +129,15 @@ B06 terintegrasi melalui backend #15 fdb823b dan mobile #14 58ab09f. **B07-001 I
 - Flutter analyze, 40 tes unit/widget dalam regresi dan 1 widget navigasi tambahan lulus. Kotlin DevicePin dan MainActivity terkompilasi langsung dengan Android SDK 36 dan Flutter embedding lokal. Tidak ada build APK. Backend hanya perubahan dokumentasi.
 
 
+## B07-002 · Pengingat lokal dan preferensi akun
+
+B07-001 terintegrasi melalui backend #16 ef22cd7 dan mobile #15 cb86438. **B07-002 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- **B07 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**. Pengingat tagihan, cicilan, utang/piutang dan Catat harian memakai preferensi akun. Proyeksi jadwal minimal dan diasosiasikan dengan pemilik. H-3/H-1/H terpilih, jam jatuh tempo dan harian, izin OS kontekstual, pengiriman inexact, dan penyaringan nominal privat. Penjadwalan memakai zona IANA akun dengan batas 30 hari dan 96 alarm. Notifikasi menyimpan rute minimal dan autentikasi tetap berlaku saat membuka detail.
+- Sinkronisasi mengikuti sesi, resume dan mutasi berhasil. Alarm akun lama, akses yang diketahui dicabut dan izin OS yang hilang dibersihkan. Saat offline pengingat dapat mencerminkan sinkronisasi terakhir. Tidak ada push lintas perangkat. Plugin flutter_local_notifications 22.3.3 dan timezone 0.11.2 mempertahankan minSdk 26 dan compileSdk/targetSdk 36. Gradle checkLocalDebugAarMetadata dan processLocalDebugMainManifest lulus, dengan peringatan deprecation plugin. APK dan emulator ditunda ke B09.
+- Migrasi 55 diterapkan pada cakar_test, lalu cakar_local sesudah tes. 396 hak kolom pada 19 tabel lulus pemeriksaan pada masing-masing target. Tidak ada grant DELETE, perubahan owner atau hak jurnal. PostgreSQL 42 tes / 1.078 assertion dan PHP 35 / 366 lulus. Composer, Pint, Larastan, OpenAPI 70 operasi / 5 contoh, Flutter format/analyze serta 43 unit/widget lulus. Jadwal timezone/DST, deduplikasi, privasi dan penolakan payload rute invalid diuji. Izin perangkat, reboot, Doze, ketepatan pengiriman dan pengosongan notifikasi sistem diuji di B09.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

@@ -320,5 +320,27 @@
   "pinImmediate": "Immediately",
   "pinOneMinute": "1 minute",
   "pinFiveMinutes": "5 minutes",
-  "pinDisable": "Turn off PIN"
+  "pinDisable": "Turn off PIN",
+  "remindersTitle": "Reminders",
+  "reminderDaily": "Daily recording",
+  "reminderBills": "Bills due",
+  "reminderDebts": "Loans due",
+  "reminderDueTime": "Due-date reminder time",
+  "reminderDailyTime": "Daily reminder time",
+  "reminderDueToday": "Due day",
+  "reminderHideAmount": "Hide notification amounts",
+  "reminderPermission": "Allow notifications",
+  "reminderPermissionDenied": "Android notifications are disabled. Enable CAKAR notifications in device settings.",
+  "reminderCaveat": "Delivery is approximate. When offline, reminders can reflect the last successful sync.",
+  "reminderDailyBody": "Time to review today’s finances.",
+  "reminderBillBody": "Review an upcoming bill.",
+  "reminderDebtBody": "Review an upcoming loan due date.",
+  "reminderDaysBefore": "{days} days before",
+  "@reminderDaysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

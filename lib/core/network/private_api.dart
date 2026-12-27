@@ -7,6 +7,16 @@ import 'dio_provider.dart';
 import '../../features/identity/data/app_access.dart';
 import '../../features/identity/data/identity_repository.dart';
 
+final privateMutationProvider = NotifierProvider<PrivateMutation, int>(
+  PrivateMutation.new,
+);
+
+class PrivateMutation extends Notifier<int> {
+  @override
+  int build() => 0;
+  void committed() => state++;
+}
+
 final privateApiProvider = FutureProvider.autoDispose<PrivateApi>((ref) async {
   final dio = ref.watch(dioProvider);
   final cancel = CancelToken();
@@ -29,6 +39,9 @@ final privateApiProvider = FutureProvider.autoDispose<PrivateApi>((ref) async {
       return identity.auth.currentUser?.uid == user.uid ? token : null;
     },
     cancelToken: cancel,
+    onCommitted: () {
+      if (ref.mounted) ref.read(privateMutationProvider.notifier).committed();
+    },
     onRejected: () async {
       if (identity.auth.currentUser?.uid == user.uid) {
         await identity.auth.signOut();
@@ -38,9 +51,16 @@ final privateApiProvider = FutureProvider.autoDispose<PrivateApi>((ref) async {
 });
 
 class PrivateApi {
-  PrivateApi(this._dio, this._token, {this.cancelToken, this.onRejected});
+  PrivateApi(
+    this._dio,
+    this._token, {
+    this.cancelToken,
+    this.onRejected,
+    this.onCommitted,
+  });
 
   final CancelToken? cancelToken;
+  final void Function()? onCommitted;
   final Future<void> Function()? onRejected;
 
   final Dio _dio;
@@ -64,6 +84,7 @@ class PrivateApi {
       confirmation: confirmation,
     );
     _pending.remove(intent);
+    onCommitted?.call();
     return response;
   }
 

@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B07-002. Pengingat lokal dan preferensi akun.
+
 - B07-001. Navigasi, privasi tampilan dan PIN perangkat.
 
 - B06-002. Grafik kategori, tren dan rekonsiliasi kas.

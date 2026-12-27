@@ -72,7 +72,7 @@ B02-R-01–06 harus ditinjau sebelum B03. Lihat [addendum](../architecture/CAKAR
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |
 |---|---|---|---|---|---|---|---|
 | B07-001 | Gate B06 | MO | UX-01, UX-02, UX-03, UX-04, UX-05 · ADR 003, 011, 013, 017 | Integrasikan navigasi, Catat, suggestion, tema/bahasa dan app lock | Seluruh screen terkait berfungsi; jumlah tersembunyi juga tidak tampil di semantics | Widget route, locale, scaling, privacy, Android lock | Implementasi selesai, QA perangkat B09 |
-| B07-002 | B07-001 | BE + MO | REM-01, REM-02, REM-03, REM-04 · ADR 003, 011, 013, 017 | Preferensi dan notifikasi lokal jatuh tempo/harian | Jadwal pulih dan permission denial aman; konten privat | Unit scheduler, preference contract, device reboot/timezone | Antre |
+| B07-002 | B07-001 | BE + MO | REM-01, REM-02, REM-03, REM-04 · ADR 003, 011, 013, 017 | Preferensi dan notifikasi lokal jatuh tempo/harian | Jadwal pulih dan permission denial aman; konten privat | Unit scheduler, preference contract, device reboot/timezone | Implementasi selesai, QA perangkat B09 |
 ## B08 — Super Admin Console
 
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |

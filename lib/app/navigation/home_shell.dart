@@ -11,6 +11,7 @@ import '../../features/catalog/data/catalog_repository.dart';
 import '../../features/debts/presentation/debt_form.dart';
 import '../../features/identity/presentation/identity_view_model.dart';
 import '../../features/reports/presentation/dashboard_panel.dart';
+import '../../features/reminders/data/device_notifications.dart';
 import '../../features/reports/presentation/dashboard_view_model.dart';
 import '../../features/transactions/presentation/transaction_form.dart';
 import '../../features/wallets/data/wallet_repository.dart';
@@ -40,6 +41,21 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       onHide: () => _timer?.cancel(),
     );
     _schedule();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openReminder(ref.read(notificationTapProvider));
+    });
+  }
+
+  void _openReminder(String? path) {
+    if (!mounted || path == null) return;
+    final current = ref.read(identityViewModelProvider).asData?.value;
+    if (current?.stage != IdentityStage.profile) return;
+    ref.read(notificationTapProvider.notifier).clear();
+    if (path == '/transactions') {
+      context.go(path);
+    } else {
+      unawaited(context.push(path));
+    }
   }
 
   void _schedule() {
@@ -164,6 +180,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
+    ref.listen(notificationTapProvider, (_, path) => _openReminder(path));
     return Scaffold(
       body: widget.body,
       bottomNavigationBar: NavigationBar(
@@ -259,6 +276,7 @@ class MorePage extends StatelessWidget {
               ('/reports', 'chart-pie', s.reportsTitle),
               ('/debts', 'hand-coins', s.debtTitle),
               ('/catalog', 'tags', s.catalogTitle),
+              ('/reminders', 'bell', s.remindersTitle),
               ('/settings', 'settings', s.settingsTitle),
               ('/account', 'user', s.profileTitle),
             ])

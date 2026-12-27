@@ -8,6 +8,10 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 
 ## Snapshot saat ini
 
+OpenAPI 1.0.10. Preferensi menyertakan offset jatuh tempo dan proyeksi opsional dengan zona serta target terbatas. SHA-256 `cc419c9d14cd587903775ee6997b314483e5f35e7a920948dd25cda8aa44a082`. Sumber backend `3f8384c4f2d804f125bbd1a153eba4ef3f48c018`.
+
+## Snapshot sebelumnya
+
 OpenAPI 1.0.9. Drilldown kategori berpaginasi, tren 12 bulan maksimum dan komponen rekonsiliasi kas lengkap. SHA-256 `577ae3f2851b1490382937a9e2aa5b0fac7eaa76aa7da673f3e33070a8649d68`. Sumber backend `dd8a66bbd987e01074948a58a26e79c2d3705545`.
 
 ## Snapshot sebelumnya

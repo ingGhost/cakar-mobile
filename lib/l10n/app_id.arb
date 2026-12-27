@@ -314,5 +314,25 @@
   "pinImmediate": "Segera",
   "pinOneMinute": "1 menit",
   "pinFiveMinutes": "5 menit",
-  "pinDisable": "Nonaktifkan PIN"
+  "pinDisable": "Nonaktifkan PIN",
+  "remindersTitle": "Pengingat",
+  "reminderDaily": "Catat harian",
+  "reminderBills": "Jatuh tempo tagihan",
+  "reminderDebts": "Jatuh tempo utang/piutang",
+  "reminderDueTime": "Jam pengingat jatuh tempo",
+  "reminderDailyTime": "Jam pengingat harian",
+  "reminderDueToday": "Hari jatuh tempo",
+  "reminderHideAmount": "Sembunyikan nominal notifikasi",
+  "reminderPermission": "Izinkan notifikasi",
+  "reminderPermissionDenied": "Notifikasi Android dinonaktifkan. Izinkan notifikasi CAKAR di pengaturan perangkat.",
+  "reminderCaveat": "Waktu pengiriman bersifat perkiraan. Saat offline, pengingat dapat mengikuti sinkronisasi terakhir.",
+  "reminderDailyBody": "Saatnya mencatat keuangan hari ini.",
+  "reminderBillBody": "Periksa tagihan yang mendekati jatuh tempo.",
+  "reminderDebtBody": "Periksa utang atau piutang yang mendekati jatuh tempo.",
+  "reminderDaysBefore": "H-{days}",
+  "@reminderDaysBefore": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  }
 }
