@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B03-003. Bukti privat dan retry terpisah.
+
 - B03-002. Transaksi manual, koreksi ledger dan riwayat.
 
 - B03-001. Kategori berikon, tempat per pengguna, pencarian bertahap dan saran pribadi. Kontrak v1.0.1.

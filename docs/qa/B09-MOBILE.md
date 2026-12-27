@@ -11,3 +11,4 @@ Keputusan PO setelah B02-R. Bukti terdahulu tetap berlaku untuk versi dan target
 | MQA-05 | DEFERRED | Q13, UXP-01–11 | Profil startup 20 peluncuran, hitungan request, scrolling dan memori. Investigasi ulang dua timeout API 37 dan peringatan penghentian opt-out Impeller. |
 | MQA-06 | DEFERRED | TRX-04/05, UX-03/06 | M-23/25/81, simpan kategori langsung ke draft, pindah akun, arsip, pencarian, picker ikon dan tempat opsional di perangkat. |
 | B03-002 | DEFERRED | TRX-01 TRX-02 TRX-03 TRX-04 TRX-05 | AUTH-04, M-20–25. Uji alur pertama, filter, jumlah besar, pemutusan koneksi, pergantian akun dan koreksi lintas periode pada APK. |
+| B03-003 | DEFERRED | TRX-06 | M-21–25, QA-26a. Kamera dan galeri, hapus salinan cache, preview, kehilangan koneksi, proses mati dan retry, ganti dan hapus, review visual CR-001, uji R2 privat berizin. |

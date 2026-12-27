@@ -161,5 +161,19 @@
   "trxChoose": "Choose",
   "trxLoad": "Loading history",
   "trxNeedWallet": "Create a wallet first",
-  "trxSaved": "Transaction saved"
+  "trxSaved": "Transaction saved",
+  "receiptTitle": "Receipt (optional)",
+  "receiptCamera": "Camera",
+  "receiptGallery": "Gallery",
+  "receiptInvalid": "Choose a JPEG or PNG up to 10 MB and 20 megapixels. Check camera or gallery permissions.",
+  "receiptUpload": "Upload photo",
+  "receiptReplace": "Replace photo",
+  "receiptDelete": "Delete photo",
+  "receiptConfirm": "Permanently delete this receipt? This will keep the transaction.",
+  "receiptCancel": "The attached receipt will also be deleted.",
+  "receiptFailure": "Transaction saved. Photo upload unconfirmed. Retry or select the photo again from transaction details.",
+  "receiptUnavailable": "Receipt unavailable. Retry or refresh your history.",
+  "receiptDone": "Back to history",
+  "receiptRemoveFailed": "Receipt deletion unconfirmed. Try again.",
+  "receiptView": "View receipt"
 }

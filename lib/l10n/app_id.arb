@@ -155,5 +155,19 @@
   "trxChoose": "Pilih",
   "trxLoad": "Memuat riwayat",
   "trxNeedWallet": "Buat dompet dahulu",
-  "trxSaved": "Transaksi tersimpan"
+  "trxSaved": "Transaksi tersimpan",
+  "receiptTitle": "Bukti transaksi (opsional)",
+  "receiptCamera": "Kamera",
+  "receiptGallery": "Galeri",
+  "receiptInvalid": "Pilih JPEG atau PNG hingga 10 MB dan 20 megapiksel. Periksa izin kamera atau galeri.",
+  "receiptUpload": "Unggah foto",
+  "receiptReplace": "Ganti foto",
+  "receiptDelete": "Hapus foto",
+  "receiptConfirm": "Hapus bukti foto secara permanen? Transaksi tetap tersimpan.",
+  "receiptCancel": "Bukti foto juga akan dihapus.",
+  "receiptFailure": "Transaksi tersimpan, foto belum terunggah. Coba lagi atau buka detail transaksi untuk memilih ulang.",
+  "receiptUnavailable": "Bukti tidak dapat dimuat. Coba lagi atau segarkan riwayat.",
+  "receiptDone": "Kembali ke riwayat",
+  "receiptRemoveFailed": "Penghapusan foto belum terkonfirmasi. Coba lagi.",
+  "receiptView": "Lihat bukti"
 }

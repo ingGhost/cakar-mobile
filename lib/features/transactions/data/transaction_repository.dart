@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -32,6 +35,15 @@ typedef Suggestions = ({
   String? walletId,
 });
 
+class Receipt {
+  Receipt.fromJson(Map<String, dynamic> row)
+    : id = row['id'] as String,
+      revision = row['revision'] as int;
+  final String id;
+  final int revision;
+  String get tag => '"$id:$revision"';
+}
+
 class Entry {
   Entry.fromJson(Map<String, dynamic> row)
     : id = row['id'] as String,
@@ -48,6 +60,9 @@ class Entry {
       merchantName = row['merchant_name'] as String?,
       icon = row['icon_key'] as String?,
       note = row['note'] as String?,
+      receipt = row['receipt'] == null
+          ? null
+          : Receipt.fromJson(row['receipt'] as Map<String, dynamic>),
       linked = row['linked'] as bool? ?? false,
       voided = row['voided'] as bool? ?? false;
   final String id, kind, amount, day, source;
@@ -60,6 +75,7 @@ class Entry {
       merchantName,
       icon,
       note;
+  final Receipt? receipt;
   final bool linked, voided;
   bool get editable =>
       source == 'manual' &&
@@ -139,10 +155,52 @@ class TransactionRepository {
     final response = await api.mutate(
       'POST',
       url,
-      {...input, 'revision': ?prior?.revision},
+      {
+        ...input,
+        'revision': ?prior?.revision,
+        if (cancel) 'remove_receipt': ?prior?.receipt?.tag,
+      },
       const Uuid().v4(),
       confirmation,
     );
     return Entry.fromJson(response['data'] as Map<String, dynamic>);
+  }
+
+  Future<Uint8List> photo(Entry row) async {
+    final response = await api.transport<List<int>>(
+      'GET',
+      '$path/${row.id}/receipt',
+      responseType: ResponseType.bytes,
+    );
+    if (row.receipt == null ||
+        response.headers.value('etag') != row.receipt!.tag) {
+      throw StateError('Receipt changed');
+    }
+    return Uint8List.fromList(response.data!);
+  }
+
+  Future<void> attach(Entry row, Uint8List bytes, String key) async {
+    await api.transport<Map<String, dynamic>>(
+      'PUT',
+      '$path/${row.id}/receipt',
+      key: key,
+      match: row.receipt?.tag,
+      body: () => FormData.fromMap({
+        'file': MultipartFile.fromBytes(
+          bytes,
+          filename: 'receipt.${bytes.first == 0x89 ? 'png' : 'jpg'}',
+        ),
+        'revision': ?row.receipt?.revision,
+      }),
+    );
+  }
+
+  Future<void> removePhoto(Entry row, String key) async {
+    await api.transport<void>(
+      'DELETE',
+      '$path/${row.id}/receipt',
+      key: key,
+      match: row.receipt!.tag,
+    );
   }
 }

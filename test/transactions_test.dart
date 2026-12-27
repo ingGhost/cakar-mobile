@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+import 'dart:convert';
+
+import 'package:cakar/features/transactions/data/receipt_picker.dart';
 import 'package:cakar/features/transactions/data/transaction_repository.dart';
 import 'package:cakar/features/transactions/presentation/history_screen.dart';
 import 'package:cakar/features/wallets/presentation/wallet_view_model.dart';
@@ -42,10 +46,24 @@ Entry entry(String id, {bool linked = false}) => Entry.fromJson({
   'linked': linked,
 });
 
+class _Picker extends ReceiptPicker {
+  @override
+  Future<Uint8List?> pick({required bool camera}) async => base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  );
+}
+
 class _Transactions extends TransactionRepository {
   _Transactions() : super(PrivateApi(Dio(), (_) async => null));
   final inputs = <Map<String, Object?>>[];
   final filters = <HistoryFilter>[];
+  final uploads = <String>[];
+  @override
+  Future<void> attach(Entry row, Uint8List bytes, String key) async {
+    uploads.add(key);
+    if (uploads.length == 1) throw StateError('Interrupted');
+  }
+
   @override
   Future<HistoryPage> history(HistoryFilter filter, String? cursor) async {
     filters.add(filter);
@@ -87,6 +105,7 @@ Future<void> _launch(WidgetTester tester, _Transactions server) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        receiptPickerProvider.overrideWithValue(_Picker()),
         identityViewModelProvider.overrideWith(_Profile.new),
         transactionRepositoryProvider.overrideWith((ref) async => server),
         walletDetailProvider.overrideWith(
@@ -168,6 +187,94 @@ void main() {
       expect(server.inputs.single, containsPair('wallet_id', 'wallet'));
       expect(server.inputs.single, containsPair('merchant_id', null));
       expect(server.inputs.single, containsPair('category_id', 'category'));
+    },
+  );
+
+  test(
+    '401 rebuilds multipart once with stable key and exact attachment revision',
+    () async {
+      final dio = Dio();
+      final requests = <RequestOptions>[];
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options);
+            if (requests.length == 1) {
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  response: Response(requestOptions: options, statusCode: 401),
+                ),
+              );
+            } else {
+              handler.resolve(
+                Response(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: <String, dynamic>{},
+                ),
+              );
+            }
+          },
+        ),
+      );
+      final repo = TransactionRepository(
+        PrivateApi(dio, (refresh) async => refresh ? 'second' : 'first'),
+      );
+      final row = Entry.fromJson({
+        'id': 'a',
+        'revision': 1,
+        'amount': '10',
+        'kind': 'income',
+        'effective_date': '2026-12-26',
+        'source_kind': 'manual',
+        'receipt': {'id': 'photo', 'revision': 2},
+      });
+      await repo.attach(row, Uint8List.fromList([255, 216, 255]), 'stable');
+      expect(requests, hasLength(2));
+      expect(requests.first.data, isNot(same(requests.last.data)));
+      for (final req in requests) {
+        expect(req.headers['If-Match'], '"photo:2"');
+        expect(req.headers['Idempotency-Key'], 'stable');
+        expect((req.data as FormData).fields.single.value, '2');
+        expect((req.data as FormData).files.single.key, 'file');
+      }
+      expect(requests.last.headers['Authorization'], 'Bearer second');
+    },
+  );
+  testWidgets(
+    'A failed receipt retries only the upload, with the original key',
+    (tester) async {
+      final server = _Transactions();
+      await _launch(tester, server);
+      Future<void> press(String label) async {
+        final target = find.text(label);
+        if (target.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(
+            target,
+            150,
+            scrollable: find.byType(Scrollable).first,
+          );
+        }
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await press('New transaction');
+      await tester.enterText(find.byType(TextField).first, '15000');
+      await press('Lunch');
+      await press('Optional details');
+      await press('Gallery');
+      await press('Save');
+      expect(find.textContaining('Photo upload unconfirmed'), findsOneWidget);
+      expect(server.inputs, hasLength(1));
+      await press('Try again');
+      expect(server.inputs, hasLength(1));
+      expect(server.uploads, hasLength(2));
+      expect(server.uploads.toSet(), hasLength(1));
+      expect(find.text('New transaction'), findsOneWidget);
     },
   );
 }
