@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.10
+  version: 1.0.11
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -9660,7 +9660,7 @@ paths:
     get:
       operationId: getAnnouncements
       summary: get Announcements
-      description: Apply referenced PRD, ADR and TDD validation and owner scoping.
+      description: Return up to 50 active announcements for the authenticated audience. Expired, archived and other-user announcements are excluded.
       x-requirements:
       - ADM-10
       security:

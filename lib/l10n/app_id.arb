@@ -334,5 +334,8 @@
     "placeholders": {
       "days": {"type": "int"}
     }
-  }
+  },
+  "announcementTitle": "Pengumuman",
+  "announcementRetry": "Muat ulang pengumuman",
+  "announcementEmpty": "Tidak ada pengumuman aktif."
 }

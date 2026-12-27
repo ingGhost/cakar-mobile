@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/cakar_icons.dart';
+import '../../features/announcements/announcement_panel.dart';
 import '../../features/bills/presentation/bill_form.dart';
 import '../../features/bills/presentation/bill_payment_form.dart';
 import '../../features/catalog/data/catalog_repository.dart';
@@ -69,6 +70,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void _resume() {
     _refreshAccess();
     ref.invalidate(dashboardProvider);
+    ref.invalidate(announcementsProvider);
     _schedule();
   }
 
@@ -230,6 +232,7 @@ class HomePage extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const AnnouncementPanel(),
             const DashboardPanel(),
             const SizedBox(height: 12),
             Wrap(

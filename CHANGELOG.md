@@ -2,6 +2,8 @@
 
 ## Belum dirilis
 
+- B08-003. Pengumuman bertarget, audit Console dan pemantauan antrean.
+
 - B08-002. Pengelolaan akun dan keuangan melalui Console.
 
 - B08-001. Dashboard Console baca-saja dan verifikasi MFA di PostgreSQL uji.
