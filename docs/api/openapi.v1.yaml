@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.4
+  version: 1.0.5
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -7495,6 +7495,14 @@ paths:
                       has_more: *id002
                       page: *id001
                       total: *id003
+                      total_amount:
+                        type: string
+                      paid:
+                        type: string
+                      remaining:
+                        type: string
+                      unknown: *id003
+                      estimated: *id003
                       warnings:
                         type: array
                         items:
@@ -10385,6 +10393,7 @@ components:
           anyOf:
           - type: integer
             minimum: 1
+            maximum: 180
           - type: 'null'
         estimate: &id025
           anyOf:
@@ -10447,6 +10456,7 @@ components:
           - paused
           - ended
           - completed
+        paid_periods: *id003
         revision: *id001
       required:
       - id
@@ -10487,6 +10497,15 @@ components:
       properties:
         id: *id005
         template_id: *id005
+        name: *id007
+        kind: *id020
+        category_id: *id005
+        wallet_id: *id021
+        debt_id: *id022
+        template_revision: *id001
+        template_status:
+          type: string
+        paid_periods: *id003
         period: *id004
         position:
           anyOf:

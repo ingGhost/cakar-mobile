@@ -58,7 +58,7 @@ B02-R-01–06 harus ditinjau sebelum B03. Lihat [addendum](../architecture/CAKAR
 
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |
 |---|---|---|---|---|---|---|---|
-| B05-001 | Gate B04 | BE + MO | BIL-01, BIL-02, BIL-03, BIL-05, BIL-09 · ADR 005–008, 011, 017 | Template, occurrence, cicilan terbatas, nominal dinamis dan checklist | Generator idempoten; estimasi dan unknown berbeda; state diturunkan | PG period/month edge dan race scheduler, widget filter | Antre |
+| B05-001 | Gate B04 | BE + MO | BIL-01, BIL-02, BIL-03, BIL-05, BIL-09 · ADR 005–008, 011, 017 | Template, occurrence, cicilan terbatas, nominal dinamis dan checklist | Generator idempoten; estimasi dan unknown berbeda; state diturunkan | PG period/month edge dan race scheduler, widget filter | Implementasi selesai, QA perangkat B09 |
 | B05-002 | B05-001 | BE + MO | BIL-04, BIL-07 · ADR 005–008, 011, 017 | Pembayaran langsung/link dan integrasi utang | Alokasi tepat dan tanpa expense duplikat | PG lock/race, integrasi lintas domain dan Android | Antre |
 | B05-003 | B05-002 | BE + MO | BIL-06, BIL-08 · ADR 005–008, 011, 017 | Pelunasan dini, koreksi, lifecycle dan unlink | Koreksi tidak menghapus histori; revisi konflik aman | PG reversal dan cumulative allocation, widget konfirmasi | Antre |
 ## B06 — Dashboard dan laporan

@@ -74,6 +74,15 @@ B04-001 terintegrasi di development melalui backend #9 f57e101 dan mobile #8 a85
 - PHP 35 tes / 251 assertion. PostgreSQL 27 / 646 termasuk dua proses membayar Rp600.000 atas sisa Rp1.000.000, hanya satu commit berhasil. Piutang Rp1 juta dengan pembayaran Rp400 ribu menyisakan Rp600 ribu. Utang Rp1 juta dibayar Rp300 ribu menyisakan Rp700 ribu. Reversal memulihkan pokok dan membalik klasifikasi bunga. Composer, Pint, Larastan, OpenAPI 70 operasi / 5 contoh, Flutter format dan analyze serta 26 unit/widget lulus. Tidak ada fixture lokal. QA-14 terkait integrasi tagihan tetap di B05. Uji perangkat B09.
 
 
+## B05-001 · Jadwal dan checklist tagihan per bulan
+
+B04 terintegrasi melalui backend #10 1322a85 dan mobile #9 941f59e. **B05-001 IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED**.
+
+- M-60–62, M-64/65, QA-11/12. PO menetapkan maksimal 15 tahun (180 bulan) khusus cicilan. Jadwal tunggal, berulang dan cicilan, nominal per bulan, utang opsional, tempo, checklist dan tunggakan. Total dari server meliputi seluruh halaman dengan jumlah estimasi dan nilai belum diketahui terpisah. Pembayaran dan lifecycle menyusul pada B05-002/003.
+- Migrasi 51 selesai di test lalu lokal. Matriks 18 tabel / 339 izin kolom wajib per database lulus, proteksi jurnal dan isolasi tetap berlaku. Tiga tes PostgreSQL / 71 assertion termasuk dua proses scheduler dan refresh, 29 Februari lalu 31 Maret, batas 180/181, estimasi nol dan nilai belum diketahui. Ulang terarah 1 / 40 setelah penambahan total. Pengujian job secara langsung, belum observasi siklus scheduler satu jam.
+- PHP 35 tes / 281 assertion, Composer, Pint, Larastan, OpenAPI 70 operasi dan 5 contoh lulus. Flutter format, analyze dan 28 tes lulus, dua widget checklist diulang setelah perubahan total. Tidak ada pengujian APK.
+
+
 ## Bukti yang masih tertunda
 
 - **Backlog verifikasi B01:** aktivasi, pemisahan role request dan bukti provider tetap tertunda. HTTPS Development belum tersedia. Worker tes memakai role NOLOGIN; tahap penerimaan diuji dengan migrator sesuai keputusan PO. Firebase dan storage pada tes purge memakai fixture sintetis.

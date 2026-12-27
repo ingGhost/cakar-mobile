@@ -289,6 +289,14 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                                 icon: Icon(CakarIcons.resolve('hand-coins')),
                                 label: Text(strings.debtTitle),
                               ),
+                            if (GoRouter.maybeOf(context) case final router?)
+                              OutlinedButton.icon(
+                                onPressed: () => router.push('/bills'),
+                                icon: Icon(
+                                  CakarIcons.resolve('calendar-check'),
+                                ),
+                                label: Text(strings.billTitle),
+                              ),
                             if (_deletionEnabled)
                               TextButton.icon(
                                 onPressed: () => _deleteAccount(strings, model),
