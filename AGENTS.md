@@ -25,3 +25,7 @@ Copy to root after PO authorization. Read same package, screen-contracts, compon
 - **`cakar_local`.** PO mengizinkan migrasi maju non-destruktif setelah perubahan lulus di `cakar_test`, termasuk tabel, kolom, indeks dan constraint kompatibel yang mempertahankan data. Seeder data referensi harus idempoten. Lindungi data pengguna dan finansial. Periksa status migrasi dan akses runtime sesudahnya. Dilarang menjalankan rollback, migrasi destruktif, `db:wipe`, `migrate:fresh`, atau fixture uji di sini.
 - Selalu verifikasi server aktual, nama database, skema dan role sebelum eksekusi. Pakai role migrasi dan runtime terpisah, serta hormati constraint ledger. Persetujuan tambahan tidak diperlukan untuk operasi yang tercakup di atas.
 - Perluasan privilege, perubahan destruktif data lokal, database lain, infrastruktur Docker, staging, production, dan provisioning kredensial nyata memerlukan persetujuan eksplisit.
+
+## B02-R
+
+Ketentuan mobile dan gate B02-R mengikuti [Addendum Mobile UX & Performance v1.1](docs/architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](docs/development/B02-R-PHASE-REVIEW.md).

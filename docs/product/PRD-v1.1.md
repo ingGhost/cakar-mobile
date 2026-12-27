@@ -378,3 +378,7 @@ Change request setelah baseline harus mencantumkan ID requirement terdampak, ala
 - **QA-26** Foto opsional: tanpa foto, upload valid, gagal/retry, replace/delete, akses silang dan file invalid; transaksi tetap satu, foto tidak publik.
 - **QA-27** Icon registry parity: semua kategori dan item semantik berikon di kedua platform, custom picker/fallback, state/status tidak hanya warna, label aksesibilitas.
 - **QA-28** Negative confirmation, race, idempotency mismatch, unknown amounts, backdated correction, expiry/tombstone restore; hasil sesuai ADR-005/006/013.
+
+## B02-R
+
+NFR dan kriteria performa/UX mobile mengikuti [Addendum Mobile UX & Performance v1.1](../architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](../development/B02-R-PHASE-REVIEW.md).

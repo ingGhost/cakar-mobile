@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B02-R BLOCKED pada verifikasi cakar_local.** [Bukti regresi dan matriks review](B02-R-PHASE-REVIEW.md). B03 menunggu persetujuan tertulis Product Owner.
+
 **Gate review B02 — Dompet dan financial ledger.** Kedua PR B01 sudah di-merge ke development. Pengujian perangkat fisik B00 tetap dikecualikan sesuai keputusan PO. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
 
 | Tugas | Status | Bukti |

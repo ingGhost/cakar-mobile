@@ -54,3 +54,10 @@ Preview HTML adalah referensi visual dengan data contoh. Terapkan delta CR-001/0
 Instruksi lokal [AGENTS.md](../AGENTS.md) mempertahankan baseline berikut dengan tambahan navigasi repo dan perintah pemeriksaan.
 
 - Sumber baseline `09-Codex/AGENTS-mobile.md` · SHA-256 `4d5db2ad2cebb1490ace3c9eb7861e7e0091dc5ac2056c7e3de359bdb1d40f0e`.
+
+## B02-R
+
+Sumber addendum dan bukti review fase mengikuti [Addendum Mobile UX & Performance v1.1](architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md). [Bukti dan kriteria review](development/B02-R-PHASE-REVIEW.md).
+
+- Addendum v1.1, tambahan terpisah untuk paket v1.0, sumber `04-Architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md`, SHA-256 `f2f5088a372b278c887def7b54db5f6d8e231118303b195ba736476c5468b664`.
+- Prompt eksekusi PO `CAKAR-Codex-Prompt-B02-Phase-Review.md`, SHA-256 `12b7ce0510f4bf157d5c55fccb1638216a5c9c3edc006a412205bac6481cf771`.

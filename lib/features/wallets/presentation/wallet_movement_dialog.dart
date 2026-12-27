@@ -33,6 +33,41 @@ class WalletMovementDialog extends ConsumerStatefulWidget {
 
 class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
   final _form = GlobalKey<FormState>();
+  late final _options = Map<String, String>.of(widget.options);
+  int _optionsPage = 1;
+  bool _optionsMore = true;
+  bool _optionsLoading = false;
+  bool _optionsFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_transfer && !_cancel) _loadOptions();
+  }
+
+  Future<void> _loadOptions() async {
+    if (_optionsLoading || !_optionsMore) return;
+    setState(() {
+      _optionsLoading = true;
+      _optionsFailed = false;
+    });
+    try {
+      final batch = await widget.repository.list(page: _optionsPage);
+      if (!mounted) return;
+      setState(() {
+        _options.addEntries(
+          batch.wallets.map((wallet) => MapEntry(wallet.id, wallet.name)),
+        );
+        _optionsPage++;
+        _optionsMore = batch.hasMore;
+      });
+    } on Object {
+      if (mounted) setState(() => _optionsFailed = true);
+    } finally {
+      if (mounted) setState(() => _optionsLoading = false);
+    }
+  }
+
   late String _origin =
       widget.original?['wallet_id'] as String? ?? widget.wallet.id;
   late String? _destination =
@@ -189,6 +224,15 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                   _destination,
                   (value) => _destination = value,
                 ),
+              if (_transfer && _optionsLoading)
+                LinearProgressIndicator(semanticsLabel: s.authLoading)
+              else if (_transfer && _optionsMore)
+                TextButton(
+                  onPressed: _busy ? null : _loadOptions,
+                  child: Text(
+                    _optionsFailed ? s.retryIdentity : s.walletLoadMore,
+                  ),
+                ),
               TextFormField(
                 controller: _amount,
                 decoration: InputDecoration(
@@ -251,7 +295,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
               if (_intent case final Map<String, Object?> intent) ...[
                 const Divider(),
                 Text(
-                  '${widget.options[intent['origin_wallet_id']]} → ${widget.options[intent['destination_wallet_id']]}',
+                  '${_options[intent['origin_wallet_id']]} → ${_options[intent['destination_wallet_id']]}',
                 ),
                 Text(
                   '${s.walletMovementAmount}: IDR ${intent['amount']} · ${s.walletFee}: IDR ${intent['fee']}',
@@ -297,7 +341,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
     initialValue: current,
     isExpanded: true,
     decoration: InputDecoration(labelText: label),
-    items: widget.options.entries
+    items: _options.entries
         .map(
           (wallet) =>
               DropdownMenuItem(value: wallet.key, child: Text(wallet.value)),

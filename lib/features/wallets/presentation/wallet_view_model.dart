@@ -12,10 +12,10 @@ final walletListProvider = FutureProvider.autoDispose
         includeArchived: filter.includeArchived,
         page: filter.page,
       );
-    });
+    }, retry: (_, _) => null);
 
 final walletDetailProvider = FutureProvider.autoDispose
     .family<WalletDetail, String>((ref, id) async {
       final repository = await ref.watch(walletRepositoryProvider.future);
       return repository.detail(id);
-    });
+    }, retry: (_, _) => null);

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/config/app_environment.dart';
@@ -17,7 +18,9 @@ const _useEmulator = bool.fromEnvironment('CAKAR_FIREBASE_AUTH_EMULATOR');
 bool identityConfigured(AppEnvironment env) =>
     env.apiBaseUrl != null &&
     (_useEmulator
-        ? env.flavor == Flavor.local && env.apiBaseUrl!.host == '10.0.2.2'
+        ? kDebugMode &&
+              env.flavor == Flavor.local &&
+              env.apiBaseUrl!.host == '10.0.2.2'
         : env.apiBaseUrl!.scheme == 'https' &&
               _project.isNotEmpty &&
               _appId.isNotEmpty &&
@@ -108,10 +111,16 @@ class IdentityRepository {
     await auth.signOut();
   }
 
-  Future<String> profile(User user) async {
+  Future<({String email, bool provisioned})> profile(
+    User user, {
+    CancelToken? cancelToken,
+  }) async {
+    var provisioned = false;
     Future<Response<Map<String, dynamic>>> load(bool forceRefresh) async {
       final token = await user.getIdToken(forceRefresh);
-      if (token == null || auth.currentUser?.uid != user.uid) {
+      if (token == null ||
+          auth.currentUser?.uid != user.uid ||
+          (cancelToken?.isCancelled ?? false)) {
         throw StateError('Session changed.');
       }
       final headers = {
@@ -121,6 +130,7 @@ class IdentityRepository {
       try {
         return await _dio.get<Map<String, dynamic>>(
           '/api/v1/me',
+          cancelToken: cancelToken,
           options: Options(headers: headers, followRedirects: false),
         );
       } on DioException catch (error) {
@@ -135,11 +145,13 @@ class IdentityRepository {
       final key = _provisionKeys.putIfAbsent(user.uid, const Uuid().v4);
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/me/provision',
+        cancelToken: cancelToken,
         options: Options(
           headers: {...headers, 'Idempotency-Key': key},
           followRedirects: false,
         ),
       );
+      provisioned = true;
       _provisionKeys.remove(user.uid);
       return response;
     }
@@ -157,6 +169,6 @@ class IdentityRepository {
         auth.currentUser?.uid != user.uid) {
       throw StateError('Invalid profile.');
     }
-    return profile['email'] as String;
+    return (email: profile['email'] as String, provisioned: provisioned);
   }
 }

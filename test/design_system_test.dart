@@ -47,15 +47,14 @@ void main() {
     await tester.pumpWidget(bootstrap(const AppEnvironment(Flavor.local)));
     await tester.pumpAndSettle();
 
-    final title = tester.widget<Text>(find.text('CAKAR'));
+    final title = tester.widget<Text>(find.text('Configuration required'));
     expect(title.style!.fontFamily, 'Manrope');
-    expect(find.text('Daily Finance Tracker'), findsOneWidget);
     try {
-      expect(find.bySemanticsLabel('Wallet'), findsOneWidget);
+      expect(find.bySemanticsLabel('Configuration required'), findsWidgets);
     } finally {
       semantics.dispose();
     }
-    final theme = Theme.of(tester.element(find.text('Daily Finance Tracker')));
+    final theme = Theme.of(tester.element(find.text('Configuration required')));
     expect(
       theme.scaffoldBackgroundColor,
       CakarTheme.dark.scaffoldBackgroundColor,

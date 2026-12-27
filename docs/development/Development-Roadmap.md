@@ -37,6 +37,10 @@ Backend = BE; mobile = MO. Dependensi pada `Gate Bxx` memerlukan penerimaan fase
 | B02-001 | Gate B01 | BE | BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10 · ADR 004–008, 017 | Command posting/reversal, klasifikasi, idempotensi, otorisasi dan rekonsiliasi; integrasikan rule lintas fitur pada fase pemiliknya | Constraint dan command konsisten; proyeksi eksak, tidak ada posting parsial | Unit finansial, PostgreSQL commit/rollback, konkurensi dan tenant negatif | Lulus PostgreSQL dan di-merge ke development |
 | B02-002 | B02-001 | BE + MO | WAL-01, WAL-02, WAL-05 · ADR 004–008, 017 | Dompet, saldo awal, detail dan arsip/restore | Saldo server; arsip aman untuk histori | Feature, integrasi PG dan widget picker | API, Console dan Android API 26 lulus |
 | B02-003 | B02-002 | BE + MO | WAL-03, WAL-04 · ADR 004–008, 017 | Transfer, biaya dan adjustment dengan koreksi | Tidak dihitung sebagai income/expense biasa; efek atomik | Races, dua kaki, biaya, reversal dan device | REST, Console dan Android API 26 lulus; gate B02, baseline lokal tertunda |
+### B02-R — Phase Review & Mobile Foundation Hardening
+
+B02-R-01–06 harus ditinjau sebelum B03. Lihat [addendum](../architecture/CAKAR-Mobile-UX-Performance-Addendum-v1.1.md), [prompt eksekusi](START-PROMPT-B02-R.md) dan [hasil review](B02-R-PHASE-REVIEW.md).
+
 ## B03 — Transaksi dan bukti
 
 | ID | Dependensi | Repo | Requirement / ADR | Implementasi | Acceptance tambahan | Tes wajib | Status baseline |

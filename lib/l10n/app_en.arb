@@ -90,5 +90,27 @@
   "walletDelta": "Difference from server",
   "walletReviewMovement": "Review movement",
   "walletDifferent": "Choose a different destination wallet.",
-  "walletMovementActions": "Movement actions"
+  "walletMovementActions": "Movement actions",
+  "configurationTitle": "Configuration required",
+  "configurationUnavailable": "The app is not connected to a valid environment.",
+  "configurationLocalHelp": "Start the local API and Firebase Auth Emulator, then relaunch using this configuration.",
+  "onboardingTitle": "Welcome to CAKAR",
+  "onboardingBody": "Set up your first wallet to get started. You can also do this later.",
+  "onboardingWallets": "Set up a wallet",
+  "onboardingSkip": "Do this later",
+  "requestTimeout": "The request took too long. Try again.",
+  "networkUnavailable": "The service is unreachable. Check your connection, then try again.",
+  "loginRejected": "The email or password is incorrect.",
+  "supportRequestId": "Request ID: {id}",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "walletLoadMore": "Load more wallets",
+  "walletLoadFailed": "Wallets could not be loaded.",
+  "@supportRequestId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  }
 }

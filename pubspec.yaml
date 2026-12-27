@@ -32,6 +32,8 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/brand/cakar-mark-primary.png
+    - assets/brand/cakar-mark-reverse.png
     - assets/fonts/Manrope-OFL.txt
     - assets/fonts/Inter-OFL.txt
   fonts:

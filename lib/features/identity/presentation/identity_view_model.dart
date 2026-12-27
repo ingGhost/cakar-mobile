@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/app_access.dart';
 import '../data/identity_repository.dart';
 
-enum IdentityStage { login, verify, profile, maintenance, updateRequired }
+enum IdentityStage {
+  login,
+  verify,
+  onboarding,
+  profile,
+  maintenance,
+  updateRequired,
+}
 
 typedef IdentityView = ({
   IdentityStage stage,
@@ -18,28 +28,85 @@ typedef IdentityView = ({
 final identityViewModelProvider =
     AsyncNotifierProvider<IdentityViewModel, IdentityView>(
       IdentityViewModel.new,
+      retry: (_, _) => null,
     );
 
 class IdentityViewModel extends AsyncNotifier<IdentityView> {
-  @override
-  Future<IdentityView> build() async {
-    final loadAccess = ref.watch(appAccessLoaderProvider);
-    final access = await loadAccess();
-    final blocked = _blocked(access, true);
-    if (blocked != null) return blocked;
+  String? _newOwner;
+  bool _knownSignedIn = false;
+  DateTime? _verificationSent;
+  static const _deadline = Duration(seconds: 15);
 
-    final repository = await ref.read(identityRepositoryProvider.future);
-    return _load(repository, access);
+  @override
+  Future<IdentityView> build() {
+    final loadAccess = ref.watch(appAccessLoaderProvider);
+    final cancel = CancelToken();
+    final measure = Stopwatch()..start();
+    StreamSubscription<User?>? changes;
+    ref.onDispose(() {
+      cancel.cancel();
+      unawaited(changes?.cancel());
+    });
+    Future<IdentityView> boot() async {
+      final access = await loadAccess();
+      if (cancel.isCancelled) throw TimeoutException('Bootstrap cancelled.');
+      final blocked = _blocked(access, _knownSignedIn);
+      if (blocked != null) return blocked;
+
+      final repository = await ref.read(identityRepositoryProvider.future);
+      final restored = await repository.auth.authStateChanges().first;
+      if (cancel.isCancelled) throw TimeoutException('Bootstrap cancelled.');
+      _knownSignedIn = restored != null;
+      var uid = restored?.uid;
+      changes = repository.auth.authStateChanges().listen((user) {
+        if (user?.uid == uid) return;
+        uid = user?.uid;
+        _knownSignedIn = user != null;
+        if (ref.mounted && !state.isLoading) ref.invalidateSelf();
+      });
+      return _load(repository, access, cancel: cancel);
+    }
+
+    return boot()
+        .timeout(
+          _deadline,
+          onTimeout: () {
+            cancel.cancel();
+            unawaited(changes?.cancel());
+            throw TimeoutException('Bootstrap deadline.');
+          },
+        )
+        .then(
+          (view) {
+            if (kDebugMode) {
+              debugPrint(
+                'CAKAR boot ${view.stage.name} ${measure.elapsedMilliseconds}ms',
+              );
+            }
+            return view;
+          },
+          onError: (Object error, StackTrace stack) {
+            if (kDebugMode) {
+              debugPrint(
+                'CAKAR boot failed ${error.runtimeType} ${measure.elapsedMilliseconds}ms',
+              );
+            }
+            Error.throwWithStackTrace(error, stack);
+          },
+        );
   }
 
   Future<IdentityView> _load(
     IdentityRepository repository,
-    AppAccessConfig access,
-  ) async {
+    AppAccessConfig access, {
+    CancelToken? cancel,
+  }) async {
     final user = repository.auth.currentUser;
     final blocked = _blocked(access, user != null);
     if (blocked != null) return blocked;
     if (user == null) {
+      _newOwner = null;
+      _verificationSent = null;
       return (
         stage: IdentityStage.login,
         registrationAllowed: access.registrationAllowed,
@@ -58,16 +125,30 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
       );
     }
     try {
+      final profile = await repository.profile(user, cancelToken: cancel);
+      if (cancel?.isCancelled == true) {
+        throw TimeoutException('Bootstrap cancelled.');
+      }
+      if (profile.provisioned) _newOwner = user.uid;
       return (
-        stage: IdentityStage.profile,
+        stage: _newOwner == user.uid
+            ? IdentityStage.onboarding
+            : IdentityStage.profile,
         registrationAllowed: false,
-        email: await repository.profile(user),
+        email: profile.email,
         signedIn: true,
         access: access,
       );
     } on DioException catch (error) {
+      if (error.response?.statusCode == 401 &&
+          cancel?.isCancelled != true &&
+          repository.auth.currentUser?.uid == user.uid) {
+        await repository.auth.signOut();
+        return _load(repository, access, cancel: cancel);
+      }
       final problem = error.response?.data;
-      if (problem is Map &&
+      if (cancel?.isCancelled != true &&
+          problem is Map &&
           const {
             'MAINTENANCE_MODE',
             'APP_UPDATE_REQUIRED',
@@ -117,11 +198,31 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
           password: password,
         );
         await credential.user?.sendEmailVerification();
+        _verificationSent = DateTime.now();
       });
 
   Future<void> resendVerification() => _change((repository) async {
+    final now = DateTime.now();
+    if (_verificationSent case final last?
+        when now.difference(last).inSeconds < 60) {
+      return;
+    }
+    _verificationSent = now;
     await repository.auth.currentUser?.sendEmailVerification();
   });
+
+  void finishOnboarding() {
+    final current = state.asData?.value;
+    if (current == null || current.stage != IdentityStage.onboarding) return;
+    _newOwner = null;
+    state = AsyncData((
+      stage: IdentityStage.profile,
+      registrationAllowed: false,
+      email: current.email,
+      signedIn: true,
+      access: current.access,
+    ));
+  }
 
   Future<void> recheckVerification() => _change((repository) async {
     await repository.auth.currentUser?.reload();
@@ -152,7 +253,9 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
   Future<void> reset(String email) async {
     final repository = await ref.read(identityRepositoryProvider.future);
     try {
-      await repository.auth.sendPasswordResetEmail(email: email);
+      await repository.auth
+          .sendPasswordResetEmail(email: email)
+          .timeout(_deadline);
     } on FirebaseAuthException catch (error) {
       if (error.code != 'user-not-found') rethrow;
     }
@@ -161,11 +264,12 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
   Future<void> _change(Future<void> Function(IdentityRepository) action) async {
     if (state.isLoading) return;
     state = const AsyncLoading();
-    final next = await AsyncValue.guard(() async {
+    try {
       final repository = await ref.read(identityRepositoryProvider.future);
-      await action(repository);
-      return _load(repository, await ref.read(appAccessLoaderProvider)());
-    });
-    if (ref.mounted) state = next;
+      await action(repository).timeout(_deadline);
+      if (ref.mounted) ref.invalidateSelf();
+    } on Object catch (error, stack) {
+      if (ref.mounted) state = AsyncError(error, stack);
+    }
   }
 }

@@ -37,21 +37,24 @@ Package Dart bernama `cakar`. Namespace Android adalah `id.cakar.app` untuk selu
 
 | Flavor | Android application ID | Perintah |
 |---|---|---|
-| local | id.cakar.app.local | `flutter run --flavor local` |
+| local | id.cakar.app.local | `flutter run --flavor local --dart-define-from-file=config/local.emulator.json` |
 | dev | id.cakar.app.dev | `flutter run --flavor dev` |
 | staging | id.cakar.app.staging | `flutter run --flavor staging` |
 | prod | id.cakar.app | `flutter run --flavor prod` |
 
 Pilih perangkat Android dari `flutter devices`. Setiap flavor mempunyai ID instalasi sendiri dan label launcher **CAKAR**. Flutter memasok nama flavor ke Dart melalui `appFlavor`. Run memakai mode debug secara default.
 
-`config/<flavor>.example.json` memuat `API_BASE_URL` kosong. Starter dapat dijalankan tanpa backend. Saat endpoint pengembangan tersedia, salin template dan berikan berkasnya secara eksplisit, misalnya:
+`config/local.emulator.json` adalah konfigurasi publik khusus AVD untuk `localDebug`. Jalankan Firebase Auth Emulator proyek `demo-cakar` di host port `19099` dan Laravel native di host port `19080`; emulator Android mengaksesnya melalui `10.0.2.2`. Laravel harus punya konfigurasi nonproduksi yang benar, role runtime yang sesuai, dan baseline skema siap. `cakar_local` masih menunggu recovery. Verifikasi terisolasi memakai koneksi `pgsql_test` yang dipilih secara eksplisit oleh penguji.
 
 ```bash
-cp config/local.example.json config/local.json
-flutter run --flavor local --dart-define-from-file=config/local.json
+source ~/.local/share/cakar-mobile-tools/env.sh
+flutter run --flavor local --dart-define-from-file=config/local.emulator.json
+flutter build apk --debug --flavor local --dart-define-from-file=config/local.emulator.json
+adb install -r build/app/outputs/flutter-apk/app-local-debug.apk
+adb shell am start -W -n id.cakar.app.local/id.cakar.app.MainActivity
 ```
 
-Isi berkas define dikompilasi ke aplikasi. Gunakan untuk konfigurasi publik saja. Dio dibuat secara lazy hanya saat provider diminta dengan URL terkonfigurasi. Bootstrap dan layar awal tidak mengirim request.
+Build tanpa konfigurasi menampilkan layar pemulihan. Startup terkonfigurasi mengambil public app-config, lalu memeriksa sesi. Data dompet dimuat saat layar dompet dibuka. Setiap define dikompilasi ke APK dan hanya boleh berisi nilai publik. Lihat [phase review B02-R](docs/development/B02-R-PHASE-REVIEW.md).
 
 Untuk Firebase Development, gunakan konfigurasi publik klien Android `id.cakar.app.dev` di `~/.config/cakar/firebase-dev-client.json`. Berkas memuat `CAKAR_FIREBASE_PROJECT_ID`, `CAKAR_FIREBASE_APP_ID`, `CAKAR_FIREBASE_API_KEY`, dan `CAKAR_FIREBASE_SENDER_ID`. Kredensial Admin SDK hanya untuk Laravel. Flavor `dev` memakai HTTPS untuk API.
 
@@ -92,7 +95,7 @@ flutter devices
 flutter build apk --debug --flavor local
 ```
 
-Target output lokal adalah `build/app/outputs/flutter-apk/app-local-debug.apk`. Untuk menguji peluncuran dengan perangkat yang sudah disetujui, gunakan `flutter run --flavor local -d <device-id>`. Verifikasi runtime Android 8.0 memerlukan perangkat atau emulator API 26.
+Target output lokal adalah `build/app/outputs/flutter-apk/app-local-debug.apk`. Untuk menguji peluncuran dengan perangkat yang sudah disetujui, tambahkan `-d <device-id>` pada perintah `flutter run` di atas. Verifikasi runtime Android 8.0 memerlukan perangkat atau emulator API 26.
 
 ## Hasil B00-004
 

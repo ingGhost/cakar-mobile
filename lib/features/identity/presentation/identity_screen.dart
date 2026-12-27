@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../../../design_system/bootstrap_status.dart';
+
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +34,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
   final _form = GlobalKey<FormState>();
   var _mode = _Mode.signIn;
   var _resetBusy = false;
+  var _showPassword = false;
   int? _dismissedBuild;
   Timer? _configRefresh;
   late final AppLifecycleListener _lifecycle;
@@ -72,7 +77,10 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
 
   void _select(_Mode mode) {
     _password.clear();
-    setState(() => _mode = mode);
+    setState(() {
+      _mode = mode;
+      _showPassword = false;
+    });
   }
 
   Future<void> _signOut(IdentityViewModel model) async {
@@ -145,6 +153,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     final title = switch (stage) {
       IdentityStage.verify => strings.verifyEmail,
       IdentityStage.profile => strings.profileTitle,
+      IdentityStage.onboarding => strings.onboardingTitle,
       IdentityStage.maintenance => strings.maintenanceTitle,
       IdentityStage.updateRequired => strings.updateRequiredTitle,
       _ => switch (_mode) {
@@ -170,7 +179,15 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    CakarIcon(icon, label: title),
+                    if (stage == null ||
+                        stage == IdentityStage.login ||
+                        stage == IdentityStage.onboarding)
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: CakarBrandMark(),
+                      )
+                    else
+                      CakarIcon(icon, label: title),
                     const SizedBox(height: 16),
                     Text(
                       title,
@@ -185,7 +202,12 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                         ),
                       ],
                       error: (error, _) => [
-                        Text(_errorMessage(error, strings)),
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(_errorMessage(error, strings)),
+                        ),
+                        if (_requestId(error) case final id?)
+                          Text(strings.supportRequestId(id)),
                         TextButton(
                           onPressed: () =>
                               ref.invalidate(identityViewModelProvider),
@@ -224,6 +246,21 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                             TextButton(
                               onPressed: () => _signOut(model),
                               child: Text(strings.signOut),
+                            ),
+                          ],
+                          IdentityStage.onboarding => [
+                            Text(strings.onboardingBody),
+                            if (GoRouter.maybeOf(context) case final router?)
+                              FilledButton(
+                                onPressed: () {
+                                  model.finishOnboarding();
+                                  router.push('/wallets');
+                                },
+                                child: Text(strings.onboardingWallets),
+                              ),
+                            TextButton(
+                              onPressed: model.finishOnboarding,
+                              child: Text(strings.onboardingSkip),
                             ),
                           ],
                           IdentityStage.profile => [
@@ -309,6 +346,30 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
   );
 
   String _errorMessage(Object error, AppLocalizations strings) {
+    if (error is TimeoutException ||
+        (error is DioException &&
+            const {
+              DioExceptionType.connectionTimeout,
+              DioExceptionType.sendTimeout,
+              DioExceptionType.receiveTimeout,
+            }.contains(error.type))) {
+      return strings.requestTimeout;
+    }
+    if ((error is DioException &&
+            error.type == DioExceptionType.connectionError) ||
+        (error is FirebaseAuthException &&
+            error.code == 'network-request-failed')) {
+      return strings.networkUnavailable;
+    }
+    if (error is FirebaseAuthException &&
+        const {
+          'invalid-credential',
+          'wrong-password',
+          'user-not-found',
+          'invalid-email',
+        }.contains(error.code)) {
+      return strings.loginRejected;
+    }
     final problem = error is DioException ? error.response?.data : null;
     return switch (problem is Map ? problem['code'] : null) {
       'MAINTENANCE_MODE' => strings.maintenance,
@@ -316,6 +377,13 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
       'ACCOUNT_UNAVAILABLE' => strings.accountUnavailable,
       _ => strings.identityError,
     };
+  }
+
+  String? _requestId(Object error) {
+    if (error is! DioException) return null;
+    final values = error.response?.headers['x-request-id'];
+    final id = values?.length == 1 ? values!.single : null;
+    return id != null && RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(id) ? id : null;
   }
 
   Widget _loginForm(
@@ -343,9 +411,21 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _password,
-            obscureText: true,
+            obscureText: !_showPassword,
             autocorrect: false,
-            decoration: InputDecoration(labelText: strings.passwordLabel),
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: strings.passwordLabel,
+              suffixIcon: IconButton(
+                tooltip: _showPassword
+                    ? strings.hidePassword
+                    : strings.showPassword,
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+                icon: Icon(
+                  CakarIcons.resolve(_showPassword ? 'eye-off' : 'eye'),
+                ),
+              ),
+            ),
             validator: (value) => value == null || value.isEmpty
                 ? strings.passwordRequired
                 : null,
