@@ -4,8 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
+import '../../../design_system/cakar_content_state.dart';
+import '../../../design_system/cakar_card.dart';
+import '../../../design_system/cakar_status_pill.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
+import '../../reports/presentation/dashboard_view_model.dart';
 import '../data/debt_repository.dart';
 import 'debt_form.dart';
 import 'payment_form.dart';
@@ -39,6 +43,7 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
       context,
       MaterialPageRoute(builder: (_) => DebtDetail(id)),
     );
+    if (mounted) ref.invalidate(dashboardProvider);
   }
 
   @override
@@ -55,7 +60,10 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
         actions: [
           IconButton(
             tooltip: s.retryIdentity,
-            onPressed: () => ref.invalidate(provider),
+            onPressed: () {
+              ref.invalidate(provider);
+              ref.invalidate(dashboardProvider);
+            },
             icon: Icon(CakarIcons.resolve('refresh-cw')),
           ),
         ],
@@ -123,12 +131,17 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
                     data: (list) => ListView.builder(
                       key: ValueKey((kind, status, page)),
                       padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
-                      itemCount: list.rows.length + 1,
+                      itemCount: list.rows.length + 2,
                       itemBuilder: (context, i) {
-                        if (i == list.rows.length) {
+                        if (i == 0) return const _DebtTotals();
+                        if (i > list.rows.length) {
                           return Column(
                             children: [
-                              if (list.rows.isEmpty) Text(s.debtEmpty),
+                              if (list.rows.isEmpty)
+                                CakarContentState(
+                                  icon: 'hand-coins',
+                                  message: s.debtEmpty,
+                                ),
                               _Pages(
                                 page,
                                 list.more,
@@ -137,15 +150,39 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
                             ],
                           );
                         }
-                        final loan = list.rows[i];
+                        final loan = list.rows[i - 1];
                         return Card(
                           child: ListTile(
                             leading: Icon(
                               CakarIcons.resolve(loanIcon(loan.kind)),
                             ),
                             title: Text(loan.party),
-                            subtitle: Text(
-                              '${s.debtRemaining} ${BalanceVisibility.amount(context, loan.remaining)}\n${loanLabel(s, loan.status)}${loan.overdue ? ' · ${s.debtOverdue}' : ''}${loan.due == null ? '' : ' · ${loan.due}'}',
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 6,
+                              children: [
+                                Text(
+                                  '${s.debtRemaining} ${BalanceVisibility.amount(context, loan.remaining)}',
+                                ),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: [
+                                    CakarStatusPill(
+                                      loanLabel(s, loan.status),
+                                      tone: loan.status == 'settled'
+                                          ? CakarStatusTone.positive
+                                          : CakarStatusTone.neutral,
+                                    ),
+                                    if (loan.overdue)
+                                      CakarStatusPill(
+                                        s.debtOverdue,
+                                        tone: CakarStatusTone.warning,
+                                      ),
+                                    if (loan.due case final due?) Text(due),
+                                  ],
+                                ),
+                              ],
                             ),
                             onTap: () => open(loan.id),
                           ),
@@ -156,6 +193,43 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _DebtTotals extends ConsumerWidget {
+  const _DebtTotals();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final totals = ref.watch(dashboardProvider(null)).asData?.value;
+    if (totals == null) return const SizedBox.shrink();
+    final s = AppLocalizations.of(context)!;
+    final theme = Theme.of(context).textTheme;
+    return CakarCard(
+      child: Wrap(
+        spacing: 24,
+        runSpacing: 8,
+        children: [
+          for (final (label, total) in [
+            (s.debtPayable, totals.payable),
+            (s.debtReceivable, totals.receivable),
+          ])
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text('${s.debtRemaining} · $label'),
+                Text(
+                  BalanceVisibility.amount(context, total),
+                  style: theme.titleMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }

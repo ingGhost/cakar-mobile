@@ -51,9 +51,7 @@ void main() {
             locale: Locale('en'),
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: Scaffold(
-              body: SingleChildScrollView(child: DashboardPanel()),
-            ),
+            home: Scaffold(body: DashboardPanel()),
           ),
         ),
       );

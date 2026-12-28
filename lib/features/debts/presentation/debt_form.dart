@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -144,6 +145,7 @@ class _DebtFormState extends ConsumerState<DebtForm> {
                 ),
                 TextField(
                   controller: amount,
+                  style: CakarTheme.amountEntry(context),
                   maxLength: 19,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(

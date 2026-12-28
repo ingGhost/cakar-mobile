@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/data/catalog_repository.dart';
@@ -314,6 +315,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                   ),
                   TextField(
                     controller: amount,
+                    style: CakarTheme.amountEntry(context),
                     keyboardType: TextInputType.number,
                     maxLength: 19,
                     decoration: InputDecoration(

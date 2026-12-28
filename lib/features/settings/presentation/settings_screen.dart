@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/device_settings.dart';
@@ -45,107 +46,119 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            ...ref
-                .watch(appearanceProvider)
-                .when(
-                  loading: () => [
-                    LinearProgressIndicator(semanticsLabel: s.authLoading),
-                  ],
-                  error: (_, _) => [
-                    TextButton(
-                      onPressed: () => ref.invalidate(appearanceProvider),
-                      child: Text(s.retryIdentity),
-                    ),
-                  ],
-                  data: (value) => [
-                    DropdownButtonFormField<String>(
-                      initialValue: value.theme,
-                      decoration: InputDecoration(labelText: s.settingsTheme),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'system',
-                          child: Text(s.settingsSystem),
-                        ),
-                        DropdownMenuItem(
-                          value: 'light',
-                          child: Text(s.settingsLight),
-                        ),
-                        DropdownMenuItem(
-                          value: 'dark',
-                          child: Text(s.settingsDark),
+            CakarCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: ref
+                    .watch(appearanceProvider)
+                    .when(
+                      loading: () => [
+                        LinearProgressIndicator(semanticsLabel: s.authLoading),
+                      ],
+                      error: (_, _) => [
+                        TextButton(
+                          onPressed: () => ref.invalidate(appearanceProvider),
+                          child: Text(s.retryIdentity),
                         ),
                       ],
-                      onChanged: saving
-                          ? null
-                          : (theme) {
-                              if (theme != null) {
-                                save((
-                                  locale: value.locale,
-                                  theme: theme,
+                      data: (value) => [
+                        DropdownButtonFormField<String>(
+                          initialValue: value.theme,
+                          decoration: InputDecoration(
+                            labelText: s.settingsTheme,
+                          ),
+                          items: [
+                            DropdownMenuItem(
+                              value: 'system',
+                              child: Text(s.settingsSystem),
+                            ),
+                            DropdownMenuItem(
+                              value: 'light',
+                              child: Text(s.settingsLight),
+                            ),
+                            DropdownMenuItem(
+                              value: 'dark',
+                              child: Text(s.settingsDark),
+                            ),
+                          ],
+                          onChanged: saving
+                              ? null
+                              : (theme) {
+                                  if (theme != null) {
+                                    save((
+                                      locale: value.locale,
+                                      theme: theme,
+                                      hide: value.hide,
+                                    ));
+                                  }
+                                },
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String>(
+                          initialValue: value.locale ?? 'system',
+                          decoration: InputDecoration(
+                            labelText: s.settingsLanguage,
+                          ),
+                          items: [
+                            DropdownMenuItem(
+                              value: 'system',
+                              child: Text(s.settingsSystem),
+                            ),
+                            const DropdownMenuItem(
+                              value: 'id',
+                              child: Text('Bahasa Indonesia'),
+                            ),
+                            const DropdownMenuItem(
+                              value: 'en',
+                              child: Text('English'),
+                            ),
+                          ],
+                          onChanged: saving
+                              ? null
+                              : (locale) => save((
+                                  locale: locale == 'system' ? null : locale,
+                                  theme: value.theme,
                                   hide: value.hide,
-                                ));
-                              }
-                            },
-                    ),
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      initialValue: value.locale ?? 'system',
-                      decoration: InputDecoration(
-                        labelText: s.settingsLanguage,
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'system',
-                          child: Text(s.settingsSystem),
+                                )),
                         ),
-                        const DropdownMenuItem(
-                          value: 'id',
-                          child: Text('Bahasa Indonesia'),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(s.settingsHideBalance),
+                          value: value.hide,
+                          onChanged: saving
+                              ? null
+                              : (hide) => save((
+                                  locale: value.locale,
+                                  theme: value.theme,
+                                  hide: hide,
+                                )),
                         ),
-                        const DropdownMenuItem(
-                          value: 'en',
-                          child: Text('English'),
-                        ),
+                        if (saving)
+                          LinearProgressIndicator(
+                            semanticsLabel: s.authLoading,
+                          ),
+                        if (error != null)
+                          Semantics(liveRegion: true, child: Text(error!)),
                       ],
-                      onChanged: saving
-                          ? null
-                          : (locale) => save((
-                              locale: locale == 'system' ? null : locale,
-                              theme: value.theme,
-                              hide: value.hide,
-                            )),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(s.settingsHideBalance),
-                      value: value.hide,
-                      onChanged: saving
-                          ? null
-                          : (hide) => save((
-                              locale: value.locale,
-                              theme: value.theme,
-                              hide: hide,
-                            )),
-                    ),
-                    if (saving)
-                      LinearProgressIndicator(semanticsLabel: s.authLoading),
-                    if (error != null)
-                      Semantics(liveRegion: true, child: Text(error!)),
-                  ],
-                ),
-            const Divider(),
-            ListTile(
-              leading: Icon(CakarIcons.resolve('lock')),
-              title: Text(s.pinSettings),
-              subtitle: Text(
-                lock?.enabled == true ? s.pinEnabled : s.pinDisabled,
               ),
-              onTap: lock == null
-                  ? null
-                  : () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(builder: (_) => _PinSettings(lock)),
-                    ),
+            ),
+            const SizedBox(height: 12),
+            CakarCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(CakarIcons.resolve('lock')),
+                title: Text(s.pinSettings),
+                subtitle: Text(
+                  lock?.enabled == true ? s.pinEnabled : s.pinDisabled,
+                ),
+                onTap: lock == null
+                    ? null
+                    : () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(builder: (_) => _PinSettings(lock)),
+                      ),
+              ),
             ),
           ],
         ),

@@ -28,6 +28,10 @@ class _RouteRefresh extends ChangeNotifier {
   void update() => notifyListeners();
 }
 
+final _uuid = RegExp(
+  r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+);
+
 final _routerProvider = Provider<GoRouter>((ref) {
   final environment = ref.watch(environmentProvider);
   final hasIdentity = identityConfigured(environment);
@@ -73,17 +77,18 @@ final _routerProvider = Provider<GoRouter>((ref) {
           },
         ),
       if (hasIdentity)
-        ShellRoute(
-          builder: (_, state, child) =>
-              HomeShell(path: state.uri.path, body: child),
-          routes: [
-            GoRoute(path: '/home', builder: (_, _) => const HomePage()),
-            GoRoute(
-              path: '/transactions',
-              builder: (_, _) => const HistoryScreen(),
-            ),
-            GoRoute(path: '/bills', builder: (_, _) => const BillScreen()),
-            GoRoute(path: '/more', builder: (_, _) => const MorePage()),
+        StatefulShellRoute.indexedStack(
+          builder: (_, _, shell) => HomeShell(shell: shell),
+          branches: [
+            for (final (path, screen) in [
+              ('/home', const HomePage()),
+              ('/transactions', const HistoryScreen()),
+              ('/bills', const BillScreen()),
+              ('/more', const MorePage()),
+            ])
+              StatefulShellBranch(
+                routes: [GoRoute(path: path, builder: (_, _) => screen)],
+              ),
           ],
         ),
       if (hasIdentity)
@@ -97,9 +102,7 @@ final _routerProvider = Provider<GoRouter>((ref) {
           builder: (_, state) {
             final kind = state.pathParameters['kind'];
             final id = state.pathParameters['id']!;
-            if (!RegExp(
-              r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-            ).hasMatch(id)) {
+            if (!_uuid.hasMatch(id)) {
               return const HomePage();
             }
             return switch (kind) {
@@ -118,7 +121,15 @@ final _routerProvider = Provider<GoRouter>((ref) {
       if (hasIdentity)
         GoRoute(path: '/catalog', builder: (_, _) => const CatalogScreen()),
       if (hasIdentity)
-        GoRoute(path: '/wallets', builder: (_, _) => const WalletScreen()),
+        GoRoute(
+          path: '/wallets',
+          builder: (_, state) {
+            final id = state.uri.queryParameters['open'];
+            return WalletScreen(
+              open: id != null && _uuid.hasMatch(id) ? id : null,
+            );
+          },
+        ),
     ],
   );
   ref.onDispose(router.dispose);

@@ -12,14 +12,24 @@ void main() {
     final router = GoRouter(
       initialLocation: '/home',
       routes: [
-        ShellRoute(
-          builder: (_, state, child) =>
-              HomeShell(path: state.uri.path, body: child),
-          routes: [
+        StatefulShellRoute.indexedStack(
+          builder: (_, _, shell) => HomeShell(shell: shell),
+          branches: [
             for (final path in ['home', 'transactions', 'bills', 'more'])
-              GoRoute(
-                path: '/$path',
-                builder: (_, _) => Scaffold(body: Text('Page $path')),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/$path',
+                    builder: (_, _) => Scaffold(
+                      body: Column(
+                        children: [
+                          Text('Page $path'),
+                          if (path == 'bills') const TextField(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
           ],
         ),
@@ -40,6 +50,7 @@ void main() {
     await tester.tap(find.text('Bills'));
     await tester.pumpAndSettle();
     expect(find.text('Page bills'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Preserved filter');
     await tester.tap(find.text('Record'));
     await tester.pumpAndSettle();
     for (final label in [
@@ -60,6 +71,9 @@ void main() {
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     expect(find.text('Page more'), findsOneWidget);
+    await tester.tap(find.text('Bills'));
+    await tester.pumpAndSettle();
+    expect(find.text('Preserved filter'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

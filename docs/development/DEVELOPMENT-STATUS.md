@@ -150,6 +150,10 @@ Filter akun/paket, status, provisioning identitas terverifikasi, reset dan permi
 
 Implementasi pengumuman bertarget, audit baca-saja dan telemetri antrean tersedia. Verifikasi scope, draf, publikasi, kedaluwarsa, revisi dan ACL menggunakan fixture cakar_test. PHPUnit 35/369, regresi PostgreSQL 46/1.152, Console PostgreSQL 7/95, Flutter analyze bersih dan 44 unit/widget lulus. OpenAPI 1.0.11 valid (70 operasi, 5 contoh). Migrasi 56 dan grant B08 hanya diterapkan di cakar_test. QA perangkat dan review Console interaktif mengikuti B09.
 
+## B07-R · Integrasi desain mobile
+
+Status IN PROGRESS. Wordmark, tema, navigasi, dashboard, amount entry, laporan, kartu status dan pengaturan diselaraskan dengan preview dan kontrak layar. APK debug lokal tersedia untuk peninjauan awal. [Inventaris layar dan verifikasi](B07-R-UI-AUDIT.md).
+
 ## B09 · QA dan hardening
 
 B08-003 terintegrasi melalui backend #20 `ae19b85` dan mobile #19 `fddc16d`. B09 dimulai dari kedua merge tersebut. APK local reguler lulus alur login, pemulihan sesi, timeout/retry dan kunci aplikasi di API 26. Regresi PostgreSQL dan restore terisolasi lulus rekonsiliasi. Replay tombstone di lingkungan target, QA perangkat yang tersisa dan gate rilis masih terbuka. Bukti B09-002 menambah pengukuran 20 cold launch API 26, smoke API 37, dan dua tes aksesibilitas Flutter. Checkpoint B09-001 terintegrasi melalui backend #21 `8ff0266` dan mobile #20 `36b1e1c`. Lihat [bukti B09](B09-QUALITY-EVIDENCE.md).

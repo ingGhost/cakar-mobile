@@ -6,18 +6,21 @@ import 'cakar_card.dart';
 import 'cakar_icons.dart';
 
 class CakarBrandMark extends StatelessWidget {
-  const CakarBrandMark({super.key});
+  const CakarBrandMark({this.wordmark = false, super.key});
+
+  final bool wordmark;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final kind = wordmark ? 'logo' : 'mark';
+    final variant = dark ? 'reverse' : 'primary';
     return Image.asset(
-      dark
-          ? 'assets/brand/cakar-mark-reverse.png'
-          : 'assets/brand/cakar-mark-primary.png',
-      width: 64,
-      height: 64,
-      excludeFromSemantics: true,
+      'assets/brand/cakar-$kind-$variant.png',
+      width: wordmark ? 168 : 64,
+      height: wordmark ? null : 64,
+      semanticLabel: wordmark ? 'CAKAR' : null,
+      excludeFromSemantics: !wordmark,
     );
   }
 }

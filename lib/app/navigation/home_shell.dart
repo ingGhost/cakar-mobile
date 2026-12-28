@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/cakar_icons.dart';
+import '../../design_system/cakar_bottom_navigation.dart';
+import '../../design_system/cakar_card.dart';
 import '../../features/announcements/announcement_panel.dart';
 import '../../features/bills/presentation/bill_form.dart';
 import '../../features/bills/presentation/bill_payment_form.dart';
@@ -22,9 +24,8 @@ import '../../l10n/generated/app_localizations.dart';
 enum QuickAction { expense, income, transfer, payable, receivable, bill }
 
 class HomeShell extends ConsumerStatefulWidget {
-  const HomeShell({super.key, required this.path, required this.body});
-  final String path;
-  final Widget body;
+  const HomeShell({super.key, required this.shell});
+  final StatefulNavigationShell shell;
   @override
   ConsumerState<HomeShell> createState() => _HomeShellState();
 }
@@ -88,32 +89,36 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 
   void navigate(int index) {
-    if (index == 2) {
-      unawaited(quick());
-      return;
-    }
     if (index == 0) ref.invalidate(dashboardProvider);
-    context.go(switch (index) {
-      0 => '/home',
-      1 => '/transactions',
-      3 => '/bills',
-      _ => '/more',
-    });
+    widget.shell.goBranch(index);
   }
 
   Future<void> quick() async {
     if (choosing) return;
     choosing = true;
+    FocusManager.instance.primaryFocus?.unfocus();
     final s = AppLocalizations.of(context)!;
     try {
       final option = await showModalBottomSheet<QuickAction>(
         context: context,
         useRootNavigator: true,
         useSafeArea: true,
+        isScrollControlled: true,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .75,
+        ),
+        showDragHandle: true,
         builder: (sheet) => SafeArea(
           child: ListView(
             shrinkWrap: true,
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  s.navRecord,
+                  style: Theme.of(sheet).textTheme.titleLarge,
+                ),
+              ),
               for (final (action, icon, label) in [
                 (QuickAction.expense, 'receipt', s.catalogExpense),
                 (QuickAction.income, 'plus', s.catalogIncome),
@@ -184,36 +189,17 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final s = AppLocalizations.of(context)!;
     ref.listen(notificationTapProvider, (_, path) => _openReminder(path));
     return Scaffold(
-      body: widget.body,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: switch (widget.path) {
-          '/transactions' => 1,
-          '/bills' => 3,
-          '/more' => 4,
-          _ => 0,
-        },
-        onDestinationSelected: navigate,
+      body: widget.shell,
+      bottomNavigationBar: CakarBottomNavigation(
+        activeIndex: widget.shell.currentIndex,
+        onNavigate: navigate,
+        onRecord: () => unawaited(quick()),
+        recordLabel: s.navRecord,
         destinations: [
-          NavigationDestination(
-            icon: Icon(CakarIcons.resolve('house')),
-            label: s.navHome,
-          ),
-          NavigationDestination(
-            icon: Icon(CakarIcons.resolve('receipt')),
-            label: s.trxTitle,
-          ),
-          NavigationDestination(
-            icon: Icon(CakarIcons.resolve('plus')),
-            label: s.navRecord,
-          ),
-          NavigationDestination(
-            icon: Icon(CakarIcons.resolve('calendar-check')),
-            label: s.billTitle,
-          ),
-          NavigationDestination(
-            icon: Icon(CakarIcons.resolve('ellipsis')),
-            label: s.navMore,
-          ),
+          (icon: 'house', label: s.navHome),
+          (icon: 'list', label: s.trxTitle),
+          (icon: 'calendar-check', label: s.billTitle),
+          (icon: 'ellipsis', label: s.navMore),
         ],
       ),
     );
@@ -227,38 +213,17 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(s.appTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const AnnouncementPanel(),
-            const DashboardPanel(),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                TextButton.icon(
-                  onPressed: () async {
-                    await context.push('/wallets');
-                    if (context.mounted) ref.invalidate(dashboardProvider);
-                  },
-                  icon: Icon(CakarIcons.resolve('wallet')),
-                  label: Text(s.walletsTitle),
-                ),
-                TextButton.icon(
-                  onPressed: () async {
-                    await context.push('/debts');
-                    if (context.mounted) ref.invalidate(dashboardProvider);
-                  },
-                  icon: Icon(CakarIcons.resolve('hand-coins')),
-                  label: Text(s.debtTitle),
-                ),
-              ],
-            ),
-          ],
-        ),
+      appBar: AppBar(
+        title: Text(s.appTitle),
+        actions: [
+          IconButton(
+            tooltip: s.profileTitle,
+            icon: Icon(CakarIcons.resolve('user')),
+            onPressed: () => context.push('/account'),
+          ),
+        ],
       ),
+      body: SafeArea(child: const DashboardPanel(header: AnnouncementPanel())),
     );
   }
 }
@@ -273,21 +238,30 @@ class MorePage extends StatelessWidget {
       appBar: AppBar(title: Text(s.navMore)),
       body: SafeArea(
         child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            for (final (path, icon, label) in [
-              ('/wallets', 'wallet', s.walletsTitle),
-              ('/reports', 'chart-pie', s.reportsTitle),
-              ('/debts', 'hand-coins', s.debtTitle),
-              ('/catalog', 'tags', s.catalogTitle),
-              ('/reminders', 'bell', s.remindersTitle),
-              ('/settings', 'settings', s.settingsTitle),
-              ('/account', 'user', s.profileTitle),
-            ])
-              ListTile(
-                leading: Icon(CakarIcons.resolve(icon)),
-                title: Text(label),
-                onTap: () => context.push(path),
+            CakarCard(
+              child: Column(
+                children: [
+                  for (final (path, icon, label) in [
+                    ('/wallets', 'wallet', s.walletsTitle),
+                    ('/debts', 'hand-coins', s.debtTitle),
+                    ('/reports', 'chart-pie', s.reportsTitle),
+                    ('/catalog', 'tags', s.catalogTitle),
+                    ('/account', 'user', s.profileTitle),
+                    ('/settings', 'settings', s.settingsTitle),
+                    ('/reminders', 'bell', s.remindersTitle),
+                  ])
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(CakarIcons.resolve(icon)),
+                      title: Text(label),
+                      trailing: Icon(CakarIcons.resolve('arrow-up-right')),
+                      onTap: () => context.push(path),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),

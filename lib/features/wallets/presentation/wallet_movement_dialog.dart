@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/wallet_repository.dart';
@@ -235,6 +236,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                 ),
               TextFormField(
                 controller: _amount,
+                style: CakarTheme.amountEntry(context),
                 decoration: InputDecoration(
                   labelText: _transfer
                       ? s.walletMovementAmount

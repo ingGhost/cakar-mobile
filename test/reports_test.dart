@@ -112,6 +112,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Spending categories'));
+      await tester.pumpAndSettle();
       expect(find.text('Rp 40 · 40.0%'), findsOneWidget);
       expect(repo.queries.single.category, isNull);
       expect(repo.trends, 0);

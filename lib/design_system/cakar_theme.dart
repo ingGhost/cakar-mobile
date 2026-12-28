@@ -9,6 +9,10 @@ abstract final class CakarGeometry {
 }
 
 abstract final class CakarTheme {
+  static TextStyle amountEntry(BuildContext context) =>
+      Theme.of(context).textTheme.displaySmall!
+          .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
   static final light = _theme(
     brightness: Brightness.light,
     background: const Color(0xFFF7FAF9),
@@ -92,6 +96,32 @@ abstract final class CakarTheme {
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: background,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: scheme.onSurface,
+        titleTextStyle: _heading(24, 32).copyWith(color: scheme.onSurface),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        clipBehavior: Clip.antiAlias,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.square(CakarGeometry.minimumTouchTarget),
+          shape: controlShape,
+          side: BorderSide(color: scheme.outline),
+        ),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.square(CakarGeometry.minimumTouchTarget),
@@ -99,11 +129,19 @@ abstract final class CakarTheme {
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surface,
         prefixIconConstraints: const BoxConstraints(
           minWidth: CakarGeometry.minimumTouchTarget,
           minHeight: CakarGeometry.minimumTouchTarget,
         ),
         border: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(
+            Radius.circular(CakarGeometry.controlRadius),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: scheme.secondary, width: 2),
           borderRadius: const BorderRadius.all(
             Radius.circular(CakarGeometry.controlRadius),
           ),

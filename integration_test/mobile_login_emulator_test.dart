@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cakar/design_system/cakar_bottom_navigation.dart';
 import 'package:cakar/features/identity/presentation/identity_screen.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
 import 'package:cakar/main.dart' as app;
@@ -17,12 +18,12 @@ Future<void> waitFor(WidgetTester tester, Finder finder) async {
 
 Future<void> reachHome(WidgetTester tester, AppLocalizations strings) async {
   final skip = find.text(strings.onboardingSkip);
-  final navigation = find.byType(NavigationBar);
+  final navigation = find.byType(CakarBottomNavigation);
   await waitFor(
     tester,
     find.byWidgetPredicate(
       (widget) =>
-          widget is NavigationBar ||
+          widget is CakarBottomNavigation ||
           (widget is Text && widget.data == strings.onboardingSkip),
     ),
   );
