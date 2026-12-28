@@ -32,6 +32,10 @@ final class _Server extends WalletRepository {
       <({String key, String? confirmation, Map<String, Object?> data})>[];
 
   @override
+  Future<WalletList> list({bool includeArchived = false, int page = 1}) async =>
+      (wallets: <Wallet>[], total: '0', hasMore: false);
+
+  @override
   Future<void> move(
     String kind,
     String operation,
@@ -41,7 +45,7 @@ final class _Server extends WalletRepository {
     String? confirmation,
   }) async {
     calls.add((key: key, confirmation: confirmation, data: data));
-    if (confirmation == null) {
+    if (kind == 'adjustment' && confirmation == null) {
       final request = RequestOptions(path: '/api/v1/adjustments');
       throw DioException.badResponse(
         statusCode: 422,
@@ -64,49 +68,57 @@ final class _Server extends WalletRepository {
   }
 }
 
+Future<void> _openDialog(
+  WidgetTester tester,
+  _Server repository,
+  String kind,
+) async {
+  final wallet = Wallet.fromJson({
+    'id': 'wallet',
+    'name': 'Kas',
+    'type': 'cash',
+    'balance': '100000',
+    'opening_date': '2026-01-01',
+    'archived': false,
+    'revision': 1,
+  });
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [identityViewModelProvider.overrideWith(_Profile.new)],
+      child: MaterialApp(
+        locale: const Locale('id'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showDialog<bool>(
+                context: context,
+                builder: (_) => WalletMovementDialog(
+                  repository: repository,
+                  wallet: wallet,
+                  options: const {'wallet': 'Kas', 'bank': 'Bank'},
+                  kind: kind,
+                  operation: 'create',
+                ),
+              ),
+              child: const Text('Open fixture'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open fixture'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
     'Adjustment uses the server delta and the same key for confirmation',
     (tester) async {
       final repository = _Server();
-      final wallet = Wallet.fromJson({
-        'id': 'wallet',
-        'name': 'Kas',
-        'type': 'cash',
-        'balance': '100000',
-        'opening_date': '2026-01-01',
-        'archived': false,
-        'revision': 1,
-      });
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [identityViewModelProvider.overrideWith(_Profile.new)],
-          child: MaterialApp(
-            locale: const Locale('id'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: Builder(
-              builder: (context) => Scaffold(
-                body: TextButton(
-                  onPressed: () => showDialog<bool>(
-                    context: context,
-                    builder: (_) => WalletMovementDialog(
-                      repository: repository,
-                      wallet: wallet,
-                      options: const {'wallet': 'Kas'},
-                      kind: 'adjustment',
-                      operation: 'create',
-                    ),
-                  ),
-                  child: const Text('Open fixture'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('Open fixture'));
-      await tester.pumpAndSettle();
+      await _openDialog(tester, repository, 'adjustment');
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), '90000');
       await tester.enterText(fields.at(1), '2026-01-02');
@@ -123,4 +135,41 @@ void main() {
       expect(repository.calls.last.confirmation, 'synthetic-proof');
     },
   );
+  testWidgets('Transfer review keeps wallets and fee separate before posting', (
+    tester,
+  ) async {
+    final repository = _Server();
+    await _openDialog(tester, repository, 'transfer');
+
+    await tester.tap(find.text('Dompet tujuan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bank').last);
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), '25000');
+    await tester.enterText(fields.at(1), '2000');
+    await tester.tap(find.text('Tinjau mutasi'));
+    await tester.pumpAndSettle();
+
+    expect(repository.calls, isEmpty);
+    expect(fields, findsNothing);
+    expect(find.text('Dompet asal: Kas'), findsOneWidget);
+    expect(find.text('Dompet tujuan: Bank'), findsOneWidget);
+    expect(find.text('Nominal transfer: IDR 25000'), findsOneWidget);
+    expect(find.text('Biaya admin: IDR 2000'), findsOneWidget);
+    await tester.tap(find.text('Kembali'));
+    await tester.pumpAndSettle();
+    expect(fields, findsWidgets);
+    await tester.tap(find.text('Tinjau mutasi'));
+    await tester.pumpAndSettle();
+    expect(repository.calls, isEmpty);
+
+    await tester.tap(find.text('Konfirmasi dan simpan'));
+    await tester.pumpAndSettle();
+    final call = repository.calls.single;
+    expect(call.data['origin_wallet_id'], 'wallet');
+    expect(call.data['destination_wallet_id'], 'bank');
+    expect(call.data['amount'], '25000');
+    expect(call.data['fee'], '2000');
+  });
 }

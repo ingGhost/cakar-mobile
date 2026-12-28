@@ -16,3 +16,5 @@ Audit 46 layar mobile dari screen contracts v1.1. Mobile Design Preview menjadi 
 Flutter analyze bersih. Regresi widget pada batch UI lulus 25 tes. Empat tes utang/piutang terakhir lulus setelah ringkasan pokok ditambahkan. APK debug lokal dibangun dari source terbaru dengan minSdk 26 dan targetSdk 36. Gate visual B07-R masih terbuka. APK ini belum diluncurkan pada emulator dalam batch B07-R.
 
 Kartu foto bukti [B07-R-001](https://github.com/ingGhost/cakar-mobile/issues/31) lulus Flutter analyze dan enam tes transaksi. Regresi mencakup preview, ganti/hapus draf, retry unggah tanpa transaksi ganda, serta revisi yang sama setelah refresh autentikasi. Bukti visual Android akan diambil bersama batch B07-R.
+
+Review mutasi [B07-R-002](https://github.com/ingGhost/cakar-mobile/issues/39) memakai kartu konfirmasi terpisah dari input. Ringkasan transfer memisahkan dompet, nominal dan biaya. Penyesuaian memakai nilai dari server. Flutter analyze dan dua tes widget mutasi lulus, termasuk verifikasi token konfirmasi dan idempotensi. Verifikasi visual Android masih terbuka.
