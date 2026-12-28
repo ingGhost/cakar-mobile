@@ -356,9 +356,9 @@ void main() {
       expect(summary, findsOneWidget);
       for (final value in [
         'Fixture wallet',
-        'Rp 50000',
-        'Rp 30000',
-        'Rp 1500',
+        'Rp 50,000',
+        'Rp 30,000',
+        'Rp 1,500',
       ]) {
         expect(
           find.descendant(of: summary, matching: find.text(value)),

@@ -21,7 +21,7 @@ Kanban merupakan tampilan pertama. Jika pengelompokan kolom belum muncul sesuai 
 2. Cari Task ID pada mapping dan kedua repo. Gunakan judul `[TASK-ID] Judul` dan marker HTML `<!-- cakar-task-id: TASK-ID -->` sebagai kunci tetap. Cek issue terbuka dan tertutup sebelum membuat issue. Roadmap menyimpan dependensi dengan Task ID, yang dapat ditelusuri melalui mapping.
 3. Gunakan `gh project item-list 7 --owner ingGhost --limit 200 --format json` untuk mengecek kartu. Tambahkan issue yang belum masuk dengan `gh project item-add 7 --owner ingGhost --url ISSUE_URL`. Ambil ID field dan opsi dengan `gh project field-list 7 --owner ingGhost --format json`, lalu gunakan `gh project item-edit` untuk memperbarui field pada kartu yang tepat.
 4. Perbarui hanya status yang berubah. Catat scope saat In Progress, akar masalah saat Blocked, hasil tes dan commit/PR saat Review, lalu tutup issue saat Done. Periksa sumber bukti sebelum mencentang acceptance. Status QA dan visual yang belum diuji harus tetap tercatat.
-5. Kumpulkan screenshot aktual dari aplikasi terpasang atau Console browser memakai fixture sintetis. Lampirkan pada issue terkait bila klien mendukung attachment atau melalui dialog komentar GitHub. Cantumkan layar, konfigurasi, dan build. Gunakan `Visual Evidence Pending` sampai bukti siap dan redaksi lulus.
+5. Kumpulkan screenshot aktual dari aplikasi terpasang atau Console browser memakai fixture sintetis. Gunakan `gh issue comment ISSUE --repo OWNER/REPO --attach GAMBAR.png --body PESAN`. Perintah ini diverifikasi dengan GitHub CLI 2.108.0. Dialog komentar GitHub menyediakan attachment jika CLI yang terpasang belum mendukungnya. Cantumkan layar, konfigurasi, dan build. Gunakan `Visual Evidence Pending` sampai bukti siap dan redaksi lulus.
 6. Untuk review gunakan PR ke `development` dan tautkan issue. Perbarui mapping bersama di kedua repo jika ada Task ID baru. Status board mengikuti hasil operasi dan QA aktual.
 
 ## Mapping Task ID ke issue
@@ -64,6 +64,7 @@ Kanban merupakan tampilan pertama. Jika pengelompokan kolom belum muncul sesuai 
 | B07-R-003 | [cakar-mobile #40](https://github.com/ingGhost/cakar-mobile/issues/40) |
 | B07-R-004 | [cakar-backend #66](https://github.com/ingGhost/cakar-backend/issues/66) |
 | B07-R-BUG-001 | [cakar-mobile #44](https://github.com/ingGhost/cakar-mobile/issues/44) |
+| B07-R-BUG-002 | [cakar-mobile #46](https://github.com/ingGhost/cakar-mobile/issues/46) |
 | B08-001 | [cakar-backend #59](https://github.com/ingGhost/cakar-backend/issues/59) |
 | B08-002 | [cakar-backend #60](https://github.com/ingGhost/cakar-backend/issues/60) |
 | B08-003 | [cakar-backend #61](https://github.com/ingGhost/cakar-backend/issues/61) |
