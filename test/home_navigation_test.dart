@@ -10,6 +10,10 @@ void main() {
   testWidgets('Home shell provides direct tabs and a central action sheet', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final router = GoRouter(
       initialLocation: '/home',
       routes: [
@@ -50,6 +54,14 @@ void main() {
     await tester.pumpAndSettle();
     final navigation = find.byType(CakarBottomNavigation);
     expect(tester.getSize(navigation).height, lessThan(120));
+    expect(tester.widget<Text>(find.text('Transactions')).maxLines, 1);
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pump();
+      expect(find.bySemanticsLabel('Transactions'), findsOneWidget);
+    } finally {
+      semantics.dispose();
+    }
     expect(
       tester.getBottomLeft(find.text('Page home')).dy,
       lessThan(tester.getTopLeft(navigation).dy),

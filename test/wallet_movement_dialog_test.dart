@@ -126,7 +126,7 @@ void main() {
       await tester.tap(find.text('Tinjau mutasi'));
       await tester.pumpAndSettle();
       expect(repository.calls, hasLength(1));
-      expect(find.text('Selisih dari server: IDR -10000'), findsOneWidget);
+      expect(find.text('Selisih dari server: Rp −10.000'), findsOneWidget);
       await tester.tap(find.text('Konfirmasi dan simpan'));
       await tester.pumpAndSettle();
       expect(repository.calls, hasLength(2));
@@ -155,8 +155,8 @@ void main() {
     expect(fields, findsNothing);
     expect(find.text('Dompet asal: Kas'), findsOneWidget);
     expect(find.text('Dompet tujuan: Bank'), findsOneWidget);
-    expect(find.text('Nominal transfer: IDR 25000'), findsOneWidget);
-    expect(find.text('Biaya admin: IDR 2000'), findsOneWidget);
+    expect(find.text('Nominal transfer: Rp 25.000'), findsOneWidget);
+    expect(find.text('Biaya admin: Rp 2.000'), findsOneWidget);
     await tester.tap(find.text('Kembali'));
     await tester.pumpAndSettle();
     expect(fields, findsWidgets);

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_theme.dart';
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -189,6 +190,7 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
     };
     final transaction = selected;
     final chosenWallet = link ? transaction?.walletName : displayedWallet;
+    final language = Localizations.localeOf(context).languageCode;
     final approved = await showBillReview(
       context,
       link ? s.billLink : s.billConfirm,
@@ -201,13 +203,13 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
             label: s.walletEffectiveDate,
             value: link ? transaction!.day : dayKey(date),
           ),
-          (label: s.billTarget, value: 'Rp ${target.text}'),
+          (label: s.billTarget, value: rupiahText(target.text, language)),
           if (!link && fee.text.isNotEmpty)
-            (label: s.debtExpense, value: 'Rp ${fee.text}'),
+            (label: s.debtExpense, value: rupiahText(fee.text, language)),
         ],
         total: (
           label: s.billPayAmount,
-          value: 'Rp ${link ? transaction!.amount : amount.text}',
+          value: rupiahText(link ? transaction!.amount : amount.text, language),
         ),
         footer: link ? s.billLinkInfo : null,
       ),
@@ -470,13 +472,17 @@ class _BillPaymentHistoryState extends ConsumerState<BillPaymentHistory> {
     if (busy) return;
     final s = AppLocalizations.of(context)!;
     final linked = payment.kind == 'linked';
+    final language = Localizations.localeOf(context).languageCode;
     final ok = await showBillReview(
       context,
       linked ? s.billUnlink : s.billUndo,
       BillReviewDetails(
         title: '${widget.row.name} · ${widget.row.period}',
         details: [(label: s.walletEffectiveDate, value: payment.date)],
-        total: (label: s.billPayAmount, value: 'Rp ${payment.amount}'),
+        total: (
+          label: s.billPayAmount,
+          value: rupiahText(payment.amount, language),
+        ),
         footer: linked ? s.billRetain : s.billReversal,
       ),
     );

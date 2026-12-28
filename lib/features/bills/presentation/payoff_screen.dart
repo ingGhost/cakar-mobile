@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -45,6 +46,7 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
     }
     final effectiveDate = dayKey(date);
     final confirmedFee = fee.isEmpty ? '0' : fee;
+    final language = Localizations.localeOf(context).languageCode;
     final total = parts.fold(
       BigInt.parse(confirmedFee),
       (sum, p) => sum + BigInt.parse(p['amount'] as String),
@@ -58,10 +60,16 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
           (label: s.trxWallet, value: chosen.name),
           (label: s.walletEffectiveDate, value: effectiveDate),
           for (int i = 0; i < parts.length; i++)
-            (label: items[i].period, value: 'Rp ${parts[i]['amount']}'),
-          (label: s.debtExpense, value: 'Rp $confirmedFee'),
+            (
+              label: items[i].period,
+              value: rupiahText(parts[i]['amount'] as String, language),
+            ),
+          (label: s.debtExpense, value: rupiahText(confirmedFee, language)),
         ],
-        total: (label: s.billDebit, value: 'Rp $total'),
+        total: (
+          label: s.billDebit,
+          value: rupiahText(total.toString(), language),
+        ),
       ),
     );
     if (!mounted || !ok) return;

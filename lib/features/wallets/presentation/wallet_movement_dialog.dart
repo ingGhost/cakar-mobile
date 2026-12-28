@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
@@ -202,6 +203,8 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
         ? s.walletTransfer
         : s.walletAdjustment;
     final preview = _preview;
+    final language = Localizations.localeOf(context).languageCode;
+    String amount(Object? value) => rupiahText(value.toString(), language);
     final message = switch (_problem) {
       'ADJUSTMENT_CONFIRMATION_REQUIRED' =>
         preview?['negative_balance_warning'] == true
@@ -332,9 +335,9 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                         ),
                         const Divider(),
                         Text(
-                          '${s.walletMovementAmount}: IDR ${intent['amount']}',
+                          '${s.walletMovementAmount}: ${amount(intent['amount'])}',
                         ),
-                        Text('${s.walletFee}: IDR ${intent['fee']}'),
+                        Text('${s.walletFee}: ${amount(intent['fee'])}'),
                       ] else ...[
                         _walletLabel(
                           s.walletsTitle,
@@ -344,12 +347,12 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                         const Divider(),
                         if (preview?['delta'] != null) ...[
                           Text(
-                            '${s.walletRecordedBalance}: IDR ${preview!['recorded_balance']}',
+                            '${s.walletRecordedBalance}: ${amount(preview!['recorded_balance'])}',
                           ),
                           Text(
-                            '${s.walletActualBalance}: IDR ${preview['actual_balance']}',
+                            '${s.walletActualBalance}: ${amount(preview['actual_balance'])}',
                           ),
-                          Text('${s.walletDelta}: IDR ${preview['delta']}'),
+                          Text('${s.walletDelta}: ${amount(preview['delta'])}'),
                         ],
                       ],
                       Text(
