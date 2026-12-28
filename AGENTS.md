@@ -33,3 +33,12 @@ Ketentuan mobile dan gate B02-R mengikuti [Addendum Mobile UX & Performance v1.1
 ## Instruksi PO setelah B02-R
 
 Lanjutkan implementasi MVP mengikuti dependensi roadmap dan PR ke development. Gate implementasi memerlukan source dan kontrak selesai, pemeriksaan backend, PostgreSQL terkait, keamanan dan Console, lint dan sinkronisasi OpenAPI, Flutter format/analyze serta unit/widget per batch lulus, tanpa isu kritis dan dengan status serta traceability diperbarui. Gunakan **IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED** bila terpenuhi. Tunda build dan instalasi APK, emulator, Flutter integration, E2E mobile, visual, aksesibilitas perangkat, startup dan regresi perangkat ke B09. Perbarui [backlog QA](docs/qa/B09-MOBILE.md) per kriteria. Gate ini tidak mengizinkan rilis atau deployment.
+
+## GitHub Project CAKAR
+
+- Mulai dari [board privat CAKAR](https://github.com/users/ingGhost/projects/7), [mapping Task ID](docs/development/GITHUB-PROJECT.md), status pengembangan dan roadmap. Cari marker `cakar-task-id` di kedua repository, termasuk issue tertutup, sebelum membuat issue baru.
+- Perbarui kartu ke In Progress saat mulai. Catat scope sekali, lalu gunakan komentar untuk bukti baru, status, dan blocker. Jika terblokir, tulis bantuan yang diperlukan dan lanjutkan pekerjaan independen.
+- Mulai task branch dari `origin/development` terbaru. Uji perubahan, commit, push branch tugas, gunakan review PR lalu verifikasi merge ke `development`. Pertahankan `main` sebagai checkpoint fase yang telah diterima.
+- Gunakan Review saat implementasi siap tetapi QA atau bukti visual masih terbuka. Gunakan Done dan tutup issue setelah Definition of Done dan acceptance criteria terbukti. Import ulang tidak boleh mengembalikan progres aktual ke baseline roadmap.
+- Ambil bukti visual dari aplikasi aktual dengan fixture sintetis, kumpulkan screenshot mobile per batch setelah B07-R selesai, dan tulis Visual Evidence Pending sampai tersedia. Lampirkan tanpa data pribadi, nilai finansial nyata, atau secret.
+- Lanjutkan B09 lokal setelah UI B07-R selesai, lalu siapkan B10 setelah gate QA lokal. Tunggu persetujuan PO sebelum personal release atau production deployment. VPS, Compose target, HTTPS permanen dan Cloudflare R2 tetap DEFERRED.
