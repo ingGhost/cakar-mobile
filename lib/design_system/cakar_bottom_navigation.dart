@@ -94,6 +94,7 @@ class _Destination extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     width: 48,

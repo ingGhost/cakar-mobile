@@ -63,11 +63,13 @@ def login():
         back()
         time.sleep(.4)
     choose('Sign in', 'Masuk')
-    if dev_deletion:
-        ready = wait('Do this later', 'Lakukan nanti', 'Home', 'Beranda')
-        if any(label in labels(ready) for label in ('Do this later', 'Lakukan nanti')):
-            tap(ready)
-            print('PASS dev APK completes first-session onboarding', flush=True)
+    finish_onboarding()
+
+def finish_onboarding():
+    ready = wait('Do this later', 'Lakukan nanti', 'Home', 'Beranda')
+    if any(label in labels(ready) for label in ('Do this later', 'Lakukan nanti')):
+        tap(ready)
+        print('PASS APK completes first-session onboarding', flush=True)
     wait('Home', 'Beranda')
 
 def more(*expected):
@@ -189,6 +191,14 @@ wait('QA Installment · 1/6')
 wait('QA Household Bill')
 print('PASS APK bill checklist and installment', flush=True)
 more('Reports', 'Laporan')
+if not any(
+    {'Cash reconciliation', 'Rekonsiliasi kas'}.intersection(labels(node))
+    for node in nodes()
+):
+    trend = wait('Monthly trend', 'Tren bulanan')
+    left, top, right, bottom = map(int, re.findall(r'\d+', trend.get('bounds')))
+    y = str((top + bottom) // 2)
+    adb('shell', 'input', 'swipe', str((left + right) // 2), y, '100', y, '400')
 choose('Cash reconciliation', 'Rekonsiliasi kas')
 wait('Closing cash', 'Kas akhir periode')
 choose('Monthly trend', 'Tren bulanan')

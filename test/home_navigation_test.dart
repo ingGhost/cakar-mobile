@@ -1,4 +1,5 @@
 import 'package:cakar/app/navigation/home_shell.dart';
+import 'package:cakar/design_system/cakar_bottom_navigation.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +48,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final navigation = find.byType(CakarBottomNavigation);
+    expect(tester.getSize(navigation).height, lessThan(120));
+    expect(
+      tester.getBottomLeft(find.text('Page home')).dy,
+      lessThan(tester.getTopLeft(navigation).dy),
+    );
     await tester.tap(find.text('Bills'));
     await tester.pumpAndSettle();
     expect(find.text('Page bills'), findsOneWidget);
