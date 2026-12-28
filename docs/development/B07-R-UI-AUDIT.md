@@ -30,3 +30,9 @@ APK flavor local berukuran 207.186.826 byte dengan SHA-256 `c8dc78637f689d939e98
 Smoke perangkat meluluskan daftar dompet, histori ledger dan transaksi, daftar utang dan piutang, checklist tagihan serta cicilan, rekonsiliasi laporan dan rute pengingat. Rekonsiliasi fixture API cakar_test lulus dengan saldo penutupan Rp 1.902.500 dan selisih Rp 0. [Screenshot aktual sebelum dan sesudah](https://github.com/ingGhost/cakar-mobile/issues/44#issuecomment-8159264580). Mutasi lengkap melalui UI, dark mode, aksesibilitas perangkat serta seluruh layar Console masih memerlukan bukti terpisah.
 
 [B07-R-BUG-002](https://github.com/ingGhost/cakar-mobile/issues/46) memperbaiki label tab Inggris yang pecah dan format angka rupiah pada pratinjau pembayaran, pelunasan dan mutasi. Flutter analyze dan 12 tes terfokus lulus. APK final batch mengulang cold restart, dashboard, tinjau pembayaran (Rp 150,000) dan tinjau transfer (Rp 25,000) pada API 26 dengan data sintetis. Kedua dialog ditutup sebelum posting. SHA-256 kandidat `302411950484c845b2990da7fce80c60c6d339e63318e2972331e06083b103f5`, ukuran 207.186.826 byte.
+
+## Spot check QA lokal
+
+APK terakhir memulihkan sesi dan menampilkan dashboard [light dan dark mode pada API 26](https://github.com/ingGhost/cakar-mobile/issues/38). [Thumbnail privat sintetis](https://github.com/ingGhost/cakar-mobile/issues/31) dirender dari adapter penyimpanan privat lokal. Setelah tinjau transfer, transfer Rp 25.000 melalui UI mengurangi dan menambah saldo dompet dengan jumlah yang sama. Setelah tinjau pembayaran, satu periode cicilan Rp 150.000 menjadi lunas dan dompet berkurang sesuai jumlah. Keduanya diverifikasi melalui API cakar_test dengan selisih rekonsiliasi Rp 0.
+
+Bukti ini tidak mencakup kamera perangkat, penyelesaian setiap jenis E2E keuangan, TalkBack, ukuran layar lain, serta verifikasi performa lengkap. VPS, Compose target, HTTPS permanen dan R2 tetap DEFERRED.

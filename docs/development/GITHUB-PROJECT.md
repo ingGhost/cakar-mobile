@@ -71,5 +71,6 @@ Kanban merupakan tampilan pertama. Jika pengelompokan kolom belum muncul sesuai 
 | B09-001 | [cakar-backend #62](https://github.com/ingGhost/cakar-backend/issues/62) |
 | B09-002 | [cakar-backend #63](https://github.com/ingGhost/cakar-backend/issues/63) |
 | B09-003 | [cakar-backend #64](https://github.com/ingGhost/cakar-backend/issues/64) |
+| B09-CONSOLE | [cakar-backend #71](https://github.com/ingGhost/cakar-backend/issues/71) |
 | B09-INFRA | [cakar-backend #67](https://github.com/ingGhost/cakar-backend/issues/67) |
 | B10-001 | [cakar-backend #65](https://github.com/ingGhost/cakar-backend/issues/65) |
