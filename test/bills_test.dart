@@ -1,10 +1,13 @@
 import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/design_system/balance_visibility.dart';
 import 'package:cakar/features/bills/data/bill_repository.dart';
+import 'package:cakar/features/bills/presentation/bill_payment_form.dart';
 import 'package:cakar/features/bills/presentation/bill_screen.dart';
 import 'package:cakar/features/bills/presentation/bill_view_model.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
+import 'package:cakar/features/wallets/data/wallet_repository.dart';
+import 'package:cakar/features/wallets/presentation/wallet_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +30,7 @@ class _Profile extends IdentityViewModel {
   );
 }
 
-Occurrence occurrence({String? actual, String? estimate}) =>
+Occurrence occurrence({String? actual, String? estimate, String? wallet}) =>
     Occurrence.fromJson({
       'id': 'o',
       'name': 'Fixture',
@@ -35,6 +38,7 @@ Occurrence occurrence({String? actual, String? estimate}) =>
       'template_id': 't',
       'period': '2024-02',
       'category_id': 'c',
+      'wallet_id': wallet,
       'paid_amount': '0',
       'status': 'unpaid',
       'overdue': true,
@@ -53,6 +57,25 @@ class _Bills extends BillRepository {
   final queries = <BillQuery>[];
   int details = 0;
   String? action;
+  Map<String, Object?>? payment;
+
+  @override
+  Future<BillPayment> pay(
+    Occurrence row,
+    Map<String, Object?> payload,
+    String? proof,
+  ) async {
+    payment = payload;
+    return BillPayment.fromJson({
+      'id': 'payment',
+      'kind': 'direct',
+      'amount': payload['amount'],
+      'effective_date': payload['effective_date'],
+      'revision': 1,
+      'allocations': [],
+    });
+  }
+
   @override
   Future<SchedulePage> templates(int page) async => (
     items: [
@@ -108,19 +131,35 @@ Future<void> _launch(
   WidgetTester tester,
   _Bills repo, {
   bool hidden = false,
+  Widget home = const BillScreen(),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         identityViewModelProvider.overrideWith(_Profile.new),
         billRepositoryProvider.overrideWith((ref) async => repo),
+        walletDetailProvider.overrideWith(
+          (ref, id) async => (
+            wallet: Wallet.fromJson({
+              'id': id,
+              'name': 'Fixture wallet',
+              'type': 'cash',
+              'balance': '200000',
+              'opening_date': '2024-01-01',
+              'archived': false,
+              'revision': 1,
+            }),
+            openingBalance: '200000',
+            history: <Map<String, dynamic>>[],
+          ),
+        ),
       ],
       child: MaterialApp(
         locale: Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (_, child) => BalanceVisibility(hidden: hidden, child: child!),
-        home: const BillScreen(),
+        home: home,
       ),
     ),
   );
@@ -292,4 +331,46 @@ void main() {
     expect(calls.last.path, '/api/v1/bill-payments/p/unlink');
     expect(calls.last.data, {'revision': 1});
   });
+
+  testWidgets(
+    'Payment review shows the resolved wallet and keeps fee separate',
+    (tester) async {
+      final repo = _Bills();
+      await _launch(
+        tester,
+        repo,
+        home: BillPaymentForm(occurrence(actual: '50000', wallet: 'wallet')),
+      );
+      await tester.enterText(find.byType(TextField).at(1), '30000');
+      await tester.enterText(find.byType(TextField).at(2), '1500');
+      final confirm = find.text('Confirm payment');
+      await tester.scrollUntilVisible(
+        confirm,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      final summary = find.byType(BillReviewDetails);
+      expect(summary, findsOneWidget);
+      for (final value in [
+        'Fixture wallet',
+        'Rp 50000',
+        'Rp 30000',
+        'Rp 1500',
+      ]) {
+        expect(
+          find.descendant(of: summary, matching: find.text(value)),
+          findsOneWidget,
+        );
+      }
+      expect(repo.payment, isNull);
+      await tester.tap(find.text('I understand, continue'));
+      await tester.pumpAndSettle();
+      expect(repo.payment, containsPair('wallet_id', 'wallet'));
+      expect(repo.payment, containsPair('amount', '30000'));
+      expect(repo.payment, containsPair('fee', '1500'));
+    },
+  );
 }
