@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../design_system/cakar_card.dart';
+import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -98,6 +100,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
 
   bool get _transfer => widget.kind == 'transfer';
   bool get _cancel => widget.operation == 'cancel';
+  bool get _confirming => !_cancel && (_review || _confirmation != null);
 
   @override
   void dispose() {
@@ -105,6 +108,15 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
       controller.dispose();
     }
     super.dispose();
+  }
+
+  void _backToForm() {
+    setState(() {
+      _review = false;
+      _preview = null;
+      _confirmation = null;
+      _problem = null;
+    });
   }
 
   Future<void> _submit() async {
@@ -126,16 +138,17 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
       if (!_transfer || widget.operation != 'create')
         'reason': _reason.text.trim(),
     };
-    if (!mapEquals(_intent, data)) {
+    final changed = !mapEquals(_intent, data);
+    if (changed) {
       _intent = data;
       _key = const Uuid().v4();
       _confirmation = null;
       _preview = null;
       _problem = null;
-      if (_transfer && !_cancel) {
-        setState(() => _review = true);
-        return;
-      }
+    }
+    if (_transfer && !_cancel && (changed || !_review)) {
+      setState(() => _review = true);
+      return;
     }
     setState(() => _busy = true);
     try {
@@ -211,7 +224,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_cancel) Text(s.walletCancelMovementWarning),
-            if (!_cancel) ...[
+            if (!_cancel && !_confirming) ...[
               _picker(
                 s,
                 _transfer ? s.walletOrigin : s.walletsTitle,
@@ -283,7 +296,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                   maxLength: 2000,
                 ),
             ],
-            if (!_transfer || widget.operation != 'create')
+            if (!_confirming && (!_transfer || widget.operation != 'create'))
               TextFormField(
                 controller: _reason,
                 decoration: InputDecoration(labelText: s.walletReason),
@@ -293,27 +306,71 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                     ? s.walletRequired
                     : null,
               ),
-            if (_review)
-              if (_intent case final Map<String, Object?> intent) ...[
-                const Divider(),
-                Text(
-                  '${_options[intent['origin_wallet_id']]} → ${_options[intent['destination_wallet_id']]}',
+            if (_confirming)
+              if (_intent case final Map<String, Object?> intent)
+                CakarCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        s.walletReviewMovement,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      if (_transfer) ...[
+                        _walletLabel(
+                          s.walletOrigin,
+                          _options[intent['origin_wallet_id']] ??
+                              widget.wallet.name,
+                          'arrow-up-right',
+                        ),
+                        _walletLabel(
+                          s.walletDestination,
+                          _options[intent['destination_wallet_id']] ??
+                              intent['destination_wallet_id'].toString(),
+                          'arrow-down-left',
+                        ),
+                        const Divider(),
+                        Text(
+                          '${s.walletMovementAmount}: IDR ${intent['amount']}',
+                        ),
+                        Text('${s.walletFee}: IDR ${intent['fee']}'),
+                      ] else ...[
+                        _walletLabel(
+                          s.walletsTitle,
+                          _options[intent['wallet_id']] ?? widget.wallet.name,
+                          'wallet',
+                        ),
+                        const Divider(),
+                        if (preview?['delta'] != null) ...[
+                          Text(
+                            '${s.walletRecordedBalance}: IDR ${preview!['recorded_balance']}',
+                          ),
+                          Text(
+                            '${s.walletActualBalance}: IDR ${preview['actual_balance']}',
+                          ),
+                          Text('${s.walletDelta}: IDR ${preview['delta']}'),
+                        ],
+                      ],
+                      Text(
+                        '${s.walletEffectiveDate}: ${intent['effective_date']}',
+                      ),
+                      if (intent['note'] case final String note)
+                        Text('${s.walletNote}: $note'),
+                      if (intent['reason'] case final String reason)
+                        Text('${s.walletReason}: $reason'),
+                    ],
+                  ),
                 ),
-                Text(
-                  '${s.walletMovementAmount}: IDR ${intent['amount']} · ${s.walletFee}: IDR ${intent['fee']}',
+            if (_busy) LinearProgressIndicator(semanticsLabel: s.walletLoading),
+            if (message != null)
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(message),
                 ),
-              ],
-            if (preview != null && preview['delta'] != null) ...[
-              const Divider(),
-              Text(
-                '${s.walletRecordedBalance}: IDR ${preview['recorded_balance']}',
               ),
-              Text(
-                '${s.walletActualBalance}: IDR ${preview['actual_balance']}',
-              ),
-              Text('${s.walletDelta}: IDR ${preview['delta']}'),
-            ],
-            if (message != null) Text(message),
           ],
         ),
       ),
@@ -322,6 +379,11 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
           child: Text(s.cancelDeletion),
         ),
+        if (_confirming)
+          TextButton(
+            onPressed: _busy ? null : _backToForm,
+            child: Text(s.catalogBack),
+          ),
         FilledButton(
           onPressed: _busy ? null : _submit,
           child: Text(
@@ -333,6 +395,14 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
       ],
     );
   }
+
+  Widget _walletLabel(String title, String wallet, String icon) => Row(
+    children: [
+      ExcludeSemantics(child: Icon(CakarIcons.resolve(icon))),
+      const SizedBox(width: 8),
+      Expanded(child: Text('$title: $wallet')),
+    ],
+  );
 
   Widget _picker(
     AppLocalizations strings,
