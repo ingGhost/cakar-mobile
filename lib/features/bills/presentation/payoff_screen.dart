@@ -43,21 +43,26 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
       setState(() => error = s.billNeedTargets);
       return;
     }
+    final effectiveDate = dayKey(date);
+    final confirmedFee = fee.isEmpty ? '0' : fee;
     final total = parts.fold(
-      BigInt.parse(fee.isEmpty ? '0' : fee),
+      BigInt.parse(confirmedFee),
       (sum, p) => sum + BigInt.parse(p['amount'] as String),
     );
-    final ok = await billReview(
+    final ok = await showBillReview(
       context,
       s.billPayoff,
-      [
-        widget.schedule.name,
-        '${chosen.name} · ${dayKey(date)}',
-        for (int i = 0; i < parts.length; i++)
-          '${items[i].period} · Rp ${parts[i]['amount']}',
-        '${s.debtExpense} Rp ${fee.isEmpty ? '0' : fee}',
-        '${s.billDebit} Rp $total',
-      ].join('\n'),
+      BillReviewDetails(
+        title: widget.schedule.name,
+        details: [
+          (label: s.trxWallet, value: chosen.name),
+          (label: s.walletEffectiveDate, value: effectiveDate),
+          for (int i = 0; i < parts.length; i++)
+            (label: items[i].period, value: 'Rp ${parts[i]['amount']}'),
+          (label: s.debtExpense, value: 'Rp $confirmedFee'),
+        ],
+        total: (label: s.billDebit, value: 'Rp $total'),
+      ),
     );
     if (!mounted || !ok) return;
     setState(() {
@@ -71,9 +76,9 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
         context,
         (proof) => repo.payoff(widget.schedule, {
           'wallet_id': chosen.id,
-          'effective_date': dayKey(date),
+          'effective_date': effectiveDate,
           'allocations': parts,
-          'fee': fee.isEmpty ? '0' : fee,
+          'fee': confirmedFee,
         }, proof),
       );
       if (mounted && result != null) {

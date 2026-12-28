@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_theme.dart';
+import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../debts/presentation/debt_form.dart';
@@ -39,17 +40,21 @@ String billError(AppLocalizations s, Object e) {
   };
 }
 
-Future<bool> billReview(
+Future<bool> billReview(BuildContext context, String title, String message) =>
+    showBillReview(context, title, Text(message));
+
+Future<bool> showBillReview(
   BuildContext context,
   String title,
-  String message,
+  Widget details,
 ) async {
   final s = AppLocalizations.of(context)!;
   return await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
           title: Text(title),
-          content: SingleChildScrollView(child: Text(message)),
+          scrollable: true,
+          content: details,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
@@ -63,6 +68,68 @@ Future<bool> billReview(
         ),
       ) ??
       false;
+}
+
+class BillReviewDetails extends StatelessWidget {
+  const BillReviewDetails({
+    required this.title,
+    required this.details,
+    this.footer,
+    this.total,
+    super.key,
+  });
+
+  final String title;
+  final List<({String label, String value})> details;
+  final String? footer;
+  final ({String label, String value})? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return CakarCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          for (final detail in details)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: _detail(context, detail),
+            ),
+          if (total case final total?) ...[
+            const Divider(),
+            _detail(context, total, emphasize: true),
+          ],
+          if (footer case final footer?) ...[
+            const Divider(),
+            Text(footer, style: theme.textTheme.bodySmall),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _detail(
+    BuildContext context,
+    ({String label, String value}) detail, {
+    bool emphasize = false,
+  }) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(detail.label, style: theme.textTheme.labelMedium),
+        Text(
+          detail.value,
+          style: emphasize
+              ? theme.textTheme.titleLarge
+              : theme.textTheme.bodyMedium,
+        ),
+      ],
+    );
+  }
 }
 
 class BillPaymentForm extends ConsumerStatefulWidget {
@@ -92,7 +159,7 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
     super.dispose();
   }
 
-  Future<void> submit() async {
+  Future<void> submit(String? displayedWallet) async {
     if (busy) return;
     final s = AppLocalizations.of(context)!;
     final positive = RegExp(r'^[1-9][0-9]{0,18}$');
@@ -120,36 +187,32 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
         'note': note.text.trim().isEmpty ? null : note.text.trim(),
       },
     };
-    final approved = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(link ? s.billLink : s.billConfirm),
-        content: SingleChildScrollView(
-          child: Text(
-            [
-              '${widget.row.name} · ${widget.row.period}',
-              '${s.billTarget} Rp ${target.text}',
-              '${s.billPayAmount} Rp ${link ? selected!.amount : amount.text}',
-              if (!link && fee.text.isNotEmpty)
-                '${s.debtExpense} Rp ${fee.text}',
-              link ? selected!.day : dayKey(date),
-              if (link) s.billLinkInfo,
-            ].join('\n'),
+    final transaction = selected;
+    final chosenWallet = link ? transaction?.walletName : displayedWallet;
+    final approved = await showBillReview(
+      context,
+      link ? s.billLink : s.billConfirm,
+      BillReviewDetails(
+        title: '${widget.row.name} · ${widget.row.period}',
+        details: [
+          if (chosenWallet != null && chosenWallet.isNotEmpty)
+            (label: s.trxWallet, value: chosenWallet),
+          (
+            label: s.walletEffectiveDate,
+            value: link ? transaction!.day : dayKey(date),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(s.cancelDeletion),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(s.trxConfirm),
-          ),
+          (label: s.billTarget, value: 'Rp ${target.text}'),
+          if (!link && fee.text.isNotEmpty)
+            (label: s.debtExpense, value: 'Rp ${fee.text}'),
         ],
+        total: (
+          label: s.billPayAmount,
+          value: 'Rp ${link ? transaction!.amount : amount.text}',
+        ),
+        footer: link ? s.billLinkInfo : null,
       ),
     );
-    if (!mounted || approved != true) return;
+    if (!mounted || !approved) return;
     setState(() {
       busy = true;
       error = null;
@@ -179,6 +242,16 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
       return const Scaffold();
     }
     ref.watch(billRepositoryProvider);
+    final walletLabel =
+        walletName ??
+        (link || wallet == null
+            ? null
+            : ref
+                  .watch(walletDetailProvider(wallet!))
+                  .asData
+                  ?.value
+                  .wallet
+                  .name);
     Widget money(
       TextEditingController c,
       String label, {
@@ -256,16 +329,8 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
                   ListTile(
                     leading: Icon(CakarIcons.resolve('wallet')),
                     title: Text(
-                      walletName ??
-                          (wallet == null
-                              ? s.trxWallet
-                              : ref
-                                        .watch(walletDetailProvider(wallet!))
-                                        .asData
-                                        ?.value
-                                        .wallet
-                                        .name ??
-                                    s.billWallet),
+                      walletLabel ??
+                          (wallet == null ? s.trxWallet : s.billWallet),
                     ),
                     onTap: () async {
                       final choice = await pickWallet(context);
@@ -312,7 +377,7 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
                   ),
                 if (busy) const LinearProgressIndicator(),
                 FilledButton.icon(
-                  onPressed: busy ? null : submit,
+                  onPressed: busy ? null : () => submit(walletLabel),
                   icon: Icon(CakarIcons.resolve('check')),
                   label: Text(s.billConfirm),
                 ),
@@ -405,10 +470,15 @@ class _BillPaymentHistoryState extends ConsumerState<BillPaymentHistory> {
     if (busy) return;
     final s = AppLocalizations.of(context)!;
     final linked = payment.kind == 'linked';
-    final ok = await billReview(
+    final ok = await showBillReview(
       context,
       linked ? s.billUnlink : s.billUndo,
-      '${payment.date} · Rp ${payment.amount}\n${linked ? s.billRetain : s.billReversal}',
+      BillReviewDetails(
+        title: '${widget.row.name} · ${widget.row.period}',
+        details: [(label: s.walletEffectiveDate, value: payment.date)],
+        total: (label: s.billPayAmount, value: 'Rp ${payment.amount}'),
+        footer: linked ? s.billRetain : s.billReversal,
+      ),
     );
     if (!mounted || !ok) return;
     setState(() => busy = true);
