@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/receipt_picker.dart';
@@ -13,9 +15,17 @@ import '../data/transaction_repository.dart';
 import 'transaction_view_model.dart';
 
 class PhotoChoice extends ConsumerStatefulWidget {
-  const PhotoChoice({required this.bytes, required this.select, super.key});
+  const PhotoChoice({
+    required this.bytes,
+    required this.select,
+    this.savedPreview,
+    this.removeSaved,
+    super.key,
+  });
   final Uint8List? bytes;
   final ValueChanged<Uint8List?> select;
+  final Widget? savedPreview;
+  final VoidCallback? removeSaved;
   @override
   ConsumerState<PhotoChoice> createState() => _PhotoChoiceState();
 }
@@ -39,83 +49,179 @@ class _PhotoChoiceState extends ConsumerState<PhotoChoice> {
     }
   }
 
+  Future<void> replace() async {
+    final s = AppLocalizations.of(context)!;
+    final camera = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(CakarIcons.resolve('camera')),
+              title: Text(s.receiptCamera),
+              onTap: () => Navigator.pop(context, true),
+            ),
+            ListTile(
+              leading: Icon(CakarIcons.resolve('image')),
+              title: Text(s.receiptGallery),
+              onTap: () => Navigator.pop(context, false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && camera != null) await pick(camera);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        Text(s.receiptTitle),
-        if (widget.bytes != null) _Preview(widget.bytes!),
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            for (final camera in [true, false])
-              TextButton.icon(
-                onPressed: picking ? null : () => pick(camera),
-                icon: Icon(CakarIcons.resolve(camera ? 'camera' : 'image')),
-                label: Text(camera ? s.receiptCamera : s.receiptGallery),
+    final preview = widget.bytes != null
+        ? ReceiptThumbnail(widget.bytes!)
+        : widget.savedPreview;
+    final theme = Theme.of(context);
+    return CakarCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s.receiptTitle, style: theme.textTheme.titleSmall),
+          if (preview != null) ...[const SizedBox(height: 12), preview],
+          Wrap(
+            spacing: 8,
+            children: [
+              if (preview == null)
+                for (final camera in [true, false])
+                  TextButton.icon(
+                    onPressed: picking ? null : () => pick(camera),
+                    icon: Icon(CakarIcons.resolve(camera ? 'camera' : 'image')),
+                    label: Text(camera ? s.receiptCamera : s.receiptGallery),
+                  )
+              else ...[
+                TextButton.icon(
+                  onPressed: picking ? null : replace,
+                  icon: Icon(CakarIcons.resolve('image')),
+                  label: Text(s.receiptReplace),
+                ),
+                TextButton.icon(
+                  onPressed: picking
+                      ? null
+                      : widget.bytes == null
+                      ? widget.removeSaved
+                      : () => widget.select(null),
+                  icon: Icon(CakarIcons.resolve('trash-2')),
+                  label: Text(s.receiptDelete),
+                ),
+              ],
+            ],
+          ),
+          if (picking) const LinearProgressIndicator(),
+          if (failed)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                s.receiptInvalid,
+                style: TextStyle(color: theme.colorScheme.error),
               ),
-            if (widget.bytes != null)
-              TextButton.icon(
-                onPressed: () => widget.select(null),
-                icon: Icon(CakarIcons.resolve('x')),
-                label: Text(s.receiptDelete),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class ReceiptThumbnail extends StatelessWidget {
+  const ReceiptThumbnail(this.bytes, {super.key});
+
+  final Uint8List bytes;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Tooltip(
+      message: s.receiptView,
+      excludeFromSemantics: true,
+      child: Semantics(
+        label: s.receiptView,
+        child: Material(
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(CakarGeometry.cardRadius),
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: InkWell(
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(s.receiptView),
+                content: _Preview(bytes),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(
+                      MaterialLocalizations.of(context).closeButtonLabel,
+                    ),
+                  ),
+                ],
               ),
-          ],
+            ),
+            child: SizedBox(
+              width: 112,
+              height: 88,
+              child: ExcludeSemantics(child: _Preview(bytes, thumbnail: true)),
+            ),
+          ),
         ),
-        if (failed) Semantics(liveRegion: true, child: Text(s.receiptInvalid)),
-      ],
+      ),
     );
   }
 }
 
 class _Preview extends StatefulWidget {
-  const _Preview(this.bytes);
+  const _Preview(this.bytes, {this.thumbnail = false});
   final Uint8List bytes;
+  final bool thumbnail;
   @override
   State<_Preview> createState() => _PreviewState();
 }
 
 class _PreviewState extends State<_Preview> {
-  ImageProvider<Object> get image => ResizeImage(
-    MemoryImage(widget.bytes),
-    width: 1280,
-    height: 1600,
+  ImageProvider<Object> _image(_Preview preview) => ResizeImage(
+    MemoryImage(preview.bytes),
+    width: preview.thumbnail ? 336 : 1280,
+    height: preview.thumbnail ? 264 : 1600,
     policy: ResizeImagePolicy.fit,
   );
   @override
   void didUpdateWidget(_Preview oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.bytes != widget.bytes) {
-      ResizeImage(
-        MemoryImage(oldWidget.bytes),
-        width: 1280,
-        height: 1600,
-        policy: ResizeImagePolicy.fit,
-      ).evict();
+    if (oldWidget.bytes != widget.bytes ||
+        oldWidget.thumbnail != widget.thumbnail) {
+      _image(oldWidget).evict();
     }
   }
 
   @override
   void dispose() {
-    image.evict();
+    _image(widget).evict();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
+    final image = Image(
+      image: _image(widget),
+      fit: widget.thumbnail ? BoxFit.cover : BoxFit.contain,
+      semanticLabel: s.receiptView,
+      errorBuilder: (_, _, _) => widget.thumbnail
+          ? Icon(CakarIcons.resolve('image'))
+          : Text(s.receiptUnavailable),
+    );
+    if (widget.thumbnail) return image;
     return SizedBox(
       height: 240,
-      child: InteractiveViewer(
-        maxScale: 6,
-        child: Image(
-          image: image,
-          fit: BoxFit.contain,
-          semanticLabel: s.receiptView,
-          errorBuilder: (_, _, _) => Text(s.receiptInvalid),
-        ),
-      ),
+      child: InteractiveViewer(maxScale: 6, child: image),
     );
   }
 }
@@ -228,26 +334,29 @@ class _ReceiptEditorState extends ConsumerState<ReceiptEditor> {
               padding: const EdgeInsets.all(16),
               children: [
                 if (widget.upload != null) Text(s.trxSaved),
-                if (prior && draft == null)
-                  ref
-                      .watch(provider)
-                      .when(
-                        data: (bytes) => _Preview(bytes),
-                        loading: () => const LinearProgressIndicator(),
-                        error: (_, _) => TextButton.icon(
-                          onPressed: () => ref.invalidate(provider),
-                          icon: Icon(CakarIcons.resolve('refresh-cw')),
-                          label: Text(s.receiptUnavailable),
-                        ),
-                      ),
                 PhotoChoice(
                   bytes: draft,
+                  savedPreview: prior && draft == null
+                      ? ref
+                            .watch(provider)
+                            .when(
+                              data: ReceiptThumbnail.new,
+                              loading: () => const LinearProgressIndicator(),
+                              error: (_, _) => TextButton.icon(
+                                onPressed: () => ref.invalidate(provider),
+                                icon: Icon(CakarIcons.resolve('refresh-cw')),
+                                label: Text(s.receiptUnavailable),
+                              ),
+                            )
+                      : null,
+                  removeSaved: prior ? () => save(true) : null,
                   select: (bytes) => setState(() {
                     draft = bytes;
                     key = const Uuid().v4();
                     error = null;
                   }),
                 ),
+                const SizedBox(height: 12),
                 if (busy) const LinearProgressIndicator(),
                 if (error != null)
                   Semantics(
@@ -266,16 +375,8 @@ class _ReceiptEditorState extends ConsumerState<ReceiptEditor> {
                     label: Text(
                       error == s.receiptFailure
                           ? s.retryIdentity
-                          : prior
-                          ? s.receiptReplace
                           : s.receiptUpload,
                     ),
-                  )
-                else if (prior)
-                  TextButton.icon(
-                    onPressed: busy ? null : () => save(true),
-                    icon: Icon(CakarIcons.resolve('trash-2')),
-                    label: Text(s.receiptDelete),
                   ),
                 TextButton(
                   onPressed: busy ? null : () => Navigator.pop(context),

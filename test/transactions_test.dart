@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:cakar/features/transactions/data/receipt_picker.dart';
 import 'package:cakar/features/transactions/data/transaction_repository.dart';
 import 'package:cakar/features/transactions/presentation/history_screen.dart';
+import 'package:cakar/features/transactions/presentation/receipt_editor.dart';
 import 'package:cakar/features/wallets/presentation/wallet_view_model.dart';
 import 'package:cakar/features/wallets/data/wallet_repository.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
@@ -242,6 +243,54 @@ void main() {
       expect(requests.last.headers['Authorization'], 'Bearer second');
     },
   );
+  testWidgets('Receipt card previews, replaces and removes an unsaved photo', (
+    tester,
+  ) async {
+    Uint8List? draft;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [receiptPickerProvider.overrideWithValue(_Picker())],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => PhotoChoice(
+                bytes: draft,
+                select: (bytes) => setState(() => draft = bytes),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Gallery'));
+    await tester.pumpAndSettle();
+    final original = draft;
+    expect(original, isNotNull);
+
+    await tester.tap(find.byType(ReceiptThumbnail));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Replace photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Camera'));
+    await tester.pumpAndSettle();
+    expect(draft, isNot(same(original)));
+
+    await tester.tap(find.text('Delete photo'));
+    await tester.pumpAndSettle();
+    expect(draft, isNull);
+    expect(find.byType(ReceiptThumbnail), findsNothing);
+    expect(find.text('Gallery'), findsOneWidget);
+  });
+
   testWidgets(
     'A failed receipt retries only the upload, with the original key',
     (tester) async {
