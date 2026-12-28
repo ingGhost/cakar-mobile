@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -316,6 +317,7 @@ class _EditState extends ConsumerState<ScheduleEdit> {
                 ),
                 TextField(
                   controller: estimate,
+                  style: CakarTheme.amountEntry(context),
                   maxLength: 19,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(

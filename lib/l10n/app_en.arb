@@ -302,6 +302,8 @@
   "settingsDark": "Dark",
   "settingsHideBalance": "Hide summary amounts",
   "balancesHidden": "Summary amounts hidden",
+  "reportShowBalance": "Show balances",
+  "reportHideBalance": "Hide balances",
   "balanceHidden": "Hidden",
   "settingsFailed": "Settings were not saved. Try again.",
   "pinSettings": "App lock",

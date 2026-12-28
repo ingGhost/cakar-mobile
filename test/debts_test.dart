@@ -121,7 +121,7 @@ void main() {
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(repo.requests.last.page, 2);
-      await tester.tap(find.text('Partial'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Partial'));
       await tester.pumpAndSettle();
       expect(repo.requests.last, (kind: 'payable', status: 'partial', page: 1));
       await tester.tap(find.text('Fixture'));

@@ -296,6 +296,8 @@
   "settingsDark": "Gelap",
   "settingsHideBalance": "Sembunyikan nominal ringkasan",
   "balancesHidden": "Nominal ringkasan disembunyikan",
+  "reportShowBalance": "Tampilkan saldo",
+  "reportHideBalance": "Sembunyikan saldo",
   "balanceHidden": "Disembunyikan",
   "settingsFailed": "Pengaturan gagal disimpan. Coba lagi.",
   "pinSettings": "Kunci aplikasi",

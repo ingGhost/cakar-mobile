@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
+import '../../../design_system/cakar_content_state.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/presentation/catalog_screen.dart';
@@ -398,7 +399,9 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
           }
           if (index > entries.length) {
             if (footer != null) return footer;
-            if (entries.isEmpty) return Center(child: Text(s.trxEmpty));
+            if (entries.isEmpty) {
+              return CakarContentState(icon: 'list', message: s.trxEmpty);
+            }
             if (next == null) return const SizedBox.shrink();
             return TextButton(
               onPressed: () {

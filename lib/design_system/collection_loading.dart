@@ -40,3 +40,34 @@ class CollectionLoading extends StatelessWidget {
     );
   }
 }
+
+class CakarCardLoading extends StatelessWidget {
+  const CakarCardLoading({required this.label, super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    liveRegion: true,
+    child: ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            for (final fraction in [.62, .38])
+              FractionallySizedBox(
+                widthFactor: fraction,
+                child: ColoredBox(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                  child: const SizedBox(height: 12),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

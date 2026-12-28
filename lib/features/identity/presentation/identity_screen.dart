@@ -167,8 +167,9 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
       IdentityStage.updateRequired => 'download',
       _ => 'lock',
     };
+    final showWordmark = stage != IdentityStage.profile;
     return Scaffold(
-      appBar: AppBar(title: Text(strings.appTitle)),
+      appBar: showWordmark ? null : AppBar(title: Text(strings.appTitle)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -179,12 +180,10 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (stage == null ||
-                        stage == IdentityStage.login ||
-                        stage == IdentityStage.onboarding)
+                    if (showWordmark)
                       const Align(
                         alignment: Alignment.centerLeft,
-                        child: CakarBrandMark(),
+                        child: CakarBrandMark(wordmark: true),
                       )
                     else
                       CakarIcon(icon, label: title),
@@ -393,6 +392,10 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
         TextFormField(
           controller: _email,
           keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+          textInputAction: _mode == _Mode.reset
+              ? TextInputAction.done
+              : TextInputAction.next,
           autocorrect: false,
           decoration: InputDecoration(labelText: strings.emailLabel),
           validator: (value) =>
@@ -406,6 +409,14 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
           TextFormField(
             controller: _password,
             obscureText: !_showPassword,
+            autofillHints: [
+              _mode == _Mode.register
+                  ? AutofillHints.newPassword
+                  : AutofillHints.password,
+            ],
+            textInputAction: _mode == _Mode.register
+                ? TextInputAction.next
+                : TextInputAction.done,
             autocorrect: false,
             enableSuggestions: false,
             decoration: InputDecoration(

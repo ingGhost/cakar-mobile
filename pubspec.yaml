@@ -38,6 +38,8 @@ flutter:
   assets:
     - assets/brand/cakar-mark-primary.png
     - assets/brand/cakar-mark-reverse.png
+    - assets/brand/cakar-logo-primary.png
+    - assets/brand/cakar-logo-reverse.png
     - assets/fonts/Manrope-OFL.txt
     - assets/fonts/Inter-OFL.txt
   fonts:

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../debts/presentation/debt_form.dart';
@@ -184,6 +185,7 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
       bool readOnly = false,
     }) => TextField(
       controller: c,
+      style: CakarTheme.amountEntry(context),
       readOnly: readOnly,
       maxLength: 19,
       keyboardType: TextInputType.number,

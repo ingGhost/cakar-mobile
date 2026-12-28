@@ -3,15 +3,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
+import '../../../design_system/cakar_card.dart';
+import '../../../design_system/cakar_status_pill.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../../transactions/presentation/transaction_form.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../data/report_repository.dart';
+import 'dashboard_view_model.dart';
 import 'report_view_model.dart';
 
-enum _View { categories, trend, cash }
+enum _View { overview, categories, trend, cash }
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key, this.month});
@@ -23,7 +26,7 @@ class ReportsScreen extends ConsumerStatefulWidget {
 
 class _ReportsState extends ConsumerState<ReportsScreen> {
   late String? month = widget.month;
-  _View view = _View.categories;
+  _View view = _View.overview;
   Wallet? wallet;
 
   Future<void> pick() async {
@@ -61,6 +64,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                   for (final item in _View.values)
                     ChoiceChip(
                       label: Text(switch (item) {
+                        _View.overview => s.reportDashboard,
                         _View.categories => s.reportCategories,
                         _View.trend => s.reportTrend,
                         _View.cash => s.reportReconciliation,
@@ -103,6 +107,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
             ),
             Expanded(
               child: switch (view) {
+                _View.overview => _overview(s),
                 _View.categories => _categories(s),
                 _View.trend => _trend(s),
                 _View.cash => _cash(s),
@@ -112,6 +117,48 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
         ),
       ),
     );
+  }
+
+  Widget _overview(AppLocalizations s) {
+    final provider = dashboardProvider(month);
+    return ref
+        .watch(provider)
+        .when(
+          loading: () => CollectionLoading(label: s.reportDashboard),
+          error: (_, _) => _Retry(() => ref.invalidate(provider)),
+          data: (row) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              CakarCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      row.month,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    _money(s.catalogIncome, row.income),
+                    _money(s.catalogExpense, row.expense),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              CakarCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _money(s.reportCurrentCash, row.cash),
+                    Text('${row.asOf} · ${s.reportArchivedIncluded}'),
+                    _money(s.reportAvailable, row.available),
+                    Text(row.currentMonth),
+                    if (row.unknown > 0)
+                      Text('${s.billUnknown} ${row.unknown}'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
   }
 
   Widget _categories(AppLocalizations s) {
@@ -178,7 +225,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                         Text(
                           '${BalanceVisibility.amount(context, row.amount)}${BalanceVisibility.isHidden(context) ? '' : ' · $percent%'}',
                         ),
-                        _Bar(row.amount, scale),
+                        _Bar(row.amount, scale, expense: true),
                       ],
                     ),
                     onTap: () => Navigator.push<void>(
@@ -369,7 +416,9 @@ class _Bar extends StatelessWidget {
       : ExcludeSemantics(
           child: LinearProgressIndicator(
             value: barFraction(amount, scale),
-            color: expense ? Theme.of(context).colorScheme.tertiary : null,
+            color:
+                (expense ? CakarStatusTone.negative : CakarStatusTone.positive)
+                    .foreground(Theme.of(context).colorScheme),
           ),
         );
 }

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
+import '../../../design_system/cakar_content_state.dart';
+import '../../../design_system/cakar_status_pill.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../../transactions/presentation/transaction_form.dart';
@@ -199,7 +201,11 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                           return Wrap(
                             alignment: WrapAlignment.center,
                             children: [
-                              if (data.items.isEmpty) Text(s.billEmpty),
+                              if (data.items.isEmpty)
+                                CakarContentState(
+                                  icon: 'calendar-check',
+                                  message: s.billEmpty,
+                                ),
                               if (page > 1)
                                 TextButton(
                                   onPressed: () => setState(() => page--),
@@ -214,26 +220,42 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                           );
                         }
                         final item = data.items[index - 1];
-                        return ListTile(
-                          leading: Icon(
-                            CakarIcons.resolve(
-                              item.status == 'paid'
-                                  ? 'circle-check'
-                                  : item.overdue
-                                  ? 'clock'
-                                  : 'calendar-check',
+                        return Card(
+                          child: ListTile(
+                            leading: Icon(
+                              CakarIcons.resolve(
+                                item.status == 'paid'
+                                    ? 'circle-check'
+                                    : item.overdue
+                                    ? 'clock'
+                                    : 'calendar-check',
+                              ),
                             ),
-                          ),
-                          title: Text(
-                            '${item.name}${item.count == null ? '' : ' · ${item.position}/${item.count}'}',
-                          ),
-                          subtitle: Text(
-                            '${item.period} · ${billStatus(s, item)}\n${billAmount(context, s, item)}${item.due == null ? '' : ' · ${item.due}'}',
-                          ),
-                          onTap: () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => BillDetail(item.id),
+                            title: Text(
+                              '${item.name}${item.count == null ? '' : ' · ${item.position}/${item.count}'}',
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 6,
+                              children: [
+                                Text(
+                                  '${item.period} · ${billAmount(context, s, item)}${item.due == null ? '' : ' · ${item.due}'}',
+                                ),
+                                CakarStatusPill(
+                                  billStatus(s, item),
+                                  tone: item.overdue
+                                      ? CakarStatusTone.warning
+                                      : item.status == 'paid'
+                                      ? CakarStatusTone.positive
+                                      : CakarStatusTone.neutral,
+                                ),
+                              ],
+                            ),
+                            onTap: () => Navigator.push<void>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => BillDetail(item.id),
+                              ),
                             ),
                           ),
                         );

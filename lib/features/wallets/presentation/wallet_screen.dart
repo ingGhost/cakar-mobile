@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
+import '../../../design_system/cakar_content_state.dart';
+import '../../../design_system/cakar_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/wallet_repository.dart';
@@ -15,7 +18,9 @@ import 'wallet_movement_dialog.dart';
 import 'wallet_view_model.dart';
 
 class WalletScreen extends ConsumerStatefulWidget {
-  const WalletScreen({super.key});
+  const WalletScreen({this.open, super.key});
+
+  final String? open;
 
   @override
   ConsumerState<WalletScreen> createState() => _WalletScreenState();
@@ -24,7 +29,7 @@ class WalletScreen extends ConsumerStatefulWidget {
 class _WalletScreenState extends ConsumerState<WalletScreen> {
   bool _includeArchived = false;
   int _page = 1;
-  String? _selected;
+  late String? _selected = widget.open;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -136,13 +141,22 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  strings.walletTotal,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  BalanceVisibility.amount(context, first.value!.total),
-                  style: Theme.of(context).textTheme.headlineSmall,
+                CakarCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8,
+                    children: [
+                      Text(
+                        strings.walletTotal,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      Text(
+                        BalanceVisibility.amount(context, first.value!.total),
+                        style: CakarTheme.amountEntry(context),
+                      ),
+                      Text(strings.reportArchivedIncluded),
+                    ],
+                  ),
                 ),
                 SwitchListTile(
                   title: Text(strings.walletIncludeArchived),
@@ -165,9 +179,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             return Column(
               children: [
                 if (wallets.isEmpty && !last.isLoading && failed < 0)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(strings.walletEmpty),
+                  CakarContentState(
+                    icon: 'wallet',
+                    message: strings.walletEmpty,
                   ),
                 if (failed >= 0)
                   _retry(strings, () => ref.invalidate(requested[failed]))
@@ -184,22 +198,36 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             );
           }
           final wallet = wallets[index - 1];
-          return ListTile(
-            key: ValueKey(wallet.id),
-            leading: Icon(
-              CakarIcons.resolve(wallet.archived ? 'archive' : 'wallet'),
+          return Card(
+            child: ListTile(
+              key: ValueKey(wallet.id),
+              leading: Icon(
+                CakarIcons.resolve(wallet.archived ? 'archive' : 'wallet'),
+              ),
+              title: Text(wallet.name),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Text(
+                    '${_type(strings, wallet.type)}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
+                  ),
+                  Text(
+                    BalanceVisibility.amount(context, wallet.balance),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+              trailing: IconButton(
+                key: ValueKey('wallet-open-${wallet.id}'),
+                tooltip: strings.walletOpenDetail,
+                onPressed: () => setState(() => _selected = wallet.id),
+                icon: Icon(CakarIcons.resolve('arrow-up-right')),
+              ),
+              onTap: () => setState(() => _selected = wallet.id),
             ),
-            title: Text(wallet.name),
-            subtitle: Text(
-              '${_type(strings, wallet.type)} · ${BalanceVisibility.amount(context, wallet.balance)}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
-            ),
-            trailing: IconButton(
-              key: ValueKey('wallet-open-${wallet.id}'),
-              tooltip: strings.walletOpenDetail,
-              onPressed: () => setState(() => _selected = wallet.id),
-              icon: Icon(CakarIcons.resolve('arrow-up-right')),
-            ),
-            onTap: () => setState(() => _selected = wallet.id),
           );
         },
       ),
@@ -578,6 +606,7 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
             if (operation == 'create' || operation == 'correct-opening') ...[
               TextFormField(
                 controller: _amount,
+                style: CakarTheme.amountEntry(context),
                 decoration: InputDecoration(labelText: s.walletOpeningBalance),
                 keyboardType: const TextInputType.numberWithOptions(
                   signed: true,
