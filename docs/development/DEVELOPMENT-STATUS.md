@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+[GitHub Project dan mapping backlog](GITHUB-PROJECT.md) menyatukan status GitHub kedua repository. Inventaris B07-R dan matriks QA tetap menjadi acuan bukti.
+
 **B02-R — IMPLEMENTATION COMPLETE — MOBILE QA DEFERRED.** [Bukti](B02-R-PHASE-REVIEW.md) · [Backlog B09](../qa/B09-MOBILE.md). PO mengizinkan implementasi berlanjut setelah integrasi PR ke development. Belum ada penerimaan QA akhir.
 
 **Riwayat B02 — Dompet dan financial ledger.** Kedua PR B01 sudah di-merge ke development. Pengujian perangkat fisik B00 tetap dikecualikan sesuai keputusan PO. [Roadmap eksekusi](Development-Roadmap.md) menentukan dependensi.
