@@ -63,6 +63,7 @@ Kanban merupakan tampilan pertama. Jika pengelompokan kolom belum muncul sesuai 
 | B07-R-002 | [cakar-mobile #39](https://github.com/ingGhost/cakar-mobile/issues/39) |
 | B07-R-003 | [cakar-mobile #40](https://github.com/ingGhost/cakar-mobile/issues/40) |
 | B07-R-004 | [cakar-backend #66](https://github.com/ingGhost/cakar-backend/issues/66) |
+| B07-R-BUG-001 | [cakar-mobile #44](https://github.com/ingGhost/cakar-mobile/issues/44) |
 | B08-001 | [cakar-backend #59](https://github.com/ingGhost/cakar-backend/issues/59) |
 | B08-002 | [cakar-backend #60](https://github.com/ingGhost/cakar-backend/issues/60) |
 | B08-003 | [cakar-backend #61](https://github.com/ingGhost/cakar-backend/issues/61) |

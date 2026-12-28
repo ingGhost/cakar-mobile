@@ -13,10 +13,18 @@ Audit 46 layar mobile dari screen contracts v1.1. Mobile Design Preview menjadi 
 | M-70–M-73 | Laporan | M-70 memisahkan ringkasan periode dari saldo aktual dan estimasi bulan berjalan. Grafik kategori dan tren memiliki label angka, warna semantik dan drilldown atau rincian. Rekonsiliasi tetap memakai angka dari API. |
 | M-82–M-86 | Profil, pengaturan, pengingat, PIN, penghapusan | Tema input, dialog dan tipografi bersama diterapkan. Pengingat jatuh tempo, harian dan privasi memiliki kartu tersendiri. Audit visual dan fokus perangkat masih terbuka. |
 
-Flutter analyze bersih. Regresi widget pada batch UI lulus 25 tes. Empat tes utang/piutang terakhir lulus setelah ringkasan pokok ditambahkan. APK debug lokal dibangun dari source terbaru dengan minSdk 26 dan targetSdk 36. Gate visual B07-R masih terbuka. APK ini belum diluncurkan pada emulator dalam batch B07-R.
+Flutter analyze bersih. Regresi widget pada batch UI lulus 25 tes. Empat tes utang/piutang terakhir lulus setelah ringkasan pokok ditambahkan. Kandidat sebelum perbaikan navigasi berhasil dibangun dengan minSdk 26 dan targetSdk 36. Bukti APK dan smoke setelah perbaikan tercatat di bawah. Gate visual seluruh layar B07-R masih terbuka.
 
 Kartu foto bukti [B07-R-001](https://github.com/ingGhost/cakar-mobile/issues/31) lulus Flutter analyze dan enam tes transaksi. Regresi mencakup preview, ganti/hapus draf, retry unggah tanpa transaksi ganda, serta revisi yang sama setelah refresh autentikasi. Bukti visual Android akan diambil bersama batch B07-R.
 
 Review mutasi [B07-R-002](https://github.com/ingGhost/cakar-mobile/issues/39) memakai kartu konfirmasi terpisah dari input. Ringkasan transfer memisahkan dompet, nominal dan biaya. Penyesuaian memakai nilai dari server. Flutter analyze dan dua tes widget mutasi lulus, termasuk verifikasi token konfirmasi dan idempotensi. Verifikasi visual Android masih terbuka.
 
 Review tagihan [B07-R-003](https://github.com/ingGhost/cakar-mobile/issues/40) merangkum wallet, tanggal efektif, nominal aktual, pembayaran, biaya, dan dampak tautan atau reversal. Pelunasan memisahkan alokasi per periode dari total debit. Flutter analyze dan sembilan tes tagihan lulus, termasuk alokasi besar, input yang belum lengkap, dan pengiriman payload pembayaran setelah konfirmasi. Bukti visual Android masih terbuka.
+
+## Regresi APK normal · navigasi bawah
+
+[B07-R-BUG-001](https://github.com/ingGhost/cakar-mobile/issues/44) ditemukan saat smoke APK pada AVD Android 8/API 26. Setelah autentikasi dan onboarding, kolom label dan ikon mengisi seluruh tinggi layar, sehingga area konten kehilangan ruang. Flutter test mereproduksi navigasi setinggi 600 dp pada viewport 600 dp. Setelah ukuran minimum kolom diterapkan, Flutter analyze dan 51 tes lulus. Runner login kini menangani onboarding awal pada flavor lokal.
+
+APK flavor local berukuran 207.186.826 byte dengan SHA-256 `c8dc78637f689d939e981f49e404c52aab2b6119e0b691764621b59d509862a4`. Build ini terpasang pada AVD API 26 dan memulihkan sesi sintetis saat cold restart. Dashboard tampil dan navigasi kembali di bawah layar. Layanan uji menggunakan Firebase Auth Emulator dan origin Laravel UAT dengan PostgreSQL cakar_test.
+
+Smoke perangkat meluluskan daftar dompet, histori ledger dan transaksi, daftar utang dan piutang, checklist tagihan serta cicilan, rekonsiliasi laporan dan rute pengingat. Rekonsiliasi fixture API cakar_test lulus dengan saldo penutupan Rp 1.902.500 dan selisih Rp 0. [Screenshot aktual sebelum dan sesudah](https://github.com/ingGhost/cakar-mobile/issues/44#issuecomment-8159264580). Mutasi lengkap melalui UI, dark mode, aksesibilitas perangkat serta seluruh layar Console masih memerlukan bukti terpisah.
