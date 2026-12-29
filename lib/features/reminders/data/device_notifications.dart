@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,6 +70,11 @@ class DeviceNotifications {
     await initialize();
     return await _android?.requestNotificationsPermission() ?? false;
   }
+
+  Future<bool> openSettings() async =>
+      await const MethodChannel('id.cakar.app/device')
+          .invokeMethod<bool>('openNotificationSettings') ??
+      false;
 
   Future<void> clear() async {
     await initialize();

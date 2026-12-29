@@ -1,6 +1,10 @@
 package id.cakar.app
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -39,6 +43,10 @@ class MainActivity : FlutterActivity() {
                         runOnUiThread { result.success(saved) }
                     }
                 }
+            } else if (call.method == "openNotificationSettings") {
+                val opened = tryOpen(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) ||
+                    tryOpen(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+                result.success(opened)
             } else if (call.method in listOf("pinStatus", "setPin", "verifyPin", "clearPin")) {
                 val owner = call.argument<String>("owner")
                 if (owner.isNullOrBlank() || owner.length > 128) {
@@ -69,6 +77,15 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+    }
+
+    private fun tryOpen(intent: Intent): Boolean = try {
+        startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
