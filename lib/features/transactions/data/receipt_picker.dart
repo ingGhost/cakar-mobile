@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -14,6 +14,8 @@ final interruptedReceiptProvider = FutureProvider<bool>(
 );
 
 class ReceiptPicker {
+  static const _device = MethodChannel('id.cakar.app/device');
+
   ReceiptPicker({
     ImagePicker? picker,
     Future<Directory> Function()? temporaryDirectory,
@@ -25,8 +27,20 @@ class ReceiptPicker {
 
   Future<bool> discardInterruptedPick() async {
     if (!Platform.isAndroid) return false;
-    return discardLostSelection();
+    final pending = await _setAndroidPending(null);
+    try {
+      return await discardLostSelection() || pending;
+    } on PlatformException {
+      if (pending) return true;
+      rethrow;
+    }
   }
+
+  Future<bool> _setAndroidPending(bool? pending) async =>
+      await _device.invokeMethod<bool>('receiptPickerPending', {
+        'pending': pending,
+      }) ??
+      false;
 
   Future<bool> discardLostSelection() async {
     final response = await _picker.retrieveLostData();
@@ -44,10 +58,16 @@ class ReceiptPicker {
 
   Future<Uint8List?> pick({required bool camera}) async {
     final cache = await (await _temporaryDirectory()).resolveSymbolicLinks();
-    final photo = await _picker.pickImage(
-      source: camera ? ImageSource.camera : ImageSource.gallery,
-      requestFullMetadata: false,
-    );
+    final XFile? photo;
+    if (Platform.isAndroid) await _setAndroidPending(true);
+    try {
+      photo = await _picker.pickImage(
+        source: camera ? ImageSource.camera : ImageSource.gallery,
+        requestFullMetadata: false,
+      );
+    } finally {
+      if (Platform.isAndroid) await _setAndroidPending(false);
+    }
     if (photo == null) return null;
     final file = File(photo.path);
     try {
