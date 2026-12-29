@@ -98,10 +98,11 @@ class _BillScreenState extends ConsumerState<BillScreen> {
         child: Column(
           children: [
             if (!all)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 6,
                   children: [
                     for (final offset in [-1, 0, 1])

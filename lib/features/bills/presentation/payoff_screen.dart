@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/balance_visibility.dart';
+import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../debts/presentation/debt_form.dart';
@@ -107,6 +109,7 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
       return const Scaffold();
     }
     final s = AppLocalizations.of(context)!;
+    final language = Localizations.localeOf(context).languageCode;
     final provider = remainingProvider(widget.schedule);
     return PopScope(
       canPop: !busy,
@@ -128,12 +131,27 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
                 data: (items) => AbsorbPointer(
                   absorbing: busy,
                   child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(CakarGeometry.pagePadding),
                     itemCount: items.length + 2,
                     itemBuilder: (context, i) {
                       if (i == 0) {
-                        return Text(
-                          '${widget.schedule.name}\n${s.billNeedTargets}',
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: CakarCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  widget.schedule.name,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
+                                ),
+                                if (items.any((item) => item.target == null))
+                                  Text(s.billNeedTargets),
+                              ],
+                            ),
+                          ),
                         );
                       }
                       if (i <= items.length) {
@@ -141,10 +159,12 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
                         return ListTile(
                           key: ValueKey(item.id),
                           title: Text(
-                            '${item.period} · ${s.billPaid} Rp ${item.paid}',
+                            '${item.period} · ${s.billPaid} ${rupiahText(item.paid, language)}',
                           ),
                           subtitle: item.target != null
-                              ? Text('${s.billLeft} Rp ${item.left}')
+                              ? Text(
+                                  '${s.billLeft} ${item.left == null ? s.billUnknown : rupiahText(item.left!, language)}',
+                                )
                               : TextFormField(
                                   initialValue: targets[item.id],
                                   onChanged: (v) => targets[item.id] = v,

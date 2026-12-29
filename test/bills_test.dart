@@ -167,6 +167,29 @@ Future<void> _launch(
 }
 
 void main() {
+  testWidgets('Month controls and arrears remain reachable at 320 dp', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = _Bills();
+    await _launch(tester, repo);
+    final first = repo.queries.last.month;
+    final strings = AppLocalizations.of(
+      tester.element(find.byType(BillScreen)),
+    )!;
+    final next = find.text(strings.walletNext).hitTestable();
+    final arrears = find.text(strings.billArrears).hitTestable();
+    expect(next, findsOneWidget);
+    expect(arrears, findsOneWidget);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(repo.queries.last.month, isNot(first));
+    await tester.tap(arrears);
+    await tester.pumpAndSettle();
+    expect(repo.queries.last.arrears, isTrue);
+  });
+
   testWidgets('Checklist rows mask amounts when balances are hidden', (
     tester,
   ) async {
