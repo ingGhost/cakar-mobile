@@ -60,6 +60,17 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                 }
+            } else if (call.method == "receiptPickerPending") {
+                val pendingSelection = call.argument<Boolean>("pending")
+                val pickerState = getSharedPreferences("receipt-picker-v1", MODE_PRIVATE)
+                lockExecutor.execute {
+                    val wasPending = pickerState.getBoolean("pending", false)
+                    val saved = pickerState.edit().putBoolean("pending", pendingSelection ?: false).commit()
+                    runOnUiThread {
+                        if (saved) result.success(wasPending)
+                        else result.error("RECEIPT_PICKER_STATE_UNAVAILABLE", null, null)
+                    }
+                }
             } else if (call.method == "openNotificationSettings") {
                 val opened = tryOpen(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) ||
                     tryOpen(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
