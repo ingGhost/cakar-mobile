@@ -1,5 +1,6 @@
 """Run an authenticated smoke on the normal local APK with a synthetic fixture."""
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -83,6 +84,128 @@ def scroll_find(*expected):
                 return node
         adb('shell', 'input', 'swipe', '540', '1650', '540', '680', '400')
     raise AssertionError('Missing item after scrolling: ' + ' / '.join(expected))
+
+if options in (['--loan-payment'], ['--loan-collection']):
+    from datetime import datetime
+    from urllib.request import Request, urlopen
+    from zoneinfo import ZoneInfo
+
+    payable = options == ['--loan-payment']
+    kind = 'payable' if payable else 'receivable'
+    party = 'QA Payable' if payable else 'QA Receivable'
+    direction = -1 if payable else 1
+    assert package == 'id.cakar.app.local' and email.startswith('android-')
+    assert adb('shell', 'getprop', 'ro.build.version.sdk').strip() == b'26'
+
+    auth = Request(
+        'http://127.0.0.1:19099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo',
+        json.dumps(dict(email=email, password=fixture['CAKAR_TEST_PASSWORD'], returnSecureToken=True)).encode(),
+        {'Content-Type': 'application/json'},
+    )
+    with urlopen(auth, timeout=10) as response:
+        token = json.load(response)['idToken']
+
+    def fetch(path):
+        request = Request('http://127.0.0.1:19080/api/v1/'+path, headers={
+            'Authorization': 'Bearer '+token, 'Accept': 'application/json',
+            'X-App-Platform': 'android', 'X-App-Build': '1',
+        })
+        with urlopen(request, timeout=15) as response:
+            return json.load(response)['data']
+
+    loan = next(row for row in fetch('debts?kind='+kind) if row['party'] == party)
+    wallet = next(row for row in fetch('wallets') if row['name'] == 'QA Source')
+    loan_path = 'debts/'+loan['id']
+    before_balance = int(wallet['balance'])
+    before_remaining = int(loan['remaining'])
+    assert before_remaining >= 8001 and (not payable or before_balance >= 8011)
+    month = datetime.now(ZoneInfo('Asia/Jakarta')).strftime('%Y-%m')
+
+    def payments():
+        return fetch(loan_path+'/payments')
+
+    def verify_balance(balance, remaining):
+        current = next(row for row in fetch('wallets') if row['id'] == wallet['id'])
+        assert int(current['balance']) == balance
+        assert int(fetch(loan_path)['remaining']) == remaining
+        assert fetch('reports/reconciliation?month='+month)['difference'] == '0'
+
+    def wait_payment(predicate):
+        deadline = time.monotonic()+12
+        while time.monotonic() < deadline:
+            if match := next((row for row in payments() if predicate(row)), None):
+                return match
+            time.sleep(.5)
+        raise AssertionError('Expected payment state was not found through the API.')
+
+    def enter_amount(index, value):
+        fields = [node for node in nodes() if node.get('class') == 'android.widget.EditText']
+        tap(fields[index])
+        adb('shell', 'input', 'keyevent', '123')
+        for _ in range(7):
+            adb('shell', 'input', 'keyevent', '67')
+        adb('shell', 'input', 'text', value)
+        time.sleep(.4)
+        back()
+
+    def snapshot(stage):
+        directory = Path(os.environ['CAKAR_QA_SCREENSHOTS']) if 'CAKAR_QA_SCREENSHOTS' in os.environ else None
+        if directory is not None:
+            assert directory.is_dir(), 'Create the artifact directory before running the test.'
+            adb('emu', 'screenrecord', 'screenshot', str(directory.resolve()/f'b09-{kind}-{stage}.png'))
+
+    def confirm(stage):
+        button = wait('I understand, continue', 'Saya mengerti, lanjutkan')
+        snapshot(stage)
+        tap(button)
+
+    ids_before = {row['id'] for row in payments()}
+    adb('shell', 'am', 'force-stop', package)
+    adb('shell', 'am', 'start', '-W', '-n', package+'/id.cakar.app.MainActivity')
+    ready = wait('Home', 'Beranda', 'Sign in', 'Masuk', 'Sign out', 'Keluar')
+    if any(label in labels(ready) for label in ('Sign out', 'Keluar')):
+        tap(ready)
+        ready = wait('Sign in', 'Masuk')
+    if any(label in labels(ready) for label in ('Sign in', 'Masuk')):
+        login()
+    more('Loans', 'Utang & piutang', 'Utang dan piutang')
+    if not payable:
+        choose('Receivables', 'Piutang')
+    tap(scroll_find(party))
+    if payable:
+        choose('Make payment', 'Bayar cicilan')
+    else:
+        choose('Record collection', 'Catat penerimaan')
+    enter_amount(0, '8001')
+    choose('Wallet', 'Dompet')
+    tap(scroll_find('QA Source'))
+    enter_amount(1, '10')
+    tap(scroll_find('Save', 'Simpan'))
+    confirm('create')
+    payment = wait_payment(lambda row: row['id'] not in ids_before and row['principal'] == '8001' and row['fee'] == '10')
+    verify_balance(before_balance+direction*8011, before_remaining-8001)
+    print(f'PASS {kind}: create reconciled with fee.', flush=True)
+
+    tap(scroll_find('Rp 8,001', 'Rp 8.001'))
+    enter_amount(0, '7001')
+    enter_amount(1, '20')
+    tap(scroll_find('Save', 'Simpan'))
+    confirm('correct')
+    wait_payment(lambda row: row['id'] == payment['id'] and row['principal'] == '7001'
+                 and row['fee'] == '20' and row['revision'] == payment['revision']+1)
+    verify_balance(before_balance+direction*7021, before_remaining-7001)
+    print(f'PASS {kind}: correction reconciled with fee.', flush=True)
+
+    tap(scroll_find('Rp 7,001', 'Rp 7.001'))
+    tap(scroll_find('Reverse payment', 'Batalkan pembayaran'))
+    confirm('reverse')
+    deadline = time.monotonic()+12
+    while time.monotonic() < deadline and payment['id'] in {row['id'] for row in payments()}:
+        time.sleep(.5)
+    assert payment['id'] not in {row['id'] for row in payments()}
+    verify_balance(before_balance, before_remaining)
+    print(f'PASS {kind}: reversal restored wallet and outstanding principal.', flush=True)
+    raise SystemExit(0)
 
 if options == ['--history-pages']:
     choose('Transactions', 'Transaksi')

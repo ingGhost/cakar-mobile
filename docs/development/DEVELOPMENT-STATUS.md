@@ -204,3 +204,5 @@ Larastan 3.16.0 dan PHPStan 2.4.1 ditambahkan hanya untuk development. `composer
 - Mobile B00-005 `dab0b60401fb58838c35000d66572434a40c014c` pada origin `chore/b00-005-foundation`.
 - Checkpoint workflow B00 lokal adalah `051cd9705e3888c701ffd7551e371a87557e0341` (backend) dan `39798d7de7bd3b9f9229d2ae01b39cd47aa46724` (mobile).
 - Branch kerja B01 lokal adalah `feat/b01-admin-identity` (backend) dan `feat/b01-mobile-authentication` (mobile). Gunakan `git log -1 --format='%H %s'` pada branch terkait untuk hash terkini.
+
+Bukti B09 tambahan: pembayaran utang dan penerimaan piutang melalui APK API 26 lulus pencatatan, koreksi dan reversal pada dua fixture. Runner dan pemeriksaan rekonsiliasi dicatat di [B09-LOCAL-QA.md](B09-LOCAL-QA.md).
