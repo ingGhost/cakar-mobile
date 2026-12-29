@@ -40,3 +40,5 @@ APK terakhir memulihkan sesi dan menampilkan dashboard [light dan dark mode pada
 Bukti ini tidak mencakup kamera perangkat, penyelesaian setiap jenis E2E keuangan, TalkBack, ukuran layar lain, serta verifikasi performa lengkap. VPS, Compose target, HTTPS permanen dan R2 tetap DEFERRED.
 
 Pada [uji pelunasan dini API 26](https://github.com/ingGhost/cakar-mobile/issues/40), lima periode yang belum memiliki nominal aktual dikonfirmasi masing-masing Rp 10.000 melalui APK. API membaca kelima periode lunas, satu debit Rp 50.000 dan selisih rekonsiliasi Rp 0. Kasus memakai fixture cakar_test dari batch yang sama.
+
+Input nominal pada M-66 kini menyebut periode langsung pada label. Flutter analyze bersih dan sembilan tes tagihan lulus, termasuk label periode dan validasi nominal yang belum diisi. Bukti APK lima periode sebelumnya tetap berlaku untuk perhitungan dan posting pelunasan. Verifikasi label baru di perangkat masih terbuka.
