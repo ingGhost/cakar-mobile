@@ -42,3 +42,9 @@ Bukti ini tidak mencakup kamera perangkat, penyelesaian setiap jenis E2E keuanga
 Pada [uji pelunasan dini API 26](https://github.com/ingGhost/cakar-mobile/issues/40), lima periode yang belum memiliki nominal aktual dikonfirmasi masing-masing Rp 10.000 melalui APK. API membaca kelima periode lunas, satu debit Rp 50.000 dan selisih rekonsiliasi Rp 0. Kasus memakai fixture cakar_test dari batch yang sama.
 
 Input nominal pada M-66 kini menyebut periode langsung pada label. Flutter analyze bersih dan sembilan tes tagihan lulus, termasuk label periode dan validasi nominal yang belum diisi. Bukti APK lima periode sebelumnya tetap berlaku untuk perhitungan dan posting pelunasan. Kandidat APK local API 26 menampilkan label berbeda untuk dua periode sintetis yang belum memiliki nominal aktual. Tampilan diverifikasi tanpa memposting pembayaran. SHA-256 `1baef55dad89d85696076833be18c3ac6a42f673582db3e9797e6e9e81323116`. [Issue bukti](https://github.com/ingGhost/cakar-mobile/issues/40).
+
+### Pratinjau pencatatan utang dan piutang
+
+M-53 meminta konfirmasi sebelum menyimpan pembayaran, penerimaan atau koreksi. Ringkasan menampilkan pihak, pokok, biaya atau bunga, dompet, tanggal efektif dan catatan jika diisi. Menutup dialog mengembalikan pengguna ke formulir. Autentikasi ulang untuk perubahan berisiko tetap berlaku.
+
+Flutter analyze dan empat tes utang/piutang lulus. Tes widget memeriksa bahwa koreksi mengirim pokok dan biaya terpisah setelah konfirmasi, sedangkan membatalkan dialog tidak memanggil repository. APK local API 26 pada akun sintetis menampilkan pratinjau pembayaran dengan dompet pilihan dan kembali ke formulir tanpa posting. SHA-256 kandidat `e2d34232dd5d4b04b33f8d649a9a4eb5726765312bda04962d4a2f413fb5498d`. Mutasi lengkap melalui perangkat dan state lain tetap terbuka. [Checklist dan bukti](https://github.com/ingGhost/cakar-mobile/issues/52).

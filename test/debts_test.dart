@@ -191,6 +191,15 @@ void main() {
       await tester.enterText(find.byType(TextField).first, '300000');
       await tester.enterText(find.byType(TextField).at(1), '900');
       await tapText('Save');
+      expect(find.text('Principal: Rp 300,000'), findsOneWidget);
+      expect(find.text('Fee or interest paid: Rp 900'), findsOneWidget);
+      expect(repo.inputs, isEmpty);
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+      expect(repo.inputs, isEmpty);
+      await tapText('Save');
+      await tester.tap(find.text('I understand, continue'));
+      await tester.pumpAndSettle();
       expect(repo.inputs.single, containsPair('fee', '900'));
       expect(repo.inputs.single, containsPair('principal', '300000'));
       await tapText('Rp 1');
