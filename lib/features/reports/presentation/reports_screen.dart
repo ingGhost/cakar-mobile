@@ -394,7 +394,7 @@ class _CategoryDetailState extends ConsumerState<_CategoryDetail> {
       page: page,
     ));
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category.name)),
+      appBar: AppBar(title: Text(s.reportsTitle)),
       body: SafeArea(
         child: ref
             .watch(provider)
@@ -407,8 +407,21 @@ class _CategoryDetailState extends ConsumerState<_CategoryDetail> {
                 itemCount: data.postings.length + 2,
                 itemBuilder: (context, i) {
                   if (i == 0) {
-                    return Text(
-                      '${widget.month} · ${s.catalogExpense} ${BalanceVisibility.amount(context, data.totals.firstOrNull?.amount ?? '0')}',
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            widget.category.name,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                        Text(
+                          '${widget.month} · ${s.catalogExpense} ${BalanceVisibility.amount(context, data.totals.firstOrNull?.amount ?? '0')}',
+                        ),
+                      ],
                     );
                   }
                   if (i > data.postings.length) {
