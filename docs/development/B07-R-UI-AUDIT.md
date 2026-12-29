@@ -43,6 +43,10 @@ Pada [uji pelunasan dini API 26](https://github.com/ingGhost/cakar-mobile/issues
 
 Input nominal pada M-66 kini menyebut periode langsung pada label. Flutter analyze bersih dan sembilan tes tagihan lulus, termasuk label periode dan validasi nominal yang belum diisi. Bukti APK lima periode sebelumnya tetap berlaku untuk perhitungan dan posting pelunasan. Kandidat APK local API 26 menampilkan label berbeda untuk dua periode sintetis yang belum memiliki nominal aktual. Tampilan diverifikasi tanpa memposting pembayaran. SHA-256 `1baef55dad89d85696076833be18c3ac6a42f673582db3e9797e6e9e81323116`. [Issue bukti](https://github.com/ingGhost/cakar-mobile/issues/40).
 
+Pada lebar 320 dp, deretan kontrol M-60 sebelumnya memotong tombol bulan berikutnya dan menyembunyikan filter tunggakan hingga digeser. Kontrol kini membungkus ke baris berikutnya. M-66 memakai kartu untuk konteks jadwal, formatter rupiah bersama untuk nilai periode, dan petunjuk konfirmasi hanya saat ada nominal yang belum diketahui. Flutter analyze dan 10 tes tagihan lulus, termasuk regresi akses kedua kontrol pada 320 dp.
+
+APK local API 37 dengan SHA-256 `fe652e597d5339e7e527100d04969180e0a7212ddc6aecb8b0e02ae10c25e946` lulus pelunasan fixture tiga periode dengan sisa Rp 3.000, Rp 6.000 dan Rp 7.000 ditambah biaya Rp 250. Semua periode menjadi lunas, dan saldo dompet tersisa Rp 31.750. Pembatalan lewat histori periode kedua mengembalikan periode pertama ke parsial dan dua lainnya belum lunas, saldo menjadi Rp 48.000. Selisih rekonsiliasi Rp 0 pada kedua tahap. [Bukti aktual](https://github.com/ingGhost/cakar-mobile/issues/40).
+
 ### Pratinjau pencatatan utang dan piutang
 
 M-53 meminta konfirmasi sebelum menyimpan pembayaran, penerimaan atau koreksi. Ringkasan menampilkan pihak, pokok, biaya atau bunga, dompet, tanggal efektif dan catatan jika diisi. Menutup dialog mengembalikan pengguna ke formulir. Autentikasi ulang untuk perubahan berisiko tetap berlaku.
