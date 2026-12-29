@@ -37,3 +37,14 @@ Dengan origin penerimaan sintetis pada port 19081 sesuai panduan backend B09, sa
 Untuk skenario dev, gunakan opsi `--flavor dev`, URL HTTPS yang diotorisasi, dan konfigurasi Firebase Development untuk Android `id.cakar.app.dev`. Aktifkan flag purge pada build QA dan gunakan `python3 tool/qa_android_mvp.py <serial> <fixture-privat> --dev-deletion`. Aktivasi purge origin QA dibatasi ke UID fixture. Verifikasi cleanup dengan helper backend sebelum menghapus fixture.
 
 Untuk pengeluaran rutin, gunakan APK local reguler dan fixture finansial sintetis yang diisi oleh helper `mobile-finance-smoke.py`. Pertahankan kategori `QA Expense` dan akun berbahasa English atau Indonesia pada instalasi AVD yang bersih, lalu jalankan `python3 tool/qa_android_mvp.py <serial> <fixture-privat> --quick-expense`.
+
+### Mutasi utang dan piutang dari APK
+
+Siapkan fixture finansial dari `tests/Integration/Support/mobile-finance-smoke.py` pada backend, dengan `QA Source`, `QA Payable`, dan `QA Receivable`. Gunakan Firebase Auth Emulator, backend `bin/uat api`, akun sintetis yang sama pada APK, serta AVD API 26. Runner memerlukan sisa pokok minimal Rp 8.001 pada dua pinjaman dan saldo memadai pada dompet sumber.
+
+```bash
+python3 tool/qa_android_mvp.py <serial-emulator> <fixture-privat> --loan-payment
+python3 tool/qa_android_mvp.py <serial-emulator> <fixture-privat> --loan-collection
+```
+
+Isi `CAKAR_QA_SCREENSHOTS` dengan direktori artefak yang sudah tersedia jika perlu screenshot. Kedua mode meluluskan pencatatan pokok Rp 8.001 dan biaya atau bunga Rp 10, koreksi menjadi Rp 7.001 dan Rp 20, lalu reversal melalui UI. API mengonfirmasi perubahan saldo dua arah sesuai jenis pinjaman, revisi pembayaran, pemulihan saldo dan pokok tersisa, serta selisih rekonsiliasi Rp 0 setiap tahap. Reversal mempertahankan histori posting sintetis. [Issue utang dan piutang](https://github.com/ingGhost/cakar-mobile/issues/52).
