@@ -32,15 +32,22 @@ class PhotoChoice extends ConsumerStatefulWidget {
 
 class _PhotoChoiceState extends ConsumerState<PhotoChoice> {
   bool picking = false, failed = false;
+  bool retried = false;
 
   Future<void> pick(bool camera) async {
     if (picking) return;
     setState(() {
       picking = true;
       failed = false;
+      retried = true;
     });
     try {
-      final bytes = await ref.read(receiptPickerProvider).pick(camera: camera);
+      final picker = ref.read(receiptPickerProvider);
+      await ref
+          .read(interruptedReceiptProvider.future)
+          .then<void>((_) {}, onError: (Object _, StackTrace _) {});
+      if (!mounted) return;
+      final bytes = await picker.pick(camera: camera);
       if (mounted && bytes != null) widget.select(bytes);
     } catch (_) {
       if (mounted) setState(() => failed = true);
@@ -82,6 +89,7 @@ class _PhotoChoiceState extends ConsumerState<PhotoChoice> {
         ? ReceiptThumbnail(widget.bytes!)
         : widget.savedPreview;
     final theme = Theme.of(context);
+    final interrupted = ref.watch(interruptedReceiptProvider).asData?.value;
     return CakarCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,6 +125,8 @@ class _PhotoChoiceState extends ConsumerState<PhotoChoice> {
             ],
           ),
           if (picking) const LinearProgressIndicator(),
+          if (!retried && interrupted == true)
+            Semantics(liveRegion: true, child: Text(s.receiptPickInterrupted)),
           if (failed)
             Semantics(
               liveRegion: true,

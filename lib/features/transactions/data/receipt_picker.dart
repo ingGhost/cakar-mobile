@@ -8,10 +8,43 @@ import 'package:path_provider/path_provider.dart';
 
 final receiptPickerProvider = Provider((_) => ReceiptPicker());
 
+final interruptedReceiptProvider = FutureProvider<bool>(
+  (ref) => ref.watch(receiptPickerProvider).discardInterruptedPick(),
+  retry: (_, _) => null,
+);
+
 class ReceiptPicker {
+  ReceiptPicker({
+    ImagePicker? picker,
+    Future<Directory> Function()? temporaryDirectory,
+  }) : _picker = picker ?? ImagePicker(),
+       _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory;
+
+  final ImagePicker _picker;
+  final Future<Directory> Function() _temporaryDirectory;
+
+  Future<bool> discardInterruptedPick() async {
+    if (!Platform.isAndroid) return false;
+    return discardLostSelection();
+  }
+
+  Future<bool> discardLostSelection() async {
+    final response = await _picker.retrieveLostData();
+    if (response.isEmpty) return false;
+
+    // A restarted process no longer has the original owner and draft
+    // context. Never preview or upload a recovered file from that picker.
+    final cache = await (await _temporaryDirectory()).resolveSymbolicLinks();
+    final single = response.file;
+    for (final photo in response.files ?? [?single]) {
+      await _discardCacheCopy(File(photo.path), cache);
+    }
+    return true;
+  }
+
   Future<Uint8List?> pick({required bool camera}) async {
-    final cache = await (await getTemporaryDirectory()).resolveSymbolicLinks();
-    final photo = await ImagePicker().pickImage(
+    final cache = await (await _temporaryDirectory()).resolveSymbolicLinks();
+    final photo = await _picker.pickImage(
       source: camera ? ImageSource.camera : ImageSource.gallery,
       requestFullMetadata: false,
     );
@@ -46,11 +79,15 @@ class ReceiptPicker {
       }
       return bytes;
     } finally {
-      // Only discard the picker's temporary copy in the app's own cache.
-      if (await file.exists() &&
-          (await file.resolveSymbolicLinks()).startsWith('$cache/')) {
-        await file.delete();
-      }
+      await _discardCacheCopy(file, cache);
+    }
+  }
+
+  Future<void> _discardCacheCopy(File file, String cache) async {
+    // Only discard the picker's temporary copy in the app's own cache.
+    if (await file.exists() &&
+        (await file.resolveSymbolicLinks()).startsWith('$cache/')) {
+      await file.delete();
     }
   }
 }
