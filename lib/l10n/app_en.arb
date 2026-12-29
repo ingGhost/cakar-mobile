@@ -144,6 +144,7 @@
   "catalogConflict": "That place already exists. Choose a different name.",
   "catalogSkip": "Skip place",
   "catalogBack": "Back",
+  "trxManualTotals": "Filtered manual transactions",
   "trxTitle": "Transactions",
   "trxAmount": "Amount (IDR)",
   "trxCategory": "Category",

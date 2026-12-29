@@ -1,5 +1,9 @@
 # Status pengembangan CAKAR
 
+M-20/M-21 · #31. Daftar menampilkan transaksi manual bersama pembayaran tagihan. Label kini menjelaskan bahwa total pemasukan dan pengeluaran mengikuti transaksi manual terfilter dari API. Baris dan detail tagihan tetap menunjukkan sumber meskipun nama kategori tersedia. Tidak ada perubahan kontrak atau perhitungan di perangkat.
+
+Enam tes transaksi dan flutter analyze lulus. APK local debug pada API 37 membuka sesi, menampilkan ringkasan dan mengarahkan transaksi tagihan ke modul asal. Periode hasil perubahan Console A-37 tampil lunas, dengan tanggal terbaru. Uji ini memakai data sintetis.
+
 M-10 dan M-80 · Navigasi ringkas. Sebelum perbaikan, label Transactions terpotong pada lebar 320 dp. Tab berbagi ruang dengan tetangganya, tombol Catat tetap di tengah dan teks besar dapat membungkus. Tes widget Inter pada skala 100%, 130% dan 200% dalam dua bahasa menguji label, semantik serta target sentuh 48 dp. Dua tes navigasi lulus dan flutter analyze tidak menemukan masalah. APK debug lokal pada AVD API 37 berhasil dipasang, membuka sesi, berpindah ke empat tab dan menampilkan enam pilihan Catat. Pengujian ini tidak mencakup seluruh state pengumuman. [Issue #51](https://github.com/ingGhost/cakar-mobile/issues/51)
 
 **B07-R M-71 — detail kategori laporan.** APK debug di AVD API 37 membuka rincian kategori dan menunjukkan total serta periode yang sama dengan API `cakar_test`. Judul kategori yang terpotong pada layar 320 dp dengan font 130% dipindahkan ke konten yang bisa membungkus teks dan ditandai sebagai heading. Verifikasi perangkat memperlihatkan nama kategori lengkap pada tema terang dan gelap. Ini belum mencakup semua state M-70–73 atau pengujian TalkBack penuh. [Kartu laporan #53](https://github.com/ingGhost/cakar-mobile/issues/53)
