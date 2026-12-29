@@ -22,12 +22,51 @@ class CakarBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    Widget destination(int index) => Expanded(
-      child: _Destination(
-        icon: destinations[index].icon,
-        label: destinations[index].label,
-        selected: index == activeIndex,
-        onTap: () => onNavigate(index),
+    Widget destination(int index) => _Destination(
+      icon: destinations[index].icon,
+      label: destinations[index].label,
+      selected: index == activeIndex,
+      onTap: () => onNavigate(index),
+    );
+    // Keep Record centered while letting a longer tab borrow spare space
+    // from its neighbour. Reserve bold width so labels do not shift on tap.
+    Widget pair(int first, int second) => Expanded(
+      flex: 2,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final half = constraints.maxWidth / 2;
+          final spare = (half - CakarGeometry.minimumTouchTarget).clamp(
+            0.0,
+            half,
+          );
+          double width(int index) {
+            final painter = TextPainter(
+              text: TextSpan(
+                text: destinations[index].label,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0),
+              ),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            )..layout();
+            final width = painter.width.ceilToDouble();
+            painter.dispose();
+            return width;
+          }
+
+          final left = width(first);
+          final right = width(second);
+          final shift =
+              (left - half).clamp(0.0, spare) -
+              (right - half).clamp(0.0, spare);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: half + shift, child: destination(first)),
+              Expanded(child: destination(second)),
+            ],
+          );
+        },
       ),
     );
     return Material(
@@ -38,21 +77,24 @@ class CakarBottomNavigation extends StatelessWidget {
         ),
         child: SafeArea(
           top: false,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              destination(0),
-              destination(1),
-              Expanded(
-                child: _Destination(
-                  icon: 'plus',
-                  label: recordLabel,
-                  onTap: onRecord,
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                pair(0, 1),
+                SizedBox(
+                  width: box.maxWidth < 360
+                      ? CakarGeometry.minimumTouchTarget
+                      : box.maxWidth / 5,
+                  child: _Destination(
+                    icon: 'plus',
+                    label: recordLabel,
+                    onTap: onRecord,
+                  ),
                 ),
-              ),
-              destination(2),
-              destination(3),
-            ],
+                pair(2, 3),
+              ],
+            ),
           ),
         ),
       ),
@@ -116,11 +158,13 @@ class _Destination extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: MediaQuery.textScalerOf(context).scale(12) > 12
+                        ? null
+                        : 1,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: foreground,
+                      letterSpacing: 0,
                       fontWeight: active || record ? FontWeight.w700 : null,
                     ),
                   ),
