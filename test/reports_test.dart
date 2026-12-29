@@ -168,6 +168,10 @@ void main() {
       await tester.tap(find.text('Food'));
       await tester.pumpAndSettle();
       expect(repo.queries.last.category, 'c');
+      expect(
+        find.ancestor(of: find.text('Food'), matching: find.byType(ListView)),
+        findsOneWidget,
+      );
       expect(find.text('2026-02-08 · Reversal'), findsOneWidget);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
