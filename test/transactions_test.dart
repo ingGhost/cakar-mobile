@@ -33,19 +33,20 @@ final class _Profile extends IdentityViewModel {
   );
 }
 
-Entry entry(String id, {bool linked = false}) => Entry.fromJson({
-  'id': id,
-  'kind': 'expense',
-  'amount': '50000',
-  'revision': 1,
-  'effective_date': '2026-12-26',
-  'source_kind': 'manual',
-  'wallet_id': 'wallet',
-  'category_id': 'category',
-  'category_name': 'Lunch',
-  'wallet_name': 'Cash',
-  'linked': linked,
-});
+Entry entry(String id, {bool linked = false, bool bill = false}) =>
+    Entry.fromJson({
+      'id': id,
+      'kind': bill ? 'bill_payment' : 'expense',
+      'amount': '50000',
+      'revision': 1,
+      'effective_date': '2026-12-26',
+      'source_kind': bill ? 'bill_payment' : 'manual',
+      'wallet_id': 'wallet',
+      'category_id': 'category',
+      'category_name': 'Lunch',
+      'wallet_name': 'Cash',
+      'linked': linked,
+    });
 
 class _Picker extends ReceiptPicker {
   @override
@@ -71,7 +72,9 @@ class _Transactions extends TransactionRepository {
     return (
       income: '0',
       expense: '9223372036854775808',
-      items: cursor == null ? [entry('a')] : [entry('a'), entry('b')],
+      items: cursor == null
+          ? [entry('a')]
+          : [entry('a'), entry('b'), entry('c', bill: true)],
       next: cursor == null ? 'cursor' : null,
     );
   }
@@ -158,6 +161,9 @@ void main() {
       await tester.tap(find.text('Load more'));
       await tester.pumpAndSettle();
       expect(find.text('Lunch'), findsNWidgets(2));
+      expect(find.text('Filtered manual transactions'), findsOneWidget);
+      expect(find.text('Bills · Lunch'), findsOneWidget);
+      expect(find.textContaining('9,223,372,036,854,775,808'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'eat');
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();

@@ -138,6 +138,7 @@
   "catalogConflict": "Tempat sudah ada. Gunakan nama lain.",
   "catalogSkip": "Lewati tempat",
   "catalogBack": "Kembali",
+  "trxManualTotals": "Transaksi manual sesuai filter",
   "trxTitle": "Transaksi",
   "trxAmount": "Nominal (Rp)",
   "trxCategory": "Kategori",

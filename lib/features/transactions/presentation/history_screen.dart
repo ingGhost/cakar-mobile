@@ -144,19 +144,21 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   static String label(AppLocalizations s, Entry entry) =>
-      entry.categoryName ??
-      switch (entry.kind) {
-        'debt' => s.debtPayable,
-        'receivable' => s.debtReceivable,
-        'debt_payment' => s.debtHistory,
-        'bill_payment' => s.billTitle,
-        'transfer' => s.walletTransfer,
-        'adjustment' => s.walletAdjustment,
-        'opening' => s.walletOpeningBalance,
-        'income' => s.catalogIncome,
-        'expense' => s.catalogExpense,
-        _ => s.walletMovement,
-      };
+      entry.kind == 'bill_payment' && entry.categoryName != null
+      ? '${s.billTitle} · ${entry.categoryName}'
+      : entry.categoryName ??
+            switch (entry.kind) {
+              'debt' => s.debtPayable,
+              'receivable' => s.debtReceivable,
+              'debt_payment' => s.debtHistory,
+              'bill_payment' => s.billTitle,
+              'transfer' => s.walletTransfer,
+              'adjustment' => s.walletAdjustment,
+              'opening' => s.walletOpeningBalance,
+              'income' => s.catalogIncome,
+              'expense' => s.catalogExpense,
+              _ => s.walletMovement,
+            };
 
   @override
   Widget build(BuildContext context) {
@@ -383,14 +385,25 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
             return Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Wrap(
-                  spacing: 20,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
                   children: [
                     Text(
-                      '${s.catalogIncome}  ${BalanceVisibility.amount(context, first!.income)}',
+                      s.trxManualTotals,
+                      style: Theme.of(context).textTheme.labelLarge,
                     ),
-                    Text(
-                      '${s.catalogExpense}  ${BalanceVisibility.amount(context, first.expense)}',
+                    Wrap(
+                      spacing: 20,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          '${s.catalogIncome}  ${BalanceVisibility.amount(context, first!.income)}',
+                        ),
+                        Text(
+                          '${s.catalogExpense}  ${BalanceVisibility.amount(context, first.expense)}',
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -417,6 +430,7 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
                 'transfer' => 'arrow-left-right',
                 'adjustment' => 'sliders-horizontal',
                 'opening' => 'wallet',
+                'bill_payment' => 'calendar-check',
                 'debt' || 'receivable' || 'debt_payment' => 'hand-coins',
                 _ => 'tag',
               };
