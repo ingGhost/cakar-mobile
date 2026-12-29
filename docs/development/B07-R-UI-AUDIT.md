@@ -54,3 +54,9 @@ Flutter analyze dan empat tes utang/piutang lulus. Tes widget memeriksa bahwa ko
 M-70 membedakan bulan laporan dari bulan untuk saldo dan estimasi saat ini. M-72 membuka ringkasan bulan yang dipilih dan memakai empty state saat seri tidak tersedia. M-73 menampilkan status sesuai atau selisih dari nilai rekonsiliasi server tanpa mengubah perhitungan. Panel laporan menggunakan komponen error yang menyediakan retry.
 
 Flutter analyze dan empat tes laporan lulus, termasuk paginasi kategori, perpindahan periode historis, empty state dan presisi selisih. APK local API 26 lulus pilihan bulan tren, kembali ke ringkasan periode yang benar, dan kondisi rekonsiliasi tanpa selisih. Kandidat: SHA-256 `bb3b053506617051cd406e361105a50b58d1e25428465bc69a8f645785d8b710`, 206.031.527 byte. [Bukti dan checklist](https://github.com/ingGhost/cakar-mobile/issues/53).
+
+### Profil dan konfirmasi logout M-82
+
+Profil menampilkan nama tampilan, email, status dan zona waktu yang diberikan Laravel. Pengguna bisa mengubah nama dan zona waktu melalui kontrak `PATCH /api/v1/me`, membuka pengaturan, dan mengonfirmasi logout. Validasi server yang gagal mempertahankan draf. Menghapus akun tetap memakai alur autentikasi ulang yang terpisah.
+
+Flutter analyze dan delapan tes profil serta akses identitas lulus, termasuk konfirmasi logout. APK local API 26 memprovisi akun sintetis, menolak zona waktu yang tidak valid, mempertahankan nama yang dimasukkan, dan menyimpan nama serta zona waktu setelah diperbaiki. `GET /api/v1/me` mengonfirmasi hasil di cakar_test. Screenshot dan bukti dicatat pada [issue profil](https://github.com/ingGhost/cakar-mobile/issues/54). Bukti APK batch ini mencakup edit profil. Label paket menunggu tambahan opsional di kontrak dan snapshot.

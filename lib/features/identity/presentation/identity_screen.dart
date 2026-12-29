@@ -15,6 +15,7 @@ import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/app_access.dart';
+import 'account_profile_panel.dart';
 import 'identity_view_model.dart';
 
 enum _Mode { signIn, register, reset }
@@ -87,6 +88,30 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     _email.clear();
     _select(_Mode.signIn);
     await model.signOut();
+  }
+
+  Future<void> _confirmSignOut(
+    AppLocalizations s,
+    IdentityViewModel model,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(s.signOut),
+        content: Text(s.profileSignOutNotice),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(s.cancelDeletion),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(s.signOut),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) await _signOut(model);
   }
 
   Future<void> _deleteAccount(
@@ -263,7 +288,13 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                             ),
                           ],
                           IdentityStage.profile => [
-                            Text(view.email!),
+                            AccountProfilePanel(email: view.email!),
+                            if (GoRouter.maybeOf(context) case final router?)
+                              OutlinedButton.icon(
+                                onPressed: () => router.push('/settings'),
+                                icon: Icon(CakarIcons.resolve('settings')),
+                                label: Text(strings.settingsTitle),
+                              ),
                             if (_deletionEnabled)
                               TextButton.icon(
                                 onPressed: () => _deleteAccount(strings, model),
@@ -271,7 +302,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                                 label: Text(strings.deleteAccount),
                               ),
                             TextButton(
-                              onPressed: () => _signOut(model),
+                              onPressed: () => _confirmSignOut(strings, model),
                               child: Text(strings.signOut),
                             ),
                           ],
