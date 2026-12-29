@@ -60,6 +60,13 @@ class AccountProfilePanel extends ConsumerWidget {
                     ),
                   ),
                   Text('${s.profileTimezone} · ${profile.timezone}'),
+                  Text(
+                    '${s.profilePlan} · ${switch (profile.planKey) {
+                      'free' => 'Free',
+                      final String key => key,
+                      null => s.profilePlanUnavailable,
+                    }}',
+                  ),
                   if (active)
                     OutlinedButton.icon(
                       onPressed: () => showDialog<void>(

@@ -8,6 +8,10 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 
 ## Snapshot saat ini
 
+OpenAPI 1.0.12. Profil meminta metadata paket secara opsional melalui `GET /me?include_plan=true`. SHA-256 `9ba521ca18ff6ad7a6d7bced23acee48493fd1eb29b26e4a5ecbc8895c56c45d`. Sumber backend `1851a7abd183fd983f5ce2db71b8dbfd920ea1d5`.
+
+## Snapshot sebelumnya
+
 OpenAPI 1.0.11. GET /announcements memakai sesi mobile dan hanya menampilkan pengumuman aktif sesuai target. SHA-256 `3924049dbdf1296b79b9c60e59c6ac7651387806377357a4ea710a59cde527c9`. Sumber backend `f85fdea21af1abdcb164079aa2a058ddde724eaf`.
 
 ## Snapshot sebelumnya
