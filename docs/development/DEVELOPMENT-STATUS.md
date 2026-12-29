@@ -160,6 +160,10 @@ Status IN PROGRESS. Wordmark, tema, navigasi, dashboard, amount entry, laporan, 
 
 ## B09 · QA dan hardening
 
+**Retry transaksi manual setelah proses Android berhenti.** Android Keystore dan direktori `noBackupFilesDir` melindungi UUID operasi yang belum mendapat hasil, dengan indeks HMAC atas intent kanonis, akun dan origin API. Nominal, catatan dan payload tidak ditulis ke disk. Permintaan berhasil menghapus metadata. Respons ambigu mempertahankan key untuk kirim ulang eksplisit. Scope ini mencakup buat, koreksi dan batalkan transaksi manual. Bukti perangkat mencakup pembuatan transaksi. Cakupan lintas mutasi lainnya mengikuti [B09-001](https://github.com/ingGhost/cakar-backend/issues/62).
+
+Flutter analyze dan tiga tes retry terfokus lulus. Pada APK fault-injection API 37, proxy loopback memutus satu respons setelah transaksi sintetis Rp 1.601 berhasil commit di `cakar_test`. Form menampilkan hasil belum terkonfirmasi. Setelah force-stop dan cold boot AVD, kirim ulang memakai key, ID dan hasil yang sama. PostgreSQL/API menunjukkan satu debit, saldo Rp 18.399 dan selisih rekonsiliasi Rp 0. Metadata pending kembali kosong. Lihat [kartu B03-002](https://github.com/ingGhost/cakar-backend/issues/49).
+
 B08-003 terintegrasi melalui backend #20 `ae19b85` dan mobile #19 `fddc16d`. B09 dimulai dari kedua merge tersebut. APK local reguler lulus alur login, pemulihan sesi, timeout/retry dan kunci aplikasi di API 26. Regresi PostgreSQL dan restore terisolasi lulus rekonsiliasi. Replay tombstone di lingkungan target, QA perangkat yang tersisa dan gate rilis masih terbuka. Bukti B09-002 menambah pengukuran 20 cold launch API 26, smoke API 37, dan dua tes aksesibilitas Flutter. Checkpoint B09-001 terintegrasi melalui backend #21 `8ff0266` dan mobile #20 `36b1e1c`. Lihat [bukti B09](B09-QUALITY-EVIDENCE.md).
 
 ## B09-003 · Restore dan runbook
