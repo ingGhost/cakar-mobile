@@ -1,12 +1,79 @@
 import 'package:cakar/app/navigation/home_shell.dart';
 import 'package:cakar/design_system/cakar_bottom_navigation.dart';
+import 'package:cakar/design_system/cakar_theme.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets(
+    '320 dp keeps complete tab labels, touch targets and centered Record',
+    (tester) async {
+      final loader = FontLoader('Inter')
+        ..addFont(rootBundle.load('assets/fonts/Inter.ttf'));
+      await tester.runAsync(loader.load);
+      await tester.pumpAndSettle();
+      for (final scale in [1.0, 1.3, 2.0]) {
+        for (final labels in [
+          ['Home', 'Transactions', 'Record', 'Bills', 'More'],
+          ['Beranda', 'Transaksi', 'Catat', 'Tagihan', 'Lainnya'],
+        ]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: CakarTheme.light,
+              home: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                child: Center(
+                  child: SizedBox(
+                    width: 320,
+                    child: CakarBottomNavigation(
+                      activeIndex: 1,
+                      recordLabel: labels[2],
+                      destinations: [
+                        (icon: 'house', label: labels[0]),
+                        (icon: 'list', label: labels[1]),
+                        (icon: 'calendar-check', label: labels[3]),
+                        (icon: 'ellipsis', label: labels[4]),
+                      ],
+                      onNavigate: (_) {},
+                      onRecord: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final bar = find.byType(CakarBottomNavigation);
+          expect(
+            tester.getCenter(find.text(labels[2])).dx,
+            closeTo(tester.getCenter(bar).dx, 1),
+          );
+          for (final label in labels) {
+            final text = find.text(label);
+            final paragraph = tester.renderObject<RenderParagraph>(text);
+            expect(
+              paragraph.didExceedMaxLines,
+              isFalse,
+              reason: '$label at $scale',
+            );
+            final button = find.ancestor(
+              of: text,
+              matching: find.byType(InkWell),
+            );
+            expect(tester.getSize(button).width, greaterThanOrEqualTo(48));
+            expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+            expect(find.bySemanticsLabel(label), findsOneWidget);
+          }
+          expect(tester.takeException(), isNull);
+        }
+      }
+    },
+  );
+
   testWidgets('Home shell provides direct tabs and a central action sheet', (
     tester,
   ) async {
