@@ -24,6 +24,8 @@ Kanban merupakan tampilan pertama. Jika pengelompokan kolom belum muncul sesuai 
 5. Kumpulkan screenshot aktual dari aplikasi terpasang atau Console browser memakai fixture sintetis. Gunakan `gh issue comment ISSUE --repo OWNER/REPO --attach GAMBAR.png --body PESAN`. Perintah ini diverifikasi dengan GitHub CLI 2.108.0. Dialog komentar GitHub menyediakan attachment jika CLI yang terpasang belum mendukungnya. Cantumkan layar, konfigurasi, dan build. Gunakan `Visual Evidence Pending` sampai bukti siap dan redaksi lulus.
 6. Untuk review gunakan PR ke `development` dan tautkan issue. Perbarui mapping bersama di kedua repo jika ada Task ID baru. Status board mengikuti hasil operasi dan QA aktual.
 
+[Pemetaan 46 layar Android dan 25 layar Console](B07-R-SCREEN-INDEX.md) menunjukkan issue utama untuk setiap layar.
+
 ## Mapping Task ID ke issue
 
 | Task ID | GitHub issue |
@@ -63,6 +65,14 @@ Kanban merupakan tampilan pertama. Jika pengelompokan kolom belum muncul sesuai 
 | B07-R-002 | [cakar-mobile #39](https://github.com/ingGhost/cakar-mobile/issues/39) |
 | B07-R-003 | [cakar-mobile #40](https://github.com/ingGhost/cakar-mobile/issues/40) |
 | B07-R-004 | [cakar-backend #66](https://github.com/ingGhost/cakar-backend/issues/66) |
+| B07-R-005 | [cakar-mobile #50](https://github.com/ingGhost/cakar-mobile/issues/50) |
+| B07-R-006 | [cakar-mobile #51](https://github.com/ingGhost/cakar-mobile/issues/51) |
+| B07-R-007 | [cakar-mobile #52](https://github.com/ingGhost/cakar-mobile/issues/52) |
+| B07-R-008 | [cakar-mobile #53](https://github.com/ingGhost/cakar-mobile/issues/53) |
+| B07-R-009 | [cakar-mobile #54](https://github.com/ingGhost/cakar-mobile/issues/54) |
+| B07-R-010 | [cakar-backend #74](https://github.com/ingGhost/cakar-backend/issues/74) |
+| B07-R-011 | [cakar-backend #75](https://github.com/ingGhost/cakar-backend/issues/75) |
+| B07-R-012 | [cakar-backend #76](https://github.com/ingGhost/cakar-backend/issues/76) |
 | B07-R-BUG-001 | [cakar-mobile #44](https://github.com/ingGhost/cakar-mobile/issues/44) |
 | B07-R-BUG-002 | [cakar-mobile #46](https://github.com/ingGhost/cakar-mobile/issues/46) |
 | B08-001 | [cakar-backend #59](https://github.com/ingGhost/cakar-backend/issues/59) |
