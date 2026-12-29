@@ -23,6 +23,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val preferences = getSharedPreferences("appearance-v1", MODE_PRIVATE)
         val locks = DevicePin(applicationContext)
+        val pending = PendingTransactionKeys(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "id.cakar.app/device").setMethodCallHandler { call, result ->
             if (call.method == "readAppearance") {
                 result.success(mapOf(
@@ -41,6 +42,22 @@ class MainActivity : FlutterActivity() {
                         val saved = preferences.edit().putString("theme", theme)
                             .putString("locale", locale).putBoolean("hide", hide).commit()
                         runOnUiThread { result.success(saved) }
+                    }
+                }
+            } else if (call.method in listOf("acquirePendingTransaction", "resolvePendingTransaction")) {
+                val intent = call.argument<String>("intent")
+                val key = call.argument<String>("key")
+                if (intent == null || key == null) {
+                    result.error("TRANSACTION_RETRY_UNAVAILABLE", null, null)
+                } else {
+                    lockExecutor.execute {
+                        try {
+                            val value = if (call.method == "acquirePendingTransaction") pending.acquire(intent, key)
+                                else { pending.resolve(intent, key); null }
+                            runOnUiThread { result.success(value) }
+                        } catch (_: Exception) {
+                            runOnUiThread { result.error("TRANSACTION_RETRY_UNAVAILABLE", null, null) }
+                        }
                     }
                 }
             } else if (call.method == "openNotificationSettings") {
