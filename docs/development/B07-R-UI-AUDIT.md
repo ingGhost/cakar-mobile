@@ -1,5 +1,7 @@
 # B07-R · Inventaris UI mobile
 
+[Inventaris per layar dan issue utama](B07-R-SCREEN-INDEX.md) mencatat cakupan review dan acceptance.
+
 Audit 46 layar mobile dari screen contracts v1.1. Mobile Design Preview menjadi acuan komposisi. Token, component contracts, IA, CR-001/002 dan Addendum v1.1 menentukan perilaku, aksesibilitas dan state.
 
 | Screen ID | Implementasi yang diperiksa | Hasil audit dan status |
