@@ -152,7 +152,8 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
                                   keyboardType: TextInputType.number,
                                   decoration: InputDecoration(
                                     prefixText: 'Rp ',
-                                    labelText: s.billTarget,
+                                    labelText:
+                                        '${s.billTarget} · ${item.period}',
                                     helperText:
                                         '${s.billEstimate} ${item.estimate ?? s.billUnknown}',
                                   ),

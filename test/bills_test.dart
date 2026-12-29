@@ -215,6 +215,10 @@ void main() {
       await tester.tap(find.text('Early payoff'));
       await tester.pumpAndSettle();
       expect(find.textContaining('every unknown period'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextFormField, 'Confirmed amount · 2024-02'),
+        findsOneWidget,
+      );
       await tester.ensureVisible(find.text('Confirm payment'));
       await tester.tap(find.text('Confirm payment'));
       await tester.pumpAndSettle();
