@@ -9,6 +9,7 @@ import '../features/reports/presentation/reports_screen.dart';
 import '../features/bills/presentation/bill_screen.dart';
 import '../features/debts/presentation/debt_screen.dart';
 import '../features/transactions/presentation/history_screen.dart';
+import '../features/transactions/data/receipt_picker.dart';
 import '../features/catalog/presentation/catalog_screen.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -143,6 +144,7 @@ class CakarApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final configured = identityConfigured(ref.watch(environmentProvider));
+    ref.watch(interruptedReceiptProvider);
     final appearance = ref.watch(appearanceProvider).asData?.value;
     return MaterialApp.router(
       locale: appearance?.locale == null ? null : Locale(appearance!.locale!),

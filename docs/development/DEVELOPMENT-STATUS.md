@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B07-R M-21–25 — foto bukti setelah proses Android berhenti.** Saat startup aplikasi mengambil hasil picker yang tertinggal, membuang hanya salinan dalam cache privat, lalu meminta pemilihan ulang saat editor foto dibuka. Foto lama tidak dipratinjau, dipasang ke transaksi lain, atau diunggah otomatis. Analisis dan delapan tes terfokus lulus. Uji proses mati saat picker dan acceptance perangkat masih terbuka. [Kartu foto bukti #31](https://github.com/ingGhost/cakar-mobile/issues/31) · [Induk B07-R #38](https://github.com/ingGhost/cakar-mobile/issues/38)
+
 **B07-R dan B09 lokal — bukti parsial.** APK lokal API 26 lulus pemulihan sesi, navigasi, daftar dompet, histori, utang/piutang, tagihan dan cicilan, rekonsiliasi serta pengingat. Transfer Rp 25.000 dan pembayaran cicilan Rp 150.000 dari APK menggunakan fixture sintetis, masing-masing terverifikasi sekali dari API dengan selisih rekonsiliasi Rp 0. Lihat [bukti UI](B07-R-UI-AUDIT.md) dan [board pengembangan](GITHUB-PROJECT.md). Acceptance QA menyeluruh dan B10 masih menunggu gate.
 
 [GitHub Project dan mapping backlog](GITHUB-PROJECT.md) menyatukan status GitHub kedua repository. Inventaris B07-R dan matriks QA tetap menjadi acuan bukti.

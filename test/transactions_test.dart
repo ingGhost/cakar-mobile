@@ -249,7 +249,10 @@ void main() {
     Uint8List? draft;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [receiptPickerProvider.overrideWithValue(_Picker())],
+        overrides: [
+          receiptPickerProvider.overrideWithValue(_Picker()),
+          interruptedReceiptProvider.overrideWith((_) async => true),
+        ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -267,8 +270,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final interrupted = find.text(
+      'The previous photo selection was interrupted. Choose a photo again for this transaction.',
+    );
+    expect(interrupted, findsOneWidget);
+    expect(draft, isNull);
     await tester.tap(find.text('Gallery'));
     await tester.pumpAndSettle();
+    expect(interrupted, findsNothing);
     final original = draft;
     expect(original, isNotNull);
 

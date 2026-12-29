@@ -168,6 +168,7 @@
   "receiptTitle": "Bukti transaksi (opsional)",
   "receiptCamera": "Kamera",
   "receiptGallery": "Galeri",
+  "receiptPickInterrupted": "Pemilihan foto sebelumnya terputus. Pilih ulang foto untuk transaksi ini.",
   "receiptInvalid": "Pilih JPEG atau PNG hingga 10 MB dan 20 megapiksel. Periksa izin kamera atau galeri.",
   "receiptUpload": "Unggah foto",
   "receiptReplace": "Ganti foto",

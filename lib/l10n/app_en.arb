@@ -174,6 +174,7 @@
   "receiptTitle": "Receipt (optional)",
   "receiptCamera": "Camera",
   "receiptGallery": "Gallery",
+  "receiptPickInterrupted": "The previous photo selection was interrupted. Choose a photo again for this transaction.",
   "receiptInvalid": "Choose a JPEG or PNG up to 10 MB and 20 megapixels. Check camera or gallery permissions.",
   "receiptUpload": "Upload photo",
   "receiptReplace": "Replace photo",
