@@ -1,6 +1,7 @@
 import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
+import 'package:cakar/features/reports/data/dashboard_repository.dart';
 import 'package:cakar/features/reports/data/report_repository.dart';
 import 'package:cakar/features/reports/presentation/report_view_model.dart';
 import 'package:cakar/features/reports/presentation/reports_screen.dart';
@@ -31,6 +32,8 @@ class _Reports extends ReportRepository {
 
   final queries = <CategoryQuery>[];
   int trends = 0;
+  bool emptyTrend = false;
+  String difference = '0';
   final CategoryTotal food = CategoryTotal.fromJson({
     'category_id': 'c',
     'name': 'Food',
@@ -71,6 +74,7 @@ class _Reports extends ReportRepository {
   @override
   Future<List<ReportTotals>> trend(String? month) async {
     trends++;
+    if (emptyTrend) return [];
     return [
       ReportTotals.fromJson({
         'month': '2026-01',
@@ -81,6 +85,64 @@ class _Reports extends ReportRepository {
       }),
     ];
   }
+
+  @override
+  Future<Reconciliation> reconcile(StatementQuery filter) async =>
+      Reconciliation.fromJson({
+        'period': filter.month ?? '2026-02',
+        'opening_cash': '100',
+        'closing_cash': '102',
+        'cash_change': '2',
+        'income': '2',
+        'expense': '0',
+        'principal_net': '0',
+        'opening_movements': '0',
+        'adjustments': '0',
+        'transfer_net': '0',
+        'difference': difference,
+      });
+}
+
+class _Dashboard extends DashboardRepository {
+  _Dashboard() : super(PrivateApi(Dio(), (_) async => null));
+
+  @override
+  Future<Dashboard> read(String? month) async => Dashboard.fromJson({
+    'month': month ?? '2026-02',
+    'current_month': '2026-02',
+    'balance_as_of': '2026-02-13',
+    'current_wallet_total': '100',
+    'available_estimate': '92',
+    'income': '3',
+    'expense': '2',
+    'debt_remaining': '0',
+    'receivable_remaining': '0',
+    'current_month_remaining_estimate': '0',
+    'estimated_obligation_count': 0,
+    'unknown_obligation_count': 0,
+    'arrears_known_amount': '0',
+    'arrears_unknown_count': 0,
+    'recent_transactions': <Map<String, dynamic>>[],
+  });
+}
+
+Future<void> _mountReports(WidgetTester tester, _Reports repo) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        identityViewModelProvider.overrideWith(_Profile.new),
+        reportRepositoryProvider.overrideWith((_) async => repo),
+        dashboardRepositoryProvider.overrideWith((_) async => _Dashboard()),
+      ],
+      child: const MaterialApp(
+        locale: Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: ReportsScreen(month: '2026-02'),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -97,22 +159,8 @@ void main() {
     'Expense breakdown loads details on demand and paginates reversals',
     (tester) async {
       final repo = _Reports();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            identityViewModelProvider.overrideWith(_Profile.new),
-            reportRepositoryProvider.overrideWith((_) async => repo),
-          ],
-          child: const MaterialApp(
-            locale: Locale('en'),
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            home: ReportsScreen(month: '2026-02'),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Spending categories'));
+      await _mountReports(tester, repo);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Spending categories'));
       await tester.pumpAndSettle();
       expect(find.text('Rp 40 · 40.0%'), findsOneWidget);
       expect(repo.queries.single.category, isNull);
@@ -132,7 +180,35 @@ void main() {
       expect(repo.trends, 1);
       await tester.tap(find.text('2026-01'));
       await tester.pumpAndSettle();
-      expect(repo.queries.last.month, '2026-01');
+      expect(find.text('Selected period · 2026-01'), findsOneWidget);
+      expect(find.text('Current month · 2026-02'), findsOneWidget);
+      expect(repo.queries.last.month, '2026-02');
     },
   );
+
+  testWidgets('Empty trend provides a distinct message', (tester) async {
+    await _mountReports(tester, _Reports()..emptyTrend = true);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Monthly trend'));
+    await tester.pumpAndSettle();
+    expect(find.text('No monthly trend data for this period.'), findsOneWidget);
+  });
+
+  testWidgets('Reconciliation distinguishes an exact discrepancy', (
+    tester,
+  ) async {
+    await _mountReports(tester, _Reports()..difference = '9007199254740993');
+    final tab = find.widgetWithText(ChoiceChip, 'Cash reconciliation');
+    await tester.ensureVisible(tab);
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+    expect(find.text('Discrepancy detected'), findsOneWidget);
+    expect(find.text('Reconciled'), findsNothing);
+    final amount = find.text('Rp 9,007,199,254,740,993');
+    await tester.scrollUntilVisible(
+      amount,
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(amount, findsOneWidget);
+  });
 }

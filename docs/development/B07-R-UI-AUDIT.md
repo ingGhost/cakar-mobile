@@ -48,3 +48,9 @@ Input nominal pada M-66 kini menyebut periode langsung pada label. Flutter analy
 M-53 meminta konfirmasi sebelum menyimpan pembayaran, penerimaan atau koreksi. Ringkasan menampilkan pihak, pokok, biaya atau bunga, dompet, tanggal efektif dan catatan jika diisi. Menutup dialog mengembalikan pengguna ke formulir. Autentikasi ulang untuk perubahan berisiko tetap berlaku.
 
 Flutter analyze dan empat tes utang/piutang lulus. Tes widget memeriksa bahwa koreksi mengirim pokok dan biaya terpisah setelah konfirmasi, sedangkan membatalkan dialog tidak memanggil repository. APK local API 26 pada akun sintetis menampilkan pratinjau pembayaran dengan dompet pilihan dan kembali ke formulir tanpa posting. SHA-256 kandidat `e2d34232dd5d4b04b33f8d649a9a4eb5726765312bda04962d4a2f413fb5498d`. Mutasi lengkap melalui perangkat dan state lain tetap terbuka. [Checklist dan bukti](https://github.com/ingGhost/cakar-mobile/issues/52).
+
+### Ringkasan, tren, dan status rekonsiliasi
+
+M-70 membedakan bulan laporan dari bulan untuk saldo dan estimasi saat ini. M-72 membuka ringkasan bulan yang dipilih dan memakai empty state saat seri tidak tersedia. M-73 menampilkan status sesuai atau selisih dari nilai rekonsiliasi server tanpa mengubah perhitungan. Panel laporan menggunakan komponen error yang menyediakan retry.
+
+Flutter analyze dan empat tes laporan lulus, termasuk paginasi kategori, perpindahan periode historis, empty state dan presisi selisih. APK local API 26 lulus pilihan bulan tren, kembali ke ringkasan periode yang benar, dan kondisi rekonsiliasi tanpa selisih. Kandidat: SHA-256 `bb3b053506617051cd406e361105a50b58d1e25428465bc69a8f645785d8b710`, 206.031.527 byte. [Bukti dan checklist](https://github.com/ingGhost/cakar-mobile/issues/53).

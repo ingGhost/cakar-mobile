@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
+import '../../../design_system/cakar_content_state.dart';
+import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_status_pill.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -134,7 +135,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      row.month,
+                      '${s.reportSelectedPeriod} · ${row.month}',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     _money(s.catalogIncome, row.income),
@@ -150,9 +151,27 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                     _money(s.reportCurrentCash, row.cash),
                     Text('${row.asOf} · ${s.reportArchivedIncluded}'),
                     _money(s.reportAvailable, row.available),
-                    Text(row.currentMonth),
+                    Text('${s.reportCurrentMonth} · ${row.currentMonth}'),
                     if (row.unknown > 0)
                       Text('${s.billUnknown} ${row.unknown}'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              CakarCard(
+                child: Column(
+                  children: [
+                    _reportLink(
+                      s.reportCategories,
+                      'chart-pie',
+                      _View.categories,
+                    ),
+                    _reportLink(s.reportTrend, 'arrow-up-right', _View.trend),
+                    _reportLink(
+                      s.reportReconciliation,
+                      'clipboard-list',
+                      _View.cash,
+                    ),
                   ],
                 ),
               ),
@@ -250,6 +269,9 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
           loading: () => CollectionLoading(label: s.reportTrend),
           error: (_, _) => _Retry(() => ref.invalidate(provider)),
           data: (items) {
+            if (items.isEmpty) {
+              return _ReportState(icon: 'inbox', message: s.reportNoTrend);
+            }
             final scale = largestMagnitude(
               items.expand((r) => [r.income, r.expense]),
             );
@@ -262,7 +284,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                   child: ListTile(
                     onTap: () => setState(() {
                       month = row.month;
-                      view = _View.categories;
+                      view = _View.overview;
                     }),
                     title: Text(row.month),
                     subtitle: Column(
@@ -297,26 +319,39 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
     return row.when(
       loading: () => CollectionLoading(label: s.reportReconciliation),
       error: (_, _) => _Retry(() => ref.invalidate(provider)),
-      data: (data) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(data.month, style: Theme.of(context).textTheme.titleLarge),
-          _money(s.reportStartCash, data.opening),
-          _money(s.reportClosingCash, data.closing),
-          _money(s.reportCashChange, data.change),
-          const Divider(),
-          _money(s.catalogIncome, data.income),
-          _money(s.catalogExpense, data.expense),
-          if (summary?.asData?.value case final total?)
-            _money(s.reportNet, total.net),
-          _money(s.reportPrincipal, data.principal),
-          _money(s.reportOpeningMovement, data.openingMovements),
-          _money(s.walletAdjustment, data.adjustment),
-          _money(s.walletTransfer, data.transfer),
-          const Divider(),
-          _money(s.reportDifference, data.difference),
-        ],
-      ),
+      data: (data) {
+        final balanced = BigInt.parse(data.difference) == BigInt.zero;
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(data.month, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CakarStatusPill(
+                balanced ? s.reportBalanced : s.reportDiscrepancy,
+                tone: balanced
+                    ? CakarStatusTone.positive
+                    : CakarStatusTone.warning,
+              ),
+            ),
+            _money(s.reportStartCash, data.opening),
+            _money(s.reportClosingCash, data.closing),
+            _money(s.reportCashChange, data.change),
+            const Divider(),
+            _money(s.catalogIncome, data.income),
+            _money(s.catalogExpense, data.expense),
+            if (summary?.asData?.value case final total?)
+              _money(s.reportNet, total.net),
+            _money(s.reportPrincipal, data.principal),
+            _money(s.reportOpeningMovement, data.openingMovements),
+            _money(s.walletAdjustment, data.adjustment),
+            _money(s.walletTransfer, data.transfer),
+            const Divider(),
+            _money(s.reportDifference, data.difference),
+          ],
+        );
+      },
     );
   }
 
@@ -324,6 +359,13 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
     contentPadding: EdgeInsets.zero,
     title: Text(label),
     subtitle: Text(BalanceVisibility.amount(context, value)),
+  );
+
+  Widget _reportLink(String label, String icon, _View destination) => ListTile(
+    leading: Icon(CakarIcons.resolve(icon)),
+    title: Text(label),
+    trailing: Icon(CakarIcons.resolve('arrow-up-right')),
+    onTap: () => setState(() => view = destination),
   );
 }
 
@@ -430,14 +472,23 @@ class _Retry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(liveRegion: true, child: Text(s.reportUnavailable)),
-          TextButton(onPressed: retry, child: Text(s.retryIdentity)),
-        ],
-      ),
+    return _ReportState(
+      icon: 'refresh-cw',
+      message: s.reportUnavailable,
+      action: TextButton(onPressed: retry, child: Text(s.retryIdentity)),
     );
   }
+}
+
+class _ReportState extends StatelessWidget {
+  const _ReportState({required this.icon, required this.message, this.action});
+
+  final String icon, message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(16),
+    children: [CakarContentState(icon: icon, message: message, action: action)],
+  );
 }
