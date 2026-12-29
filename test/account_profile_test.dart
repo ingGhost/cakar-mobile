@@ -47,6 +47,9 @@ void main() {
           InterceptorsWrapper(
             onRequest: (request, handler) {
               expect(request.path, '/api/v1/me');
+              if (request.method == 'GET') {
+                expect(request.queryParameters['include_plan'], isTrue);
+              }
               if (request.method == 'PATCH') {
                 changes.add(request);
                 final data = request.data as Map<String, Object?>;
@@ -74,7 +77,10 @@ void main() {
                 Response<Map<String, dynamic>>(
                   requestOptions: request,
                   statusCode: 200,
-                  data: {'data': Map<String, dynamic>.of(profile)},
+                  data: {
+                    'data': Map<String, dynamic>.of(profile),
+                    'meta': {'plan_key': 'free'},
+                  },
                 ),
               );
             },
@@ -100,6 +106,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('QA Initial'), findsOneWidget);
       expect(find.text('Active account'), findsOneWidget);
+      expect(find.text('Plan · Free'), findsOneWidget);
       await tester.tap(find.text('Edit profile'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, 'QA Updated');

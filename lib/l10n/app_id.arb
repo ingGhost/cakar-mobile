@@ -14,6 +14,8 @@
   "profileActive": "Akun aktif",
   "profileLoadFailed": "Detail profil sementara tidak tersedia.",
   "profileSignOutNotice": "Keluar dari CAKAR di perangkat ini?",
+  "profilePlan": "Paket",
+  "profilePlanUnavailable": "Belum tersedia",
   "profileTitle": "Profil saya",
   "emailLabel": "Alamat email",
   "passwordLabel": "Kata sandi",

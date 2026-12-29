@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.11
+  version: 1.0.12
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -300,6 +300,13 @@ paths:
         in: header
         required: true
         schema: *id001
+      - name: include_plan
+        in: query
+        required: false
+        description: Include the effective plan key in response metadata when true.
+        schema:
+          type: boolean
+          default: false
       responses:
         '200':
           description: Success
@@ -321,6 +328,11 @@ paths:
                   meta:
                     type: object
                     properties:
+                      plan_key:
+                        type:
+                        - string
+                        - 'null'
+                        description: Effective plan key for the authenticated account, including the active Free fallback. Null when no plan is available. This label does not authorize features.
                       next_cursor:
                         anyOf:
                         - type: string

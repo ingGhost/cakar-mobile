@@ -14,6 +14,8 @@
   "profileActive": "Active account",
   "profileLoadFailed": "Profile details are temporarily unavailable.",
   "profileSignOutNotice": "Sign out of CAKAR on this device?",
+  "profilePlan": "Plan",
+  "profilePlanUnavailable": "Unavailable",
   "profileTitle": "My profile",
   "emailLabel": "Email address",
   "passwordLabel": "Password",
