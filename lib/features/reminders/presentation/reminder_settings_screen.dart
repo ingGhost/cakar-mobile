@@ -32,6 +32,32 @@ class ReminderSettingsScreen extends ConsumerStatefulWidget {
 class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
   bool busy = false;
   String? error;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(reminderPermissionProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openSettings() async {
+    final s = AppLocalizations.of(context)!;
+    setState(() => error = null);
+    try {
+      final opened = await ref.read(deviceNotificationsProvider).openSettings();
+      if (!opened && mounted) setState(() => error = s.reminderSettingsFailed);
+    } catch (_) {
+      if (mounted) setState(() => error = s.reminderSettingsFailed);
+    }
+  }
 
   Future<void> save(Map<String, Object?> patch, {bool enable = false}) async {
     if (busy) return;
@@ -106,29 +132,15 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(s.reminderCaveat),
-                    if (value.enabled && allowed == false) ...[
-                      Text(s.reminderPermissionDenied),
-                      TextButton(
-                        onPressed: () async {
-                          try {
-                            await ref
-                                .read(deviceNotificationsProvider)
-                                .requestPermission();
-                            if (mounted) {
-                              ref.invalidate(reminderPermissionProvider);
-                              ref
-                                  .read(reminderRefreshProvider.notifier)
-                                  .request();
-                            }
-                          } catch (_) {
-                            if (mounted) {
-                              setState(() => error = s.settingsFailed);
-                            }
-                          }
-                        },
-                        child: Text(s.reminderPermission),
+                    if (value.enabled && allowed == false)
+                      CakarContentState(
+                        icon: 'bell',
+                        message: s.reminderPermissionDenied,
+                        action: TextButton(
+                          onPressed: _openSettings,
+                          child: Text(s.reminderOpenSettings),
+                        ),
                       ),
-                    ],
                     const SizedBox(height: 12),
                     CakarCard(
                       child: Column(

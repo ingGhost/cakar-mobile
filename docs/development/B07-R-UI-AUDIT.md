@@ -60,3 +60,9 @@ Flutter analyze dan empat tes laporan lulus, termasuk paginasi kategori, perpind
 Profil menampilkan nama tampilan, email, status dan zona waktu yang diberikan Laravel. Pengguna bisa mengubah nama dan zona waktu melalui kontrak `PATCH /api/v1/me`, membuka pengaturan, dan mengonfirmasi logout. Validasi server yang gagal mempertahankan draf. Menghapus akun tetap memakai alur autentikasi ulang yang terpisah.
 
 Flutter analyze dan delapan tes profil serta akses identitas lulus, termasuk konfirmasi logout. APK local API 26 memprovisi akun sintetis, menolak zona waktu yang tidak valid, mempertahankan nama yang dimasukkan, dan menyimpan nama serta zona waktu setelah diperbaiki. `GET /api/v1/me` mengonfirmasi hasil di cakar_test. Screenshot dan bukti dicatat pada [issue profil](https://github.com/ingGhost/cakar-mobile/issues/54). Bukti APK batch ini mencakup edit profil. Snapshot kontrak 1.0.12 menyediakan kunci paket opsional. APK API 26 menampilkan Free dari backend, mempertahankan sesi saat logout dibatalkan, lalu menunjukkan login setelah logout yang dikonfirmasi dan restart. SHA-256 APK QA `180098bf77907183910ccbd79d00a88dd43f654cafde7aea215dad79d235285b`.
+
+### Izin notifikasi M-84
+
+Saat Android memblokir notifikasi, Pengingat membuka halaman pengaturan notifikasi untuk flavor aplikasi yang sedang digunakan. Kembali ke aplikasi memeriksa ulang izin. Preferensi tersimpan tetap tersedia dan kegagalan membuka pengaturan mempunyai pesan yang dapat ditindaklanjuti.
+
+Flutter analyze serta tiga tes widget dan penjadwalan lulus. APK local API 26 meluluskan pengaturan izin dimatikan, CTA membuka pengaturan Android, izin diaktifkan, dan status diperbarui saat kembali. API memastikan preferensi pengingat sintetis tetap tersimpan. Nilai awal preferensi dipulihkan setelah uji. SHA-256 APK QA `29aa89cd8875d549673e7049d46c78eacd4d8198ad225dd8bb768cf7a818d936`. [Bukti visual](https://github.com/ingGhost/cakar-mobile/issues/54).
