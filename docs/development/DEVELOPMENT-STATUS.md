@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · Pengaturan pengingat.** Flutter analyze bersih dan tiga tes widget pengingat lulus. Setelah preferensi diterima server, kegagalan izin Android memunculkan tindakan untuk membuka pengaturan perangkat. Kesalahan memuat preferensi dapat dicoba ulang. Label H−1 menggunakan bentuk tunggal dalam bahasa Inggris. Bukti jadwal Android mengikuti ingGhost/cakar-backend#58.
+
 **B09 · Pembayaran tagihan dan transaksi.** [Bukti fungsional](B09-LOCAL-QA.md#transaksi-dan-tagihan) mencakup transaksi manual, koreksi, filter, cicilan, penautan dan pembatalan melalui APK local. Matriks kedua repo kini selaras untuk 90 ID. Tercatat 37 PASS, 52 PARTIAL dan 1 DEFERRED. QA lintas layar dan persetujuan rilis tetap terbuka.
 
 **30 Desember 2026 · M-20 dan M-21.** Setelah pembatalan manual dari Android API 26, saldo pulih tetapi snackbar menyatakan transaksi disimpan. Konfirmasi kini menyatakan pembatalan dalam bahasa Indonesia dan Inggris. Pesan kegagalan menyebut riwayat transaksi dan dapat dicoba lagi. Flutter analyze dan 12 tes transaksi lulus, termasuk pemulihan daftar setelah kegagalan halaman awal dan berikutnya tanpa duplikasi.

@@ -347,6 +347,8 @@
   "reminderDueToday": "Hari jatuh tempo",
   "reminderHideAmount": "Sembunyikan nominal notifikasi",
   "reminderOpenSettings": "Buka pengaturan notifikasi",
+  "reminderLoadFailed": "Pengaturan pengingat gagal dimuat.",
+  "reminderPermissionFailed": "Izin notifikasi Android tidak dapat diperiksa. Periksa pengaturan perangkat.",
   "reminderSettingsFailed": "Pengaturan notifikasi tidak dapat dibuka.",
   "reminderPermissionDenied": "Notifikasi Android dinonaktifkan. Izinkan notifikasi CAKAR di pengaturan perangkat.",
   "reminderCaveat": "Waktu pengiriman bersifat perkiraan. Saat offline, pengingat dapat mengikuti sinkronisasi terakhir.",
