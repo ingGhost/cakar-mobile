@@ -223,14 +223,21 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                         final item = data.items[index - 1];
                         return Card(
                           child: ListTile(
-                            leading: Icon(
-                              CakarIcons.resolve(
-                                item.status == 'paid'
-                                    ? 'circle-check'
-                                    : item.overdue
-                                    ? 'clock'
-                                    : 'calendar-check',
-                              ),
+                            leading: Checkbox(
+                              semanticLabel:
+                                  '${item.status == 'paid' ? s.debtSettled : s.billPay} · ${item.name} · ${item.period}',
+                              tristate: true,
+                              value: item.status == 'partial'
+                                  ? null
+                                  : item.status == 'paid',
+                              onChanged: item.status == 'paid'
+                                  ? null
+                                  : (_) => Navigator.push<void>(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => BillPaymentForm(item),
+                                      ),
+                                    ),
                             ),
                             title: Text(
                               '${item.name}${item.count == null ? '' : ' · ${item.position}/${item.count}'}',
@@ -314,9 +321,10 @@ class BillDetail extends ConsumerWidget {
                     billAmount(context, s, row),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  Text(
-                    '${s.billEstimate} ${row.estimate == null ? s.billUnknown : BalanceVisibility.amount(context, row.estimate!)}',
-                  ),
+                  if (row.target != null)
+                    Text(
+                      '${s.billEstimate} ${row.estimate == null ? s.billUnknown : BalanceVisibility.amount(context, row.estimate!)}',
+                    ),
                   Text(
                     '${s.billTarget} ${row.target == null ? s.billUnknown : BalanceVisibility.amount(context, row.target!)}',
                   ),
