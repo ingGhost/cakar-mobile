@@ -27,6 +27,8 @@
   "signOut": "Keluar",
   "verifyInstructions": "Buka tautan verifikasi di email, lalu periksa kembali.",
   "verifyRefresh": "Periksa verifikasi",
+  "verifyWait": "Kirim ulang dalam {seconds} detik",
+  "@verifyWait": {"placeholders": {"seconds": {"type": "int"}}},
   "verifyResend": "Kirim ulang email",
   "resetSent": "Jika akun terdaftar, tautan pemulihan akan dikirim.",
   "maintenance": "Layanan sedang dalam pemeliharaan.",

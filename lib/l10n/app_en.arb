@@ -27,6 +27,8 @@
   "signOut": "Sign out",
   "verifyInstructions": "Open the verification link in your email, then check again.",
   "verifyRefresh": "Check verification",
+  "verifyWait": "Resend in {seconds}s",
+  "@verifyWait": {"placeholders": {"seconds": {"type": "int"}}},
   "verifyResend": "Resend email",
   "resetSent": "If the account exists, a reset link will be sent.",
   "maintenance": "The service is under maintenance.",
