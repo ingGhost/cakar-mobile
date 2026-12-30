@@ -1,4 +1,8 @@
+import 'package:cakar/app/navigation/home_shell.dart';
 import 'package:cakar/core/network/private_api.dart';
+import 'package:cakar/features/announcements/announcement_panel.dart';
+import 'package:cakar/features/identity/data/app_access.dart';
+import 'package:cakar/features/identity/presentation/identity_view_model.dart';
 import 'package:cakar/features/reports/data/dashboard_repository.dart';
 import 'package:cakar/features/reports/presentation/dashboard_panel.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
@@ -37,7 +41,56 @@ class _Reports extends DashboardRepository {
   }
 }
 
+class _SignedInWithOptionalUpdate extends IdentityViewModel {
+  @override
+  Future<IdentityView> build() async => (
+    stage: IdentityStage.profile,
+    registrationAllowed: false,
+    email: 'fixture@example.invalid',
+    signedIn: true,
+    access: AppAccessConfig.fromJson({
+      'maintenance': false,
+      'allow_registration': true,
+      'min_supported_build': androidBuild,
+      'latest_build': androidBuild + 1,
+      'message': 'A newer build is available',
+    }),
+  );
+}
+
 void main() {
+  testWidgets('A restored session can dismiss an optional update', (
+    tester,
+  ) async {
+    final repo = _Reports()..fail = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dashboardRepositoryProvider.overrideWith((ref) async => repo),
+          announcementsProvider.overrideWith((ref) async => []),
+          identityViewModelProvider.overrideWith(
+            _SignedInWithOptionalUpdate.new,
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: HomePage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('A newer build is available'), findsOneWidget);
+    expect(find.text('Rp 7,500,000'), findsOneWidget);
+
+    final strings = AppLocalizations.of(tester.element(find.byType(HomePage)))!;
+    await tester.tap(find.widgetWithText(TextButton, strings.updateLater));
+    await tester.pumpAndSettle();
+    expect(find.text('A newer build is available'), findsNothing);
+    expect(find.text('Rp 7,500,000'), findsOneWidget);
+  });
+
   testWidgets(
     'Dashboard retries and labels negative estimates and unknown debt',
     (tester) async {

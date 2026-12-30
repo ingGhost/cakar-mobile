@@ -5,7 +5,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../design_system/bootstrap_status.dart';
 
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,9 +13,9 @@ import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../data/app_access.dart';
 import 'account_profile_panel.dart';
 import 'identity_view_model.dart';
+import 'optional_update_notice.dart';
 
 enum _Mode { signIn, register, reset }
 
@@ -36,7 +35,6 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
   var _mode = _Mode.signIn;
   var _resetBusy = false;
   var _showPassword = false;
-  int? _dismissedBuild;
   Timer? _configRefresh;
   late final AppLifecycleListener _lifecycle;
 
@@ -243,11 +241,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                         ),
                       ],
                       data: (view) => [
-                        if (view.access.accessFor(androidBuild) ==
-                                AppAccess.available &&
-                            view.access.latestBuild > androidBuild &&
-                            _dismissedBuild != view.access.latestBuild)
-                          _optionalUpdate(strings, view.access),
+                        const OptionalUpdateNotice(),
                         ...switch (view.stage) {
                           IdentityStage.login => [
                             _loginForm(
@@ -317,7 +311,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                             ),
                             if (view.stage == IdentityStage.updateRequired)
                               if (view.access.updateUrl case final Uri url)
-                                _updateLink(strings, url),
+                                UpdateLink(url: url),
                             FilledButton(
                               onPressed: _refresh,
                               child: Text(strings.retryIdentity),
@@ -340,34 +334,6 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
       ),
     );
   }
-
-  Widget _optionalUpdate(AppLocalizations strings, AppAccessConfig access) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CakarIcon('download', label: strings.optionalUpdate),
-          Text(access.updateMessage ?? strings.optionalUpdate),
-          if (access.updateUrl case final Uri url) _updateLink(strings, url),
-          TextButton(
-            onPressed: () =>
-                setState(() => _dismissedBuild = access.latestBuild),
-            child: Text(strings.updateLater),
-          ),
-          const Divider(),
-        ],
-      );
-
-  Widget _updateLink(AppLocalizations strings, Uri url) => TextButton.icon(
-    icon: Icon(CakarIcons.resolve('link')),
-    label: Text(strings.copyUpdateLink),
-    onPressed: () async {
-      await Clipboard.setData(ClipboardData(text: url.toString()));
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings.updateLinkCopied)));
-      }
-    },
-  );
 
   String _errorMessage(Object error, AppLocalizations strings) {
     if (error is TimeoutException ||
