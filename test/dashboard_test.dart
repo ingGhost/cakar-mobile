@@ -1,5 +1,7 @@
 import 'package:cakar/app/navigation/home_shell.dart';
 import 'package:cakar/core/network/private_api.dart';
+import 'package:cakar/design_system/balance_visibility.dart';
+import 'package:cakar/design_system/cakar_theme.dart';
 import 'package:cakar/features/announcements/announcement_panel.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
@@ -60,6 +62,55 @@ class _SignedInWithOptionalUpdate extends IdentityViewModel {
 }
 
 void main() {
+  testWidgets(
+    'Dashboard hides loaded amounts visually and from semantics without refetching',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 3000);
+      addTearDown(tester.view.reset);
+      final repo = _Reports()..fail = false;
+      final hide = ValueNotifier(false);
+      addTearDown(hide.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dashboardRepositoryProvider.overrideWith((ref) async => repo),
+          ],
+          child: MaterialApp(
+            theme: CakarTheme.dark,
+            locale: const Locale('id'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: ValueListenableBuilder(
+              valueListenable: hide,
+              builder: (context, hidden, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(1.5)),
+                child: BalanceVisibility(hidden: hidden, child: child!),
+              ),
+              child: const Scaffold(body: DashboardPanel()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Rp 7.500.000'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'7\.500\.000')), findsWidgets);
+      hide.value = true;
+      await tester.pumpAndSettle();
+      final money = RegExp(
+        r'Rp|7\.?500\.?000|500\.?000|8\.?000\.?000|100\.?000|6\.?000\.?000',
+      );
+      expect(find.textContaining(money), findsNothing);
+      expect(find.bySemanticsLabel(money), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Disembunyikan')), findsWidgets);
+      hide.value = false;
+      await tester.pumpAndSettle();
+      expect(find.text('Rp 7.500.000'), findsOneWidget);
+      expect(repo.months, [null]);
+    },
+  );
+
   testWidgets('A restored session can dismiss an optional update', (
     tester,
   ) async {
