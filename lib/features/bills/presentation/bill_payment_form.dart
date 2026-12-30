@@ -55,15 +55,23 @@ Future<bool> showBillReview(
         builder: (c) => AlertDialog(
           title: Text(title),
           scrollable: true,
+          contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           content: details,
+          actionsOverflowButtonSpacing: 8,
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
               child: Text(s.cancelDeletion),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(padding: const EdgeInsets.all(12)),
               onPressed: () => Navigator.pop(c, true),
-              child: Text(s.trxConfirm),
+              child: Text(s.trxConfirm, textAlign: TextAlign.center),
             ),
           ],
         ),

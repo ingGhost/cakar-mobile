@@ -6,6 +6,7 @@ import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_content_state.dart';
+import '../../../design_system/cakar_status_pill.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../bills/presentation/bill_screen.dart';
@@ -13,6 +14,7 @@ import '../../bills/presentation/bill_view_model.dart';
 import '../../settings/presentation/appearance_view_model.dart';
 import '../../transactions/presentation/transaction_form.dart';
 import '../../wallets/presentation/wallet_view_model.dart';
+import '../data/dashboard_repository.dart';
 import 'dashboard_view_model.dart';
 import 'obligation_breakdown.dart';
 
@@ -56,7 +58,10 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
             ),
           ),
           IconButton(
-            tooltip: s.retryIdentity,
+            tooltip: result.hasError
+                ? s.retryIdentity
+                : MaterialLocalizations.of(context)
+                      .refreshIndicatorSemanticLabel,
             icon: Icon(CakarIcons.resolve('refresh-cw')),
             onPressed: result.isLoading ? null : () => ref.invalidate(provider),
           ),
@@ -99,30 +104,34 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
             income: row.income,
             expense: row.expense,
           ),
-          _DashboardSection(s.reportAvailable, [
-            Text(
-              '${row.currentMonth} · ${BalanceVisibility.amount(context, row.available)}',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            ObligationBreakdown(row),
-          ]),
+          _AvailableBalanceCard(
+            row: row,
+            onOpenReports: GoRouter.maybeOf(context) == null
+                ? null
+                : () async {
+                    await GoRouter.of(context)
+                        .push('/reports?month=${row.month}');
+                    if (mounted) ref.invalidate(dashboardProvider);
+                  },
+          ),
           if (GoRouter.maybeOf(context) case final router?)
-            Wrap(
+            Row(
               spacing: 8,
-              runSpacing: 8,
               children: [
                 for (final (icon, label, location) in [
                   ('wallet', s.walletsTitle, '/wallets'),
                   ('hand-coins', s.debtTitle, '/debts'),
                   ('chart-pie', s.reportsTitle, '/reports?month=${row.month}'),
                 ])
-                  OutlinedButton.icon(
-                    icon: Icon(CakarIcons.resolve(icon)),
-                    onPressed: () async {
-                      await router.push(location);
-                      if (mounted) ref.invalidate(dashboardProvider);
-                    },
-                    label: Text(label),
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: icon,
+                      label: label,
+                      onTap: () async {
+                        await router.push(location);
+                        if (mounted) ref.invalidate(dashboardProvider);
+                      },
+                    ),
                   ),
               ],
             ),
@@ -131,8 +140,54 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
             _BillPreview(row.currentMonth),
           ],
           _DashboardSection(s.debtTitle, [
-            _Amount(s.debtPayable, row.payable),
-            _Amount(s.debtReceivable, row.receivable),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16,
+              children: [
+                for (final (label, amount) in [
+                  (s.debtPayable, row.payable),
+                  (s.debtReceivable, row.receivable),
+                ])
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          label,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                        Text(
+                          BalanceVisibility.amount(context, amount),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            if (GoRouter.maybeOf(context) case final router?)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    await router.push('/debts');
+                    if (mounted) ref.invalidate(dashboardProvider);
+                  },
+                  icon: Icon(CakarIcons.resolve('arrow-up-right'), size: 16),
+                  label: Text(s.debtTitle),
+                ),
+              ),
           ]),
           _DashboardSection(s.reportRecent, [
             if (row.recent.isEmpty) Text(s.trxEmpty),
@@ -189,16 +244,24 @@ class _WalletPreview extends ConsumerWidget {
             ],
             data: (page) => [
               if (page.wallets.isEmpty) Text(s.walletEmpty),
-              for (final wallet in page.wallets.take(2))
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(CakarIcons.resolve('wallet')),
-                  title: Text(wallet.name),
-                  subtitle: Text(
-                    BalanceVisibility.amount(context, wallet.balance),
-                  ),
-                  trailing: Icon(CakarIcons.resolve('arrow-up-right')),
-                  onTap: () => context.push('/wallets?open=${wallet.id}'),
+              if (page.wallets.isNotEmpty)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 10,
+                  children: [
+                    for (final wallet in page.wallets.take(2))
+                      Expanded(
+                        child: _WalletMiniCard(
+                          name: wallet.name,
+                          balance: BalanceVisibility.amount(
+                            context,
+                            wallet.balance,
+                          ),
+                          onTap: () =>
+                              context.push('/wallets?open=${wallet.id}'),
+                        ),
+                      ),
+                  ],
                 ),
             ],
           ),
@@ -236,21 +299,60 @@ class _BillPreview extends ConsumerWidget {
                 child: Text(s.retryIdentity),
               ),
             ],
-            data: (page) => [
-              _Amount(s.billLeft, page.remaining),
-              if (page.unknown > 0) Text('${s.billUnknown} ${page.unknown}'),
-              if (page.items.isEmpty) Text(s.billEmpty),
-              for (final item in page.items.take(2))
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(CakarIcons.resolve('calendar-check')),
-                  title: Text(item.name),
-                  subtitle: Text(
-                    '${billStatus(s, item)} · ${billAmount(context, s, item)}',
+            data: (page) {
+              final known = page.items.where((i) => i.target != null).toList();
+              final paidCount = known.where((i) => i.status == 'paid').length;
+              final progress = known.isEmpty ? 0.0 : paidCount / known.length;
+              return [
+                // Never infer a monthly completion ratio from a partial page.
+                if (!page.more &&
+                    known.isNotEmpty &&
+                    known.length == page.items.length) ...[
+                  Row(
+                    children: [
+                      Expanded(child: _Amount(s.billLeft, page.remaining)),
+                      CakarStatusPill(
+                        '${s.billPaid} $paidCount/${known.length}',
+                        tone: paidCount == known.length
+                            ? CakarStatusTone.positive
+                            : CakarStatusTone.warning,
+                      ),
+                    ],
                   ),
-                  onTap: () => context.push('/reminder/bill/${item.id}'),
-                ),
-            ],
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      semanticsLabel: s.billPaid,
+                      minHeight: 6,
+                    ),
+                  ),
+                ] else
+                  _Amount(s.billLeft, page.remaining),
+                if (page.unknown > 0)
+                  Text(
+                    '${s.billUnknown} ${page.unknown}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                if (page.items.isEmpty) Text(s.billEmpty),
+                for (final item in page.items.take(2))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(CakarIcons.resolve('calendar-check')),
+                    title: Text(item.name),
+                    subtitle: Text(
+                      '${billStatus(s, item)} · ${billAmount(context, s, item)}',
+                    ),
+                    trailing: Icon(
+                      CakarIcons.resolve('arrow-up-right'),
+                      size: 16,
+                    ),
+                    onTap: () => context.push('/reminder/bill/${item.id}'),
+                  ),
+              ];
+            },
           ),
       TextButton(
         onPressed: () => context.go('/bills'),
@@ -331,26 +433,52 @@ class _BalanceHero extends ConsumerWidget {
               ),
               Text('$asOf · ${s.reportArchivedIncluded}'),
               const Divider(color: Color(0xFF3A4C48)),
-              Wrap(
-                spacing: 24,
-                runSpacing: 8,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 16,
                 children: [
-                  for (final (label, amount, color) in [
-                    (s.catalogIncome, income, const Color(0xFF75E2B0)),
-                    (s.catalogExpense, expense, const Color(0xFFFFB1B2)),
+                  for (final (icon, label, amount, color) in [
+                    (
+                      'arrow-up-right',
+                      s.catalogIncome,
+                      income,
+                      const Color(0xFF75E2B0),
+                    ),
+                    (
+                      'arrow-down-left',
+                      s.catalogExpense,
+                      expense,
+                      const Color(0xFFFFB1B2),
+                    ),
                   ])
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label),
-                        Text(
-                          BalanceVisibility.amount(context, amount),
-                          style: TextStyle(
-                            color: color,
-                            fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          Row(
+                            spacing: 4,
+                            children: [
+                              Icon(
+                                CakarIcons.resolve(icon),
+                                size: 14,
+                                color: color,
+                              ),
+                              Flexible(child: Text(label)),
+                            ],
                           ),
-                        ),
-                      ],
+                          Text(
+                            BalanceVisibility.amount(context, amount),
+                            style: TextStyle(
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),
@@ -369,6 +497,203 @@ class _Amount extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Text('$label · ${BalanceVisibility.amount(context, amount)}');
+}
+
+class _AvailableBalanceCard extends StatelessWidget {
+  const _AvailableBalanceCard({required this.row, this.onOpenReports});
+
+  final Dashboard row;
+  final VoidCallback? onOpenReports;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        border: Border.all(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          s.reportAvailable,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      Text(
+                        row.currentMonth,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        BalanceVisibility.amount(context, row.available),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (onOpenReports != null)
+                  IconButton.outlined(
+                    tooltip: s.reportsTitle,
+                    onPressed: onOpenReports,
+                    icon: Icon(CakarIcons.resolve('chart-pie')),
+                  ),
+              ],
+            ),
+            const Divider(),
+            ObligationBreakdown(row),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShortcutTile extends StatelessWidget {
+  const _ShortcutTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String icon, label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 68),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 6,
+              children: [
+                Icon(
+                  CakarIcons.resolve(icon),
+                  size: 20,
+                  color: scheme.secondary,
+                ),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WalletMiniCard extends StatelessWidget {
+  const _WalletMiniCard({
+    required this.name,
+    required this.balance,
+    required this.onTap,
+  });
+
+  final String name, balance;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                    child: Icon(
+                      CakarIcons.resolve('wallet'),
+                      size: 16,
+                      color: scheme.secondary,
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    CakarIcons.resolve('arrow-up-right'),
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                balance,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _DashboardSection extends StatelessWidget {
