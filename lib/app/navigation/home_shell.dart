@@ -166,7 +166,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               ),
               QuickAction.payable => const DebtForm('payable'),
               QuickAction.receivable => const DebtForm('receivable'),
-              QuickAction.bill => BillForm(month: businessToday()),
+              QuickAction.bill => BillForm(month: businessToday(ref)),
               QuickAction.transfer => throw StateError(
                 'Transfer cannot use this form route.',
               ),

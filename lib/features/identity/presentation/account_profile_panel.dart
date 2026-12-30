@@ -9,6 +9,7 @@ import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_status_pill.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/account_profile.dart';
+import 'identity_view_model.dart';
 
 class AccountProfilePanel extends ConsumerWidget {
   const AccountProfilePanel({required this.email, super.key});
@@ -120,6 +121,9 @@ class _EditProfileState extends ConsumerState<_EditProfile> {
       await AccountProfile.save(api, name.text.trim(), timezone.text.trim());
       if (!mounted) return;
       ref.invalidate(accountProfileProvider);
+      if (widget.profile.timezone != timezone.text.trim()) {
+        ref.invalidate(identityViewModelProvider);
+      }
       Navigator.pop(context);
     } on DioException catch (failure) {
       if (!mounted) return;

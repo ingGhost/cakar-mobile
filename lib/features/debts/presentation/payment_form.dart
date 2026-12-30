@@ -31,7 +31,7 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
   late final fee = TextEditingController(text: widget.prior?.fee);
   late final note = TextEditingController(text: widget.prior?.note);
   late DateTime date =
-      DateTime.tryParse(widget.prior?.date ?? '') ?? businessToday();
+      DateTime.tryParse(widget.prior?.date ?? '') ?? businessToday(ref);
   late String? wallet = widget.prior?.wallet;
   String? walletName, error;
   bool busy = false;
@@ -249,7 +249,7 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                       final result = await showDatePicker(
                         context: context,
                         firstDate: DateTime.parse(widget.loan.date),
-                        lastDate: businessToday(),
+                        lastDate: businessToday(ref),
                         initialDate: date,
                       );
                       if (mounted && result != null) {

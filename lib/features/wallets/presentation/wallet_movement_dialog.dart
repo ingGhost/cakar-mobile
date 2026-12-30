@@ -88,7 +88,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
   late final _date = TextEditingController(
     text:
         widget.original?['effective_date'] as String? ??
-        DateTime.now().toIso8601String().substring(0, 10),
+        businessToday(ref).toIso8601String().substring(0, 10),
   );
   final _reason = TextEditingController();
   String? _confirmation;

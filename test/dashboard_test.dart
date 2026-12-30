@@ -48,6 +48,7 @@ class _SignedInWithOptionalUpdate extends IdentityViewModel {
     registrationAllowed: false,
     email: 'fixture@example.invalid',
     signedIn: true,
+    timezone: 'Asia/Jakarta',
     access: AppAccessConfig.fromJson({
       'maintenance': false,
       'allow_registration': true,

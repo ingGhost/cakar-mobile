@@ -34,7 +34,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
     final date = await showDatePicker(
       context: context,
       initialDate: month == null
-          ? businessToday()
+          ? businessToday(ref)
           : DateTime.parse('$month-01'),
       firstDate: DateTime(1),
       lastDate: DateTime(9999, 12, 31),

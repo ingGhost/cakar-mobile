@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../data/app_access.dart';
 import '../data/identity_repository.dart';
@@ -21,9 +23,21 @@ typedef IdentityView = ({
   IdentityStage stage,
   bool registrationAllowed,
   String? email,
+  String? timezone,
   bool signedIn,
   AppAccessConfig access,
 });
+
+DateTime businessDateAt(DateTime instant, String timezone) {
+  if (!tz.timeZoneDatabase.isInitialized) tz.initializeTimeZones();
+  final local = tz.TZDateTime.from(instant, tz.getLocation(timezone));
+  return DateTime(local.year, local.month, local.day);
+}
+
+DateTime businessToday(WidgetRef ref) {
+  final profile = ref.read(identityViewModelProvider).value;
+  return businessDateAt(DateTime.now(), profile?.timezone ?? 'Asia/Jakarta');
+}
 
 final identityViewModelProvider =
     AsyncNotifierProvider<IdentityViewModel, IdentityView>(
@@ -111,6 +125,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
         stage: IdentityStage.login,
         registrationAllowed: access.registrationAllowed,
         email: null,
+        timezone: null,
         signedIn: false,
         access: access,
       );
@@ -120,6 +135,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
         stage: IdentityStage.verify,
         registrationAllowed: false,
         email: null,
+        timezone: null,
         signedIn: true,
         access: access,
       );
@@ -136,6 +152,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
             : IdentityStage.profile,
         registrationAllowed: false,
         email: profile.email,
+        timezone: profile.timezone,
         signedIn: true,
         access: access,
       );
@@ -187,6 +204,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
       stage: stage,
       registrationAllowed: false,
       email: null,
+      timezone: null,
       signedIn: signedIn,
       access: access,
     );
@@ -232,6 +250,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
       stage: IdentityStage.profile,
       registrationAllowed: false,
       email: current.email,
+      timezone: current.timezone,
       signedIn: true,
       access: current.access,
     ));

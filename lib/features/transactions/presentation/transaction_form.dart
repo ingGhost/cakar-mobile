@@ -17,11 +17,6 @@ import '../data/transaction_repository.dart';
 import 'transaction_view_model.dart';
 import 'receipt_editor.dart';
 
-DateTime businessToday() {
-  final clock = DateTime.now().toUtc().add(const Duration(hours: 7));
-  return DateTime(clock.year, clock.month, clock.day);
-}
-
 String dayKey(DateTime date) => date.toIso8601String().substring(0, 10);
 
 Future<CatalogItem?> pickCatalog(BuildContext context, CatalogKind kind) =>
@@ -119,7 +114,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
       ? CatalogKind.income
       : CatalogKind.expense;
   late DateTime day = widget.prior == null
-      ? businessToday()
+      ? businessToday(ref)
       : DateTime.parse(widget.prior!.day);
   late String? wallet = widget.prior?.wallet,
       walletName = widget.prior?.walletName;
@@ -381,7 +376,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                         context: context,
                         initialDate: day,
                         firstDate: DateTime(1),
-                        lastDate: businessToday(),
+                        lastDate: businessToday(ref),
                       );
                       if (next != null && mounted) setState(() => day = next);
                     },
