@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · REP-01–05.** [Rekonsiliasi laporan](B09-LOCAL-QA.md#laporan-dan-rekonsiliasi) lulus secara fungsional. APK local c116a84 terpasang dan dibuka pada API 26 dengan akun sintetis. Matriks saat checkpoint ini memuat 49 PASS, 40 PARTIAL dan 1 DEFERRED.
+
 **B09 · REP-02.** M-70 kini menyajikan kewajiban bulan kini dan tunggakan terpisah lewat komponen yang juga dipakai di Beranda. Rincian memperhitungkan privasi dan membedakan estimasi serta nominal yang belum pasti. Empat tes terarah lulus dan analisis bersih. [Bukti periode, kategori dan tren sebelum penambahan rincian](https://github.com/ingGhost/cakar-mobile/issues/53#issuecomment-8218026617).
 
 **B09 · Rekonsiliasi M-73.** Baris pendapatan bersih tidak lagi hilang diam-diam jika endpoint ringkasan gagal. Bulan mengikuti respons rekonsiliasi, nilai salah periode ditolak dan tombol coba lagi hanya memuat ringkasan. Delapan tes laporan lulus dan flutter analyze modul bersih. Fixture November serta Desember 2026 di cakar_test cocok antara tren, dashboard dan rekonsiliasi dengan selisih Rp0. [Preferensi dan penyembunyian nominal di API 26](https://github.com/ingGhost/cakar-mobile/issues/54#issuecomment-8217972925) direkam sebelum perbaikan baris ini.
