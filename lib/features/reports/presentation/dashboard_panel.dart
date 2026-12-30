@@ -14,6 +14,7 @@ import '../../settings/presentation/appearance_view_model.dart';
 import '../../transactions/presentation/transaction_form.dart';
 import '../../wallets/presentation/wallet_view_model.dart';
 import 'dashboard_view_model.dart';
+import 'obligation_breakdown.dart';
 
 class DashboardPanel extends ConsumerStatefulWidget {
   const DashboardPanel({this.header, super.key});
@@ -103,12 +104,7 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
               '${row.currentMonth} · ${BalanceVisibility.amount(context, row.available)}',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            _Amount(s.billLeft, row.obligations),
-            if (row.estimated > 0) Text('${s.billEstimate} ${row.estimated}'),
-            if (row.unknown > 0) Text('${s.billUnknown} ${row.unknown}'),
-            _Amount(s.billArrears, row.arrears),
-            if (row.arrearsUnknown > 0)
-              Text('${s.reportArrearsUnknown} ${row.arrearsUnknown}'),
+            ObligationBreakdown(row),
           ]),
           if (GoRouter.maybeOf(context) case final router?)
             Wrap(
