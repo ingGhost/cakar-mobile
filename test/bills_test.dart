@@ -256,6 +256,24 @@ void main() {
       expect(part['revision'], 1);
     },
   );
+  testWidgets('A schedule opens only its own periods and history at 320 dp', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repo = _Bills();
+    await _launch(tester, repo);
+    await tester.tap(find.byTooltip('Manage schedules'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recurring · Active'), findsOneWidget);
+    expect(find.text('Instalments · Active'), findsOneWidget);
+    await tester.tap(find.text('View periods and history').first);
+    await tester.pumpAndSettle();
+    expect(repo.queries.last.template, 'recurring');
+    expect(repo.queries.last.month, isNull);
+    expect(repo.action, isNull);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('Pausing is explicit and explains the history boundary', (
     tester,
   ) async {

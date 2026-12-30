@@ -1,5 +1,9 @@
 # B09 — Verifikasi QA lokal dan origin HTTPS
 
+## Kelola jadwal
+
+APK debug local SHA-256 `50daf88d8b53cffe6a097cbb4ec4b089d911b413392029c57c6828ea1425ecfe`. APK local API 26 dengan data sintetis cakar_test. Jeda dan lanjut melalui konfirmasi. Edit nama QA Monthly menjadi QA Future serta estimasi Rp321 menjadi Rp456 berlaku pada Januari 2027. Tunggakan Desember 2026 tetap QA Monthly Rp321. Setelah jadwal diakhiri, hanya tunggakan lama yang masih tampil. API mengonfirmasi status ended, revisi 5 dan satu periode. Bukti ini khusus M-64, tidak mencakup TalkBack atau seluruh kombinasi alokasi. Terkait #40.
+
 ## Dompet dan hak akses
 
 - WAL-03/04 · APK local API 26, SHA-256 `8d1236c41df8284c9788368fb2b00d79efd156df60baab165906adc11bd71703`. Catat → Transfer pada akun sintetis di cakar_test. Rp123 dan biaya Rp7 mendebit asal Rp130. Beranda langsung menunjukkan Rp8.758 dan pengeluaran Rp7, sebelumnya total tetap Rp8.765. API mengonfirmasi Rp8.635 dan Rp123. Pembatalan dari riwayat menghasilkan reversal Rp130 dan saldo Rp8.765 dan Rp0. Selisih rekonsiliasi Desember 2026 nol pada kedua tahap. [Koreksi dan adjustment API 37](https://github.com/ingGhost/cakar-mobile/issues/39#issuecomment-8197067207).

@@ -262,6 +262,7 @@
   "billConfirm": "Konfirmasi pembayaran",
   "billTooMuch": "Pembayaran melebihi sisa tagihan.",
   "billUnavailable": "Transaksi tidak cocok atau sudah dialokasikan.",
+  "billViewPeriods": "Lihat periode dan riwayat",
   "billManage": "Kelola jadwal",
   "billActive": "Aktif",
   "billEnded": "Berakhir",
