@@ -12,11 +12,13 @@ void main() {
   final pending = <String, String>{};
   final sent = <String>[];
   int? responseStatus;
+  Map<String, Object?>? problem;
 
   setUp(() {
     pending.clear();
     sent.clear();
     responseStatus = null;
+    problem = null;
     messenger.setMockMethodCallHandler(channel, (call) async {
       final arguments = Map<String, String>.from(call.arguments as Map);
       final intent = arguments['intent']!;
@@ -53,7 +55,11 @@ void main() {
                     : DioExceptionType.badResponse,
                 response: status == null
                     ? null
-                    : Response(requestOptions: request, statusCode: status),
+                    : Response(
+                        requestOptions: request,
+                        statusCode: status,
+                        data: problem,
+                      ),
               ),
             );
           } else {
@@ -138,4 +144,74 @@ void main() {
       expect(pending, isEmpty);
     },
   );
+
+  test(
+    'a 422 preview retains the key bound to the confirmation token',
+    () async {
+      final api = start();
+      responseStatus = 422;
+      problem = {'confirmation_token': 'proof'};
+      const data = {'principal': '7000'};
+      const path = '/api/v1/debts/loan/payments';
+      await expectLater(
+        api.mutate('POST', path, data, 'preview', null),
+        throwsA(isA<DioException>()),
+      );
+      expect(pending, isEmpty);
+      responseStatus = null;
+      await expectLater(
+        api.mutate('POST', path, data, 'new', 'proof'),
+        throwsA(isA<DioException>()),
+      );
+      responseStatus = 200;
+      await start().mutate('POST', path, data, 'after-restart', null);
+      expect(sent, ['preview', 'preview', 'preview']);
+      expect(pending, isEmpty);
+    },
+  );
+
+  test('financial mutations survive interrupted responses without sharing keys across routes', () async {
+    const routes = [
+      'wallets',
+      'transfers',
+      'adjustments',
+      'debts',
+      'debts/id/payments',
+      'bill-templates/id/early-payoff',
+      'bill-occurrences/id/link',
+      'bill-payments/id/cancel',
+    ];
+    for (final route in routes) {
+      await expectLater(
+        start().mutate(
+          'POST',
+          '/api/v1/$route',
+          {
+            'allocations': [
+              {'revision': 1, 'amount': '500'},
+            ],
+          },
+          route,
+          null,
+        ),
+        throwsA(isA<DioException>()),
+      );
+    }
+    responseStatus = 200;
+    for (final route in routes) {
+      await start().mutate(
+        'POST',
+        '/api/v1/$route',
+        {
+          'allocations': [
+            {'amount': '500', 'revision': 1},
+          ],
+        },
+        'new',
+        null,
+      );
+    }
+    expect(sent, [...routes, ...routes]);
+    expect(pending, isEmpty);
+  });
 }

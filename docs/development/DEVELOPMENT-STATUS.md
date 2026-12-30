@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09-001 · Konfirmasi saldo dan retry.** Aplikasi memakai UUID yang sama saat pengguna menyetujui peringatan saldo. Setelah respons ambigu, penyimpanan Android yang terikat ke akun dan origin kini mencakup dompet, transfer, adjustment, pinjaman, pembayaran dan tagihan. Penyimpanan berisi UUID terenkripsi. Batas input indeks mendukung 180 alokasi. Flutter analyze dan kompilasi Kotlin lulus. Sebanyak 21 tes Flutter dan 2 tes PostgreSQL dengan 19 assertion lulus. Interupsi proses pada perangkat untuk rute tambahan berstatus QA Pending. [Kartu B09-001](https://github.com/ingGhost/cakar-backend/issues/62).
+
 **M-02 · Pembaruan opsional saat sesi dipulihkan.** Pesan yang sebelumnya tersedia di layar identitas juga tampil pada dashboard setelah cold start dengan sesi aktif. Tombol Later menyembunyikan pesan untuk build yang sama selama proses aplikasi berjalan. Kebijakan minimum dan maintenance tetap diputuskan server. Flutter analyze bersih dan 8 tes widget terkait lulus. APK local API 37 memulihkan sesi dan menampilkan pesan dari revisi 694. Dialog dapat dilewati dan dashboard tetap dapat digunakan. Baseline uji dipulihkan ke revisi 695. Verifikasi perangkat untuk pembaruan wajib melalui kanal distribusi yang disetujui masih terbuka. [Kartu M-02](https://github.com/ingGhost/cakar-mobile/issues/50).
 
 
