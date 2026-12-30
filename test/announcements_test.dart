@@ -43,4 +43,57 @@ void main() {
       expect(find.text('Expired'), findsNothing);
     },
   );
+
+  testWidgets('expiry updates the open detail and the dashboard together', (
+    tester,
+  ) async {
+    final start = DateTime(2026, 12, 30, 9);
+    var now = start;
+    final end = start.add(const Duration(minutes: 2));
+    var reads = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          announcementClockProvider.overrideWithValue(() => now),
+          announcementsProvider.overrideWith((_) async {
+            reads++;
+            return [
+              Announcement.fromJson({
+                'title': 'Limited',
+                'body': 'Temporary',
+                'starts_at': start.toIso8601String(),
+                'expires_at': end.toIso8601String(),
+              }),
+              Announcement.fromJson({
+                'title': 'Ongoing',
+                'body': 'No expiry',
+                'starts_at': start.toIso8601String(),
+              }),
+            ];
+          }),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(body: AnnouncementPanel()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Announcements'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('9:02'), findsOneWidget);
+    expect(find.textContaining('Since '), findsOneWidget);
+    now = end;
+    await tester.pump(const Duration(minutes: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Temporary'), findsNothing);
+    expect(find.text('No expiry'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Ongoing'), findsOneWidget);
+    expect(find.text('Limited'), findsNothing);
+    expect(reads, 1);
+  });
 }

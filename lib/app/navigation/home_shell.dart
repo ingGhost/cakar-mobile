@@ -72,11 +72,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void _resume() {
     _refreshAccess();
     ref.invalidate(dashboardProvider);
-    ref.invalidate(announcementsProvider);
     _schedule();
   }
 
   void _refreshAccess() {
+    ref.invalidate(announcementsProvider);
     if (!ref.read(identityViewModelProvider).isLoading) {
       ref.invalidate(identityViewModelProvider);
     }

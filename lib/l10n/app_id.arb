@@ -353,6 +353,8 @@
       "days": {"type": "int"}
     }
   },
+  "announcementSince": "Sejak {start}",
+  "@announcementSince": {"placeholders": {"start": {"type": "String"}}},
   "announcementTitle": "Pengumuman",
   "announcementRetry": "Muat ulang pengumuman",
   "announcementEmpty": "Tidak ada pengumuman aktif."
