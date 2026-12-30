@@ -10,6 +10,7 @@ import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
+import '../../reports/presentation/dashboard_view_model.dart';
 import '../data/wallet_repository.dart';
 import 'wallet_view_model.dart';
 
@@ -162,7 +163,9 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
         id: widget.original?['id'] as String?,
         confirmation: _confirmation,
       );
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      ref.invalidate(dashboardProvider);
+      Navigator.of(context).pop(true);
     } on DioException catch (failure) {
       if (!mounted) return;
       final response = failure.response?.data;
@@ -209,6 +212,13 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
     final preview = _preview;
     final language = Localizations.localeOf(context).languageCode;
     String amount(Object? value) => rupiahText(value.toString(), language);
+    // Display the entered amounts only. Balances come from the server.
+    String transferOut(Map<String, Object?> intent) {
+      final principal = BigInt.parse(intent['amount'] as String);
+      final fee = BigInt.parse(intent['fee'] as String);
+      return amount(principal + fee);
+    }
+
     final message = switch (_problem) {
       'ADJUSTMENT_CONFIRMATION_REQUIRED' =>
         preview?['negative_balance_warning'] == true
@@ -345,6 +355,14 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                           '${s.walletMovementAmount}: ${amount(intent['amount'])}',
                         ),
                         Text('${s.walletFee}: ${amount(intent['fee'])}'),
+                        Text(
+                          '${s.walletTransferOut}: ${transferOut(intent)}',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        Text(
+                          "${s.walletTransferIn}: ${amount(intent['amount'])}",
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                       ] else ...[
                         _walletLabel(
                           s.walletsTitle,

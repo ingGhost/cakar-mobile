@@ -93,6 +93,8 @@
   "walletDestination": "Destination wallet",
   "walletMovementAmount": "Transfer amount",
   "walletActualBalance": "Actual balance",
+  "walletTransferOut": "Total leaving source",
+  "walletTransferIn": "Received at destination",
   "walletFee": "Transfer fee",
   "walletEffectiveDate": "Effective date",
   "walletNote": "Note",

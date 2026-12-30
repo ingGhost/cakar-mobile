@@ -93,6 +93,8 @@
   "walletDestination": "Dompet tujuan",
   "walletMovementAmount": "Nominal transfer",
   "walletActualBalance": "Saldo aktual",
+  "walletTransferOut": "Total keluar dari asal",
+  "walletTransferIn": "Masuk ke tujuan",
   "walletFee": "Biaya admin",
   "walletEffectiveDate": "Tanggal efektif",
   "walletNote": "Catatan",

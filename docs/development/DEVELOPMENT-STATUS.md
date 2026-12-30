@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · M-43/M-44.** [Kartu #39](https://github.com/ingGhost/cakar-mobile/issues/39). Tinjauan transfer menampilkan total keluar dan nilai masuk. Mutasi dompet yang sukses memuat ulang Beranda. Empat tes widget lulus, analisis terarah bersih, [regresi APK lokal](B09-LOCAL-QA.md#dompet-dan-hak-akses) lulus.
+
 **B09 · Dompet dan hak akses.** [Bukti lokal](B09-LOCAL-QA.md#dompet-dan-hak-akses) mencakup pengarsipan bersaldo, pemulihan, penyuntingan metadata, batas hak dompet dan pemulihan konfigurasi. Matriks pada checkpoint ini memuat 52 PASS, 37 PARTIAL dan 1 DEFERRED.
 
 **B09 · Hak dompet di Android.** Tindakan dompet, Catat dan pemilih dompet kini memeriksa hak aktif. Data yang hilang atau gagal dimuat tidak memberi akses. Analisis Flutter bersih, 20 tes lulus awal dan regresi satu permintaan berlebih selesai pada uji ulang 5 tes layar dompet. Flag dan override lulus PostgreSQL 2 tes dengan 34 asersi. Android API 26 menampilkan batas saat dua dompet aktif memenuhi kuota dua. Sesudah override diakhiri, API dan APK kembali mengizinkan penambahan. Tidak ada perubahan privilege.
