@@ -140,6 +140,8 @@
   "catalogArchived": "Include archived",
   "catalogLoading": "Loading options",
   "catalogMore": "Load more",
+  "catalogFrequent": "Frequently used",
+  "catalogOther": "Other categories",
   "catalogSearch": "Search by name",
   "catalogEmpty": "No items yet",
   "catalogNoResults": "No matches",
