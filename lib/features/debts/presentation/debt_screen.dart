@@ -8,6 +8,7 @@ import '../../../design_system/cakar_content_state.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_status_pill.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../bills/presentation/bill_screen.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../../reports/presentation/dashboard_view_model.dart';
 import '../data/debt_repository.dart';
@@ -416,14 +417,22 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                               ListTile(
                                 leading: Icon(CakarIcons.resolve('coins')),
                                 trailing: Icon(
-                                  CakarIcons.resolve('pencil'),
-                                  semanticLabel: s.catalogEdit,
+                                  CakarIcons.resolve(
+                                    item.billOccurrenceId == null
+                                        ? 'pencil'
+                                        : 'calendar-check',
+                                  ),
+                                  semanticLabel: item.billOccurrenceId == null
+                                      ? s.catalogEdit
+                                      : s.billTitle,
                                 ),
                                 onTap: () => Navigator.push<void>(
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) =>
-                                        PaymentForm(loan, prior: item),
+                                        item.billOccurrenceId == null
+                                        ? PaymentForm(loan, prior: item)
+                                        : BillDetail(item.billOccurrenceId!),
                                   ),
                                 ),
                                 title: Text(

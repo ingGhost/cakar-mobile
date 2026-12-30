@@ -43,13 +43,14 @@ class Instalment {
   Instalment.fromJson(Map<String, dynamic> row)
     : id = row['id'] as String,
       wallet = row['wallet_id'] as String,
+      billOccurrenceId = row['bill_occurrence_id'] as String?,
       principal = row['principal'] as String,
       fee = row['fee'] as String,
       note = row['note'] as String?,
       date = row['effective_date'] as String,
       revision = row['revision'] as int;
   final String id, wallet, principal, fee, date;
-  final String? note;
+  final String? note, billOccurrenceId;
   final int revision;
 }
 
