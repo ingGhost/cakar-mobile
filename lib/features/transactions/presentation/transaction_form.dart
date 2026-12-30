@@ -13,6 +13,7 @@ import '../../catalog/presentation/catalog_screen.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../../wallets/presentation/wallet_view_model.dart';
+import '../../wallets/presentation/wallet_action_gate.dart';
 import '../../wallets/presentation/wallet_screen.dart' show editWallet;
 import '../data/transaction_repository.dart';
 import 'transaction_view_model.dart';
@@ -65,15 +66,19 @@ class _WalletPickerState extends ConsumerState<_WalletPicker> {
             data: (list) => ListView(
               children: [
                 if (!widget.archived)
-                  ListTile(
-                    leading: Icon(CakarIcons.resolve('plus')),
-                    title: Text(s.walletNew),
-                    onTap: () async {
-                      final saved = await editWallet(context, ref, 'create');
-                      if (context.mounted && saved != null) {
-                        Navigator.pop(context, saved);
-                      }
-                    },
+                  WalletActionGate(
+                    action: 'create',
+                    label: s.walletNew,
+                    child: ListTile(
+                      leading: Icon(CakarIcons.resolve('plus')),
+                      title: Text(s.walletNew),
+                      onTap: () async {
+                        final saved = await editWallet(context, ref, 'create');
+                        if (context.mounted && saved != null) {
+                          Navigator.pop(context, saved);
+                        }
+                      },
+                    ),
                   ),
                 if (page > 1)
                   TextButton(

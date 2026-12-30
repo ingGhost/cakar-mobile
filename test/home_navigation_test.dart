@@ -1,6 +1,8 @@
 import 'package:cakar/app/navigation/home_shell.dart';
 import 'package:cakar/design_system/cakar_bottom_navigation.dart';
 import 'package:cakar/design_system/cakar_theme.dart';
+import 'package:cakar/features/wallets/data/wallet_repository.dart';
+import 'package:cakar/features/wallets/presentation/wallet_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
@@ -110,6 +112,13 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          walletAccessProvider.overrideWith(
+            (ref) async => WalletAccess.fromJson([
+              {'key': 'wallets.transfer', 'allowed': true},
+            ]),
+          ),
+        ],
         child: MaterialApp.router(
           routerConfig: router,
           locale: const Locale('en'),

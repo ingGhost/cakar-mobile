@@ -28,6 +28,25 @@ typedef WalletDetail = ({
   List<Map<String, dynamic>> history,
 });
 
+class WalletAccess {
+  WalletAccess.fromJson(List<dynamic> rows) {
+    for (final row in rows.cast<Map<String, dynamic>>()) {
+      final key = row['key'] as String;
+      if (!key.startsWith('wallets.')) continue;
+      if (_allowed.containsKey(key)) throw const FormatException();
+      _allowed[key] = row['allowed'] as bool;
+      if (key == 'wallets.create') {
+        _atLimit = row['reason'] == 'QUOTA_EXCEEDED';
+      }
+    }
+  }
+
+  final _allowed = <String, bool>{};
+  bool _atLimit = false;
+  bool get atLimit => _atLimit;
+  bool allows(String action) => _allowed['wallets.$action'] == true;
+}
+
 final walletRepositoryProvider = FutureProvider.autoDispose<WalletRepository>(
   (ref) async => WalletRepository(await ref.watch(privateApiProvider.future)),
 );
@@ -35,6 +54,11 @@ final walletRepositoryProvider = FutureProvider.autoDispose<WalletRepository>(
 class WalletRepository {
   WalletRepository(this.api);
   final PrivateApi api;
+  Future<WalletAccess> access() async {
+    final body = await api.request('GET', '/api/v1/entitlements');
+    return WalletAccess.fromJson(body['data'] as List);
+  }
+
   Future<WalletList> list({bool includeArchived = false, int page = 1}) async {
     final body = await api.request(
       'GET',

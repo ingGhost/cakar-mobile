@@ -81,6 +81,7 @@
   "walletSave": "Save",
   "walletNegativeWarning": "This change creates a negative balance. Continue if that matches your records.",
   "walletArchiveWarning": "This wallet still has funds. Its balance and history are preserved when archived.",
+  "walletActionDenied": "This action is unavailable for your account.",
   "walletQuota": "The active wallet limit has been reached.",
   "walletRevisionConflict": "This wallet changed. Close the form and refresh before trying again.",
   "walletSaveFailed": "The wallet request could not be confirmed. Check the fields or try again.",

@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · Hak dompet di Android.** Tindakan dompet, Catat dan pemilih dompet kini memeriksa hak aktif. Data yang hilang atau gagal dimuat tidak memberi akses. Analisis Flutter bersih, 20 tes lulus awal dan regresi satu permintaan berlebih selesai pada uji ulang 5 tes layar dompet. Flag dan override lulus PostgreSQL 2 tes dengan 34 asersi. Android API 26 menampilkan batas saat dua dompet aktif memenuhi kuota dua. Sesudah override diakhiri, API dan APK kembali mengizinkan penambahan. Tidak ada perubahan privilege.
+
 **B09 · REP-01–05.** [Rekonsiliasi laporan](B09-LOCAL-QA.md#laporan-dan-rekonsiliasi) lulus secara fungsional. APK local c116a84 terpasang dan dibuka pada API 26 dengan akun sintetis. Matriks saat checkpoint ini memuat 49 PASS, 40 PARTIAL dan 1 DEFERRED.
 
 **B09 · REP-02.** M-70 kini menyajikan kewajiban bulan kini dan tunggakan terpisah lewat komponen yang juga dipakai di Beranda. Rincian memperhitungkan privasi dan membedakan estimasi serta nominal yang belum pasti. Empat tes terarah lulus dan analisis bersih. [Bukti periode, kategori dan tren sebelum penambahan rincian](https://github.com/ingGhost/cakar-mobile/issues/53#issuecomment-8218026617).

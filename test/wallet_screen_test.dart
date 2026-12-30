@@ -29,6 +29,98 @@ class _Verified extends IdentityViewModel {
 }
 
 void main() {
+  test(
+    'A missing right denies access, conflicting duplicate rights are rejected',
+    () {
+      expect(WalletAccess.fromJson([]).allows('create'), isFalse);
+      expect(
+        () => WalletAccess.fromJson([
+          {'key': 'wallets.transfer', 'allowed': false},
+          {'key': 'wallets.transfer', 'allowed': true},
+        ]),
+        throwsFormatException,
+      );
+    },
+  );
+
+  testWidgets(
+    'Access failure, quota and disabled transfer keep independent history readable',
+    (tester) async {
+      var calls = 0;
+      final wallet = Wallet.fromJson({
+        'id': 'a',
+        'name': 'QA',
+        'type': 'cash',
+        'archived': false,
+        'balance': '21',
+        'opening_date': '2026-01-01',
+        'revision': 1,
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            identityViewModelProvider.overrideWith(_Verified.new),
+            walletAccessProvider.overrideWith((ref) async {
+              if (++calls == 1) throw StateError('offline');
+              return WalletAccess.fromJson([
+                {
+                  'key': 'wallets.create',
+                  'allowed': false,
+                  'reason': 'QUOTA_EXCEEDED',
+                },
+                {
+                  'key': 'wallets.transfer',
+                  'allowed': false,
+                  'reason': 'FEATURE_UNAVAILABLE',
+                },
+                {'key': 'wallets.adjustment', 'allowed': true},
+              ]);
+            }),
+            walletListProvider.overrideWith(
+              (ref, filter) async =>
+                  (wallets: [wallet], total: '21', hasMore: false),
+            ),
+            walletDetailProvider.overrideWith(
+              (ref, id) async => (
+                wallet: wallet,
+                openingBalance: '22',
+                history: <Map<String, dynamic>>[
+                  {
+                    'effective_date': '2026-01-01',
+                    'type': 'transfer',
+                    'amount': '-1',
+                    'movement': {'kind': 'transfer'},
+                  },
+                ],
+              ),
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: WalletScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Add wallet'), findsNothing);
+      await tester.tap(find.text('Add wallet · Try again'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('active wallet limit'), findsOneWidget);
+      await tester.tap(find.text('QA'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('wallet-new-transfer')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('wallet-new-adjustment')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('2026-01-01 · Transfer'), findsOneWidget);
+      expect(find.byType(PopupMenuButton<String>), findsNothing);
+      expect(calls, 2);
+    },
+  );
+
   testWidgets(
     'Wallets display the server total and preserve archived history',
     (tester) async {
@@ -44,6 +136,11 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            walletAccessProvider.overrideWith(
+              (ref) async => WalletAccess.fromJson([
+                {'key': 'wallets.create', 'allowed': true},
+              ]),
+            ),
             identityViewModelProvider.overrideWith(_Verified.new),
             walletListProvider.overrideWith(
               (ref, filter) async => (
@@ -107,6 +204,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          walletAccessProvider.overrideWith(
+            (ref) async => WalletAccess.fromJson([
+              {'key': 'wallets.create', 'allowed': true},
+            ]),
+          ),
           identityViewModelProvider.overrideWith(_Verified.new),
           walletListProvider.overrideWith((ref, filter) async {
             requests.add(filter.page);
@@ -154,6 +256,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          walletAccessProvider.overrideWith(
+            (ref) async => WalletAccess.fromJson([
+              {'key': 'wallets.create', 'allowed': true},
+            ]),
+          ),
           identityViewModelProvider.overrideWith(_Verified.new),
           walletListProvider.overrideWith((ref, filter) async {
             queries.add(filter);
