@@ -161,6 +161,8 @@
   "trxToday": "Hari ini",
   "trxMonth": "Bulan ini",
   "trxChanged": "Transaksi berubah. Segarkan riwayat.",
+  "trxDiscardAsk": "Buang perubahan transaksi yang belum disimpan?",
+  "trxDiscard": "Buang",
   "trxNew": "Catat transaksi",
   "trxChoose": "Pilih",
   "trxLoad": "Memuat riwayat",

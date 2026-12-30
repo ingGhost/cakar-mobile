@@ -109,10 +109,16 @@ class _Transactions extends TransactionRepository {
   }
 }
 
-Future<void> _launch(WidgetTester tester, _Transactions server) async {
+Future<void> _launch(
+  WidgetTester tester,
+  _Transactions server, {
+  WalletRepository? wallets,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        if (wallets != null)
+          walletRepositoryProvider.overrideWith((ref) async => wallets),
         receiptPickerProvider.overrideWithValue(_Picker()),
         identityViewModelProvider.overrideWith(_Profile.new),
         transactionRepositoryProvider.overrideWith((ref) async => server),
@@ -144,6 +150,69 @@ Future<void> _launch(WidgetTester tester, _Transactions server) async {
 }
 
 void main() {
+  testWidgets('Creating a wallet preserves the draft until explicit discard', (
+    tester,
+  ) async {
+    final server = _Transactions();
+    final dio = Dio();
+    var writes = 0;
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          expect(options.path, '/api/v1/wallets');
+          final create = options.method == 'POST';
+          if (create) writes++;
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              statusCode: create ? 201 : 200,
+              data: {
+                'data': create
+                    ? <String, dynamic>{
+                        ...options.data as Map<String, dynamic>,
+                        'id': 'new',
+                        'balance': '0',
+                        'archived': false,
+                        'revision': 1,
+                      }
+                    : [],
+                'meta': {'total_balance': '0', 'has_more': false},
+              },
+            ),
+          );
+        },
+      ),
+    );
+    await _launch(
+      tester,
+      server,
+      wallets: WalletRepository(PrivateApi(dio, (_) async => 'fixture')),
+    );
+    Future<void> tap(String label) async {
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('New transaction');
+    await tester.enterText(find.byType(TextField).first, '24000');
+    await tap('Cash');
+    await tap('Add wallet');
+    await tester.enterText(find.byType(TextFormField).first, 'Spare cash');
+    await tap('Save');
+    expect(writes, 1);
+    expect(find.text('Spare cash'), findsOneWidget);
+    expect(find.text('24000'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap('Cancel');
+    expect(find.text('Spare cash'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap('Discard');
+    expect(find.text('New transaction'), findsOneWidget);
+    expect(server.inputs, isEmpty);
+  });
+
   for (final bill in [true, false]) {
     testWidgets(
       'source opens exact ${bill ? 'bill period' : 'loan'} from a loan repayment',

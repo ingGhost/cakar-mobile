@@ -167,6 +167,8 @@
   "trxToday": "Today",
   "trxMonth": "This month",
   "trxChanged": "This entry changed. Refresh history.",
+  "trxDiscardAsk": "Discard unsaved transaction changes?",
+  "trxDiscard": "Discard",
   "trxNew": "New transaction",
   "trxChoose": "Choose",
   "trxLoad": "Loading history",

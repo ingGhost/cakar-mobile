@@ -62,7 +62,7 @@ class WalletRepository {
     );
   }
 
-  Future<void> write(
+  Future<Wallet> write(
     String operation,
     Map<String, Object?> data,
     String key, {
@@ -74,13 +74,14 @@ class WalletRepository {
       'update' => '/api/v1/wallets/$id',
       _ => '/api/v1/wallets/$id/$operation',
     };
-    await api.mutate(
+    final result = await api.mutate(
       operation == 'update' ? 'PATCH' : 'POST',
       path,
       data,
       key,
       confirmation,
     );
+    return Wallet.fromJson(result['data'] as Map<String, dynamic>);
   }
 
   Future<void> move(

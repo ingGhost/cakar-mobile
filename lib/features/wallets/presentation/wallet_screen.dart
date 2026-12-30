@@ -417,24 +417,31 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   }
 
   Future<void> _edit(String operation, [WalletDetail? current]) async {
-    final repository = await ref.read(walletRepositoryProvider.future);
-    if (!mounted) return;
-    final saved = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _WalletDialog(
-        repository: repository,
-        operation: operation,
-        current: current,
-      ),
-    );
-    if (mounted && (saved ?? false)) {
-      ref.invalidate(walletListProvider);
-      if (current != null) {
-        ref.invalidate(walletDetailProvider(current.wallet.id));
-      }
-    }
+    await editWallet(context, ref, operation, current: current);
   }
+}
+
+Future<Wallet?> editWallet(
+  BuildContext context,
+  WidgetRef ref,
+  String operation, {
+  WalletDetail? current,
+}) async {
+  final repository = await ref.read(walletRepositoryProvider.future);
+  if (!context.mounted) return null;
+  final saved = await showDialog<Wallet>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => _WalletDialog(
+      repository: repository,
+      operation: operation,
+      current: current,
+    ),
+  );
+  if (!context.mounted || saved == null) return null;
+  ref.invalidate(walletListProvider);
+  ref.invalidate(walletDetailProvider(saved.id));
+  return saved;
 }
 
 String _type(AppLocalizations strings, String value) => switch (value) {
@@ -466,7 +473,9 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
     text: widget.current?.openingBalance ?? '0',
   );
   late final _date = TextEditingController(
-    text: widget.current?.wallet.openingDate,
+    text:
+        widget.current?.wallet.openingDate ??
+        businessToday(ref).toIso8601String().substring(0, 10),
   );
   final _reason = TextEditingController();
   late String _typeValue = widget.current?.wallet.type ?? 'cash';
@@ -511,14 +520,14 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
     }
     setState(() => _busy = true);
     try {
-      await widget.repository.write(
+      final saved = await widget.repository.write(
         operation,
         data,
         _key!,
         id: wallet?.id,
         confirmation: _confirmation,
       );
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop(saved);
     } on DioException catch (error) {
       final body = error.response?.data;
       if (mounted) {
@@ -546,7 +555,7 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
         content: Text(s.accountUnavailable),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => Navigator.of(context).pop(),
             child: Text(s.cancelDeletion),
           ),
         ],
@@ -647,7 +656,7 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(s.cancelDeletion),
         ),
         FilledButton(
