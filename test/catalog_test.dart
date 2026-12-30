@@ -4,6 +4,7 @@ import 'package:cakar/design_system/cakar_icons.dart';
 import 'package:cakar/features/catalog/data/catalog_repository.dart';
 import 'package:cakar/features/catalog/presentation/catalog_screen.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
+import 'package:cakar/features/transactions/presentation/transaction_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +66,69 @@ class _Catalog extends CatalogRepository {
 }
 
 void main() {
+  testWidgets(
+    'Picker prioritizes active type-specific suggestions without polluting search or pagination',
+    (tester) async {
+      final repository = _Catalog();
+      CatalogItem item(
+        String id, {
+        CatalogKind kind = CatalogKind.expense,
+        bool archived = false,
+      }) => CatalogItem(
+        id: id,
+        name: id,
+        icon: 'tag',
+        kind: kind,
+        archived: archived,
+      );
+      repository.saved.addAll([item('Middle'), item('Frequent')]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            identityViewModelProvider.overrideWith(_Profile.new),
+            catalogRepositoryProvider.overrideWith((ref) async => repository),
+            suggestionsProvider(CatalogKind.expense).overrideWith(
+              (ref) async => (
+                categories: [
+                  item('Wrong', kind: CatalogKind.income),
+                  item('Old', archived: true),
+                  item('Frequent'),
+                  item('Frequent'),
+                ],
+                places: <CatalogItem>[],
+                walletId: null,
+              ),
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CatalogScreen(pick: CatalogKind.expense),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Frequently used'), findsOneWidget);
+      expect(find.text('Old'), findsNothing);
+      expect(find.text('Wrong'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Frequent')).dy,
+        lessThan(tester.getTopLeft(find.text('Middle')).dy),
+      );
+      await tester.tap(find.text('Load more'));
+      await tester.pumpAndSettle();
+      expect(find.text('Frequent'), findsOneWidget);
+      repository.saved.removeLast();
+      await tester.enterText(find.byType(TextField), 'Middle');
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      expect(repository.queries.last.query, 'Middle');
+      expect(find.text('Frequently used'), findsNothing);
+      expect(find.text('Frequent'), findsNothing);
+    },
+  );
+
   testWidgets(
     'Category picker validates the icon, refreshes and deduplicates pages',
     (tester) async {

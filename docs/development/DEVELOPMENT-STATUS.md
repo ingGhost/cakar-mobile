@@ -1,5 +1,9 @@
 # Status pengembangan CAKAR
 
+**B09 · M-23 (#31)** Pemilih memakai tiga saran aktif sesuai jenis transaksi. Pencarian dan pagination tetap memakai katalog, tanpa pengulangan ID. Refresh dan mutasi katalog memuat ulang saran.
+
+Analisis terarah bersih. 16 tes katalog dan transaksi lulus. APK lokal API 26 menampilkan saran, pencarian Belanja hanya satu hasil, nominal 113 tetap utuh setelah memilih dan draf dibuang tanpa menyimpan. M-25 menerima teks tempat opsional.
+
 **B09 · M-86.** [#54](https://github.com/ingGhost/cakar-mobile/issues/54). Penghapusan akun mensyaratkan persetujuan dampak dan sandi. Analisis bersih, 11 tes dengan fitur aktif dan satu tes fitur nonaktif lulus. Pada Android API 26, konfirmasi diblokir sebelum persetujuan, sandi kosong ditolak dan Batal mereset persetujuan. Regresi ini tidak menghapus akun.
 
 **B09 · Catat dan Beranda.** [#51](https://github.com/ingGhost/cakar-mobile/issues/51) mencakup tujuh aksi M-30 dan penyegaran setelah penyimpanan. [Tes regresi](B09-LOCAL-QA.md#catat-dan-beranda) mencakup pengeluaran dan pembatalan di Android API 26.

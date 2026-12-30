@@ -8,6 +8,7 @@ import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
+import '../../transactions/presentation/transaction_view_model.dart';
 import '../data/catalog_repository.dart';
 import 'catalog_view_model.dart';
 
@@ -60,6 +61,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     );
     if (result == null || !mounted) return;
     ref.invalidate(catalogPageProvider);
+    ref.invalidate(suggestionsProvider);
     if (widget.pick != null) {
       Navigator.of(context).pop(result);
     } else if (item == null) {
@@ -217,11 +219,32 @@ class _ResultsState extends ConsumerState<_Results> {
       more = value.requireValue.hasMore;
       if (!more) break;
     }
-    final items = rows.values.toList(growable: false);
+    final filter = widget.filter;
+    final suggest =
+        widget.picking &&
+        filter.kind != CatalogKind.merchant &&
+        filter.query.isEmpty;
+    final frequent = <String, CatalogItem>{};
+    if (suggest) {
+      final suggestions = ref
+          .watch(suggestionsProvider(filter.kind))
+          .asData
+          ?.value;
+      for (final item in suggestions?.categories ?? const <CatalogItem>[]) {
+        if (item.archived || item.kind != filter.kind) continue;
+        frequent[item.id] = rows[item.id] ?? item;
+        if (frequent.length == 3) break;
+      }
+      for (final id in frequent.keys) {
+        rows.remove(id);
+      }
+    }
+    final items = [...frequent.values, ...rows.values];
     return RefreshIndicator(
       onRefresh: () async {
         setState(() => page = 1);
         ref.invalidate(catalogPageProvider);
+        if (suggest) ref.invalidate(suggestionsProvider(filter.kind));
         try {
           await ref.read(
             catalogPageProvider((filter: widget.filter, page: 1)).future,
@@ -259,7 +282,7 @@ class _ResultsState extends ConsumerState<_Results> {
           }
           final item = items[index];
           final action = item.archived ? 'restore' : 'archive';
-          return ListTile(
+          final tile = ListTile(
             key: ValueKey(item.id),
             leading: Icon(
               CakarIcons.resolve(
@@ -285,6 +308,25 @@ class _ResultsState extends ConsumerState<_Results> {
                     ),
                     onPressed: () => widget.edit(item: item, action: action),
                   ),
+          );
+          if (frequent.isEmpty || (index != 0 && index != frequent.length)) {
+            return tile;
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    index == 0 ? s.catalogFrequent : s.catalogOther,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+              ),
+              tile,
+            ],
           );
         },
       ),
