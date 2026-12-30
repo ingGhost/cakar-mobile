@@ -45,7 +45,9 @@ final _routerProvider = Provider<GoRouter>((ref) {
     redirect: (_, route) {
       if (!hasIdentity) return route.uri.path == '/' ? null : '/';
       final identity = ref.read(identityViewModelProvider);
-      if (identity.isLoading &&
+      // Keep routes during routine polling only. A rejected access policy
+      // reloads the dependency and must hide private screens immediately.
+      if (identity.isRefreshing &&
           identity.value?.stage == IdentityStage.profile) {
         return null;
       }
