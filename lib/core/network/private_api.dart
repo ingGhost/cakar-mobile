@@ -51,6 +51,11 @@ final privateApiProvider = FutureProvider.autoDispose<PrivateApi>((ref) async {
     onCommitted: () {
       if (ref.mounted) ref.read(privateMutationProvider.notifier).committed();
     },
+    onAccessChanged: () {
+      if (ref.mounted && identity.auth.currentUser?.uid == user.uid) {
+        ref.invalidate(appAccessLoaderProvider);
+      }
+    },
     onRejected: () async {
       if (identity.auth.currentUser?.uid == user.uid) {
         await identity.auth.signOut();
@@ -65,12 +70,14 @@ class PrivateApi {
     this._token, {
     this.cancelToken,
     this.onRejected,
+    this.onAccessChanged,
     this.onCommitted,
     this.transactionKeys,
   });
 
   final CancelToken? cancelToken;
   final void Function()? onCommitted;
+  final void Function()? onAccessChanged;
   final Future<void> Function()? onRejected;
   final PendingTransactionKeys? transactionKeys;
 
@@ -167,6 +174,34 @@ class PrivateApi {
     return response.data!;
   }
 
+  void _checkAccess(DioException error) {
+    final response = error.response;
+    if (response == null ||
+        (response.statusCode != 403 && response.statusCode != 503)) {
+      return;
+    }
+    // Receipt downloads also return RFC 9457 problems, delivered as bytes.
+    Object? problem = response.data;
+    if (problem is List<int> && problem.length <= 16384) {
+      try {
+        problem = jsonDecode(utf8.decode(problem));
+      } on FormatException {
+        return;
+      }
+    }
+    if (problem is! Map) return;
+    final blocked = switch (response.statusCode) {
+      503 => problem['code'] == 'MAINTENANCE_MODE',
+      403 => const {
+        'APP_UPDATE_REQUIRED',
+        'ACCOUNT_UNAVAILABLE',
+        'ACCOUNT_DISABLED',
+      }.contains(problem['code']),
+      _ => false,
+    };
+    if (blocked) onAccessChanged?.call();
+  }
+
   Future<Response<T>> transport<T>(
     String method,
     String path, {
@@ -203,10 +238,14 @@ class PrivateApi {
     try {
       return await send(false);
     } on DioException catch (error) {
-      if (error.response?.statusCode != 401) rethrow;
+      if (error.response?.statusCode != 401) {
+        _checkAccess(error);
+        rethrow;
+      }
       try {
         return await send(true);
       } on DioException catch (retry) {
+        _checkAccess(retry);
         if (retry.response?.statusCode == 401) await onRejected?.call();
         rethrow;
       }

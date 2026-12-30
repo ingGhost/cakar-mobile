@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/design_system/cakar_theme.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/data/identity_repository.dart';
@@ -56,6 +59,90 @@ final class DeletionModel extends IdentityViewModel {
 }
 
 void main() {
+  test('private requests recheck access on server gates without resending the write', () async {
+    for (final (status, code, recheck) in [
+      (503, 'MAINTENANCE_MODE', true),
+      (403, 'APP_UPDATE_REQUIRED', true),
+      (403, 'ACCOUNT_DISABLED', true),
+      (403, 'ACCOUNT_UNAVAILABLE', true),
+      (403, 'ENTITLEMENT_DENIED', false),
+      (503, 'DEPENDENCY_UNAVAILABLE', false),
+    ]) {
+      final dio = Dio();
+      var requests = 0;
+      var checks = 0;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (request, handler) {
+            requests++;
+            handler.reject(
+              DioException(
+                requestOptions: request,
+                response: Response(
+                  requestOptions: request,
+                  statusCode: status,
+                  data: {'code': code},
+                ),
+              ),
+            );
+          },
+        ),
+      );
+      final api = PrivateApi(
+        dio,
+        (_) async => 'fixture',
+        onAccessChanged: () => checks++,
+      );
+      await expectLater(
+        api.mutate('POST', '/api/v1/debts', {}, 'key', null),
+        throwsA(isA<DioException>()),
+      );
+      expect(requests, 1);
+      expect(checks, recheck ? 1 : 0, reason: code);
+    }
+  });
+
+  test(
+    'binary receipt errors propagate a gate after one token refresh',
+    () async {
+      final dio = Dio();
+      var requests = 0;
+      var checks = 0;
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (request, handler) {
+            requests++;
+            handler.reject(
+              DioException(
+                requestOptions: request,
+                response: Response(
+                  requestOptions: request,
+                  statusCode: requests == 1 ? 401 : 503,
+                  data: utf8.encode(jsonEncode({'code': 'MAINTENANCE_MODE'})),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+      final api = PrivateApi(
+        dio,
+        (_) async => 'fixture',
+        onAccessChanged: () => checks++,
+      );
+      await expectLater(
+        api.transport<List<int>>(
+          'GET',
+          '/api/v1/transactions/id/receipt',
+          responseType: ResponseType.bytes,
+        ),
+        throwsA(isA<DioException>()),
+      );
+      expect(requests, 2);
+      expect(checks, 1);
+    },
+  );
+
   for (final (locale, theme) in [
     (const Locale('id'), CakarTheme.light),
     (const Locale('en'), CakarTheme.dark),
