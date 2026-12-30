@@ -176,6 +176,53 @@ Future<void> _launch(
 }
 
 void main() {
+  testWidgets(
+    'Review actions remain usable at 320 dp with enlarged Indonesian text',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      bool? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  result = await billReview(
+                    context,
+                    'Konfirmasi pembayaran',
+                    'Rp 125.000',
+                  );
+                },
+                child: const Text('Buka'),
+              ),
+            ),
+          ),
+        ),
+      );
+      final s = AppLocalizations.of(tester.element(find.text('Buka')))!;
+      for (final choice in [false, true]) {
+        await tester.tap(find.text('Buka'));
+        await tester.pumpAndSettle();
+        final button = find
+            .text(choice ? s.trxConfirm : s.cancelDeletion)
+            .hitTestable();
+        expect(button, findsOneWidget);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(result, choice);
+      }
+    },
+  );
+
   testWidgets('Month controls and arrears remain reachable at 320 dp', (
     tester,
   ) async {

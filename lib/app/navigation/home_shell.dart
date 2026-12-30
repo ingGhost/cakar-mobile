@@ -233,7 +233,21 @@ class HomePage extends ConsumerWidget {
     final s = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.appTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Image.asset(
+              Theme.of(context).brightness == Brightness.dark
+                  ? 'assets/brand/cakar-mark-reverse.png'
+                  : 'assets/brand/cakar-mark-primary.png',
+              width: 24,
+              height: 24,
+              excludeFromSemantics: true,
+            ),
+            Text(s.appTitle),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: s.profileTitle,

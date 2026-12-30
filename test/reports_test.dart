@@ -332,12 +332,14 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(320, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await _mountReports(tester, _Reports());
-      final link = find.widgetWithText(ListTile, 'Monthly trend');
+      final link = find.widgetWithText(ListTile, 'Monthly trend').hitTestable();
       await tester.scrollUntilVisible(
         link,
         200,
         scrollable: find.byType(Scrollable).last,
       );
+      await tester.pumpAndSettle();
+      expect(link, findsOneWidget);
       await tester.tap(link);
       await tester.pumpAndSettle();
       final tab = find.widgetWithText(ChoiceChip, 'Monthly trend');
