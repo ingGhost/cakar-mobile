@@ -480,6 +480,7 @@ class _DeleteAccountDialog extends StatefulWidget {
 }
 
 class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  bool _acknowledged = false;
   final _password = TextEditingController();
   final _form = GlobalKey<FormState>();
 
@@ -509,6 +510,14 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
               validator: (value) =>
                   (value?.isEmpty ?? true) ? strings.passwordRequired : null,
             ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _acknowledged,
+              onChanged: (checked) =>
+                  setState(() => _acknowledged = checked == true),
+              title: Text(strings.deletionAcknowledgement),
+            ),
           ],
         ),
       ),
@@ -519,11 +528,17 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           child: Text(strings.cancelDeletion),
         ),
         FilledButton(
-          onPressed: () {
-            if (_form.currentState?.validate() ?? false) {
-              Navigator.of(context).pop(_password.text);
-            }
-          },
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+            foregroundColor: Theme.of(context).colorScheme.onError,
+          ),
+          onPressed: !_acknowledged
+              ? null
+              : () {
+                  if (_form.currentState?.validate() ?? false) {
+                    Navigator.of(context).pop(_password.text);
+                  }
+                },
           child: Text(strings.confirmDeletion),
         ),
       ],

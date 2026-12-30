@@ -43,6 +43,7 @@
   "deleteAccount": "Delete account",
   "deletionWarning": "Account access will be closed. Financial records and receipt photos will be deleted. Deletion cannot be undone.",
   "cancelDeletion": "Cancel",
+  "deletionAcknowledgement": "I understand the consequences of deleting my account",
   "confirmDeletion": "Confirm deletion",
   "deletionAccepted": "Request received. Account access is closed and deletion has been scheduled.",
   "deletionUnavailable": "The request status could not be confirmed. Check your authentication or try again.",

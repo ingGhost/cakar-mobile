@@ -185,7 +185,7 @@ void main() {
   }
 
   testWidgets(
-    'Deletion stays gated and requires explicit password confirmation',
+    'Deletion needs acknowledgement and password, even after cancelling',
     (tester) async {
       const enabled = bool.fromEnvironment('CAKAR_ACCOUNT_DELETION_ENABLED');
       final model = DeletionModel();
@@ -203,7 +203,30 @@ void main() {
       }
       await tester.tap(entry);
       await tester.pumpAndSettle();
-      final confirm = find.text('Konfirmasi penghapusan');
+      final confirm = find.widgetWithText(
+        FilledButton,
+        'Konfirmasi penghapusan',
+      );
+      final consent = find.text('Saya memahami dampak penghapusan akun');
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.enterText(find.byType(TextFormField), 'synthetic only');
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.tap(consent);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+      expect(model.submitted, isNull);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        isTrue,
+      );
+      await tester.tap(consent);
+      await tester.pumpAndSettle();
       await tester.tap(confirm);
       await tester.pumpAndSettle();
       expect(model.submitted, isNull);
