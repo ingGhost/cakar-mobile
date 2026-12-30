@@ -216,6 +216,7 @@
   "debtCollect": "Record collection",
   "debtCancel": "Reverse loan",
   "debtUndo": "Reverse payment",
+  "debtReverseExisting": "Reverse this existing loan? Your wallet balance will stay the same.",
   "debtConfirm": "Reverse this posting and update the wallet and outstanding principal?",
   "debtKeepWallet": "Previous wallet",
   "debtExpense": "Fee or interest paid",

@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · M-53, M-63, M-66.** Pengujian APK 531dae8 di API 26 menemukan pesan batas lama terlihat di belakang dialog konfirmasi. Pesan kini dibersihkan setelah input valid. Dialog tagihan dan pelunasan menolak pembukaan ganda. Pembatalan pembayaran menunjukkan biaya, tanggal dan dompet asal dari pembayaran tersimpan. Konfirmasi pinjaman lama menjelaskan bahwa tidak ada perubahan kas awal. Flutter analyze bersih dan 17 tes widget/unit lulus. Tidak ada perubahan payload atau aturan ledger.
+
 **B09 · M-70, M-72, M-73 ke M-20.** Ringkasan dan rekonsiliasi membuka riwayat sesuai bulan server dan dompet terpilih, termasuk arsip. Tab aktif mengikuti pilihan saat layar sempit. Warna latar grafik netral membedakan nilai nol. Kegagalan laporan dapat dicoba ulang dengan filter yang sama. Flutter analyze bersih, sembilan tes transaksi dan tujuh tes laporan lulus. Pada API lokal, dua periode dan dua dompet menghasilkan selisih nol. Regresi perangkat setelah perubahan masih terbuka.
 
 **B07-R · M-22 dan M-24.** Pilihan dompet aktif memungkinkan pembuatan dompet dengan tanggal profil dan pemilihan hasil server tanpa mengirim transaksi. Keluar dari draf yang berubah meminta konfirmasi. Flutter analyze bersih, 14 pengujian terkait lulus. Verifikasi perangkat masih mengikuti #31.

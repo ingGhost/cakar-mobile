@@ -1,6 +1,7 @@
 import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/features/debts/data/debt_repository.dart';
 import 'package:cakar/features/debts/presentation/debt_screen.dart';
+import 'package:cakar/features/debts/presentation/payment_form.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
@@ -93,18 +94,22 @@ class _Loans extends DebtRepository {
   }
 }
 
-Future<void> _launch(WidgetTester tester, _Loans repo) async {
+Future<void> _launch(
+  WidgetTester tester,
+  _Loans repo, {
+  Widget home = const DebtScreen(),
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         identityViewModelProvider.overrideWith(_Profile.new),
         debtRepositoryProvider.overrideWith((ref) async => repo),
       ],
-      child: const MaterialApp(
-        locale: Locale('en'),
+      child: MaterialApp(
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: DebtScreen(),
+        home: home,
       ),
     ),
   );
@@ -112,6 +117,25 @@ Future<void> _launch(WidgetTester tester, _Loans repo) async {
 }
 
 void main() {
+  testWidgets(
+    'Reversing an existing loan states there is no opening cash reversal',
+    (tester) async {
+      final repo = _Loans();
+      await _launch(
+        tester,
+        repo,
+        home: PaymentForm(repo.item, cancelLoan: true),
+      );
+      await tester.tap(find.widgetWithText(TextButton, 'Reverse loan'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('wallet balance will stay the same'),
+        findsOneWidget,
+      );
+      expect(repo.reversals, 0);
+    },
+  );
+
   testWidgets(
     'Loans retain server precision, reset page on filter and load payments only inside detail',
     (tester) async {
@@ -196,6 +220,11 @@ void main() {
       );
       expect(find.byType(AlertDialog), findsNothing);
       await preview('9007199254740993');
+      expect(find.text('Payment exceeds outstanding principal.'), findsNothing);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Payment exceeds outstanding principal.'), findsNothing);
+      await preview('9007199254740993');
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(repo.inputs, isEmpty);
     },
@@ -235,7 +264,11 @@ void main() {
       expect(repo.inputs.single, containsPair('fee', '900'));
       expect(repo.inputs.single, containsPair('principal', '300000'));
       await tapText('Rp 1');
+      await tester.enterText(find.byType(TextField).at(1), '999');
       await tapText('Reverse payment');
+      expect(find.text('Fee or interest paid: Rp 70'), findsOneWidget);
+      expect(find.text('Fee or interest paid: Rp 999'), findsNothing);
+      expect(find.textContaining('2026-02-02'), findsWidgets);
       expect(repo.reversals, 0);
       await tester.tap(find.text('I understand, continue'));
       await tester.pumpAndSettle();

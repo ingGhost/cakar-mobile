@@ -394,6 +394,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Payment exceeds the remaining bill.'), findsOneWidget);
       expect(find.byType(BillReviewDetails), findsNothing);
+      await tester.enterText(find.byType(TextField).at(1), '38000');
+      final submit = find.text('Confirm payment');
+      await tester.ensureVisible(submit);
+      await tester.pumpAndSettle();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.byType(BillReviewDetails), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Payment exceeds the remaining bill.'), findsNothing);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.byType(BillReviewDetails), findsOneWidget);
       expect(repo.payment, isNull);
     },
   );

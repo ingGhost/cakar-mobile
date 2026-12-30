@@ -30,8 +30,10 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
   String? error;
   bool busy = false;
 
+  bool reviewing = false;
+
   Future<void> submit(List<Occurrence> items) async {
-    if (busy) return;
+    if (busy || reviewing) return;
     final s = AppLocalizations.of(context)!;
     final chosen = wallet;
     if (chosen == null ||
@@ -53,32 +55,36 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
       BigInt.parse(confirmedFee),
       (sum, p) => sum + BigInt.parse(p['amount'] as String),
     );
-    final ok = await showBillReview(
-      context,
-      s.billPayoff,
-      BillReviewDetails(
-        title: widget.schedule.name,
-        details: [
-          (label: s.trxWallet, value: chosen.name),
-          (label: s.walletEffectiveDate, value: effectiveDate),
-          for (int i = 0; i < parts.length; i++)
-            (
-              label: items[i].period,
-              value: rupiahText(parts[i]['amount'] as String, language),
-            ),
-          (label: s.debtExpense, value: rupiahText(confirmedFee, language)),
-        ],
-        total: (
-          label: s.billDebit,
-          value: rupiahText(total.toString(), language),
+    if (error != null) setState(() => error = null);
+    reviewing = true;
+    final bool ok;
+    try {
+      ok = await showBillReview(
+        context,
+        s.billPayoff,
+        BillReviewDetails(
+          title: widget.schedule.name,
+          details: [
+            (label: s.trxWallet, value: chosen.name),
+            (label: s.walletEffectiveDate, value: effectiveDate),
+            for (int i = 0; i < parts.length; i++)
+              (
+                label: items[i].period,
+                value: rupiahText(parts[i]['amount'] as String, language),
+              ),
+            (label: s.debtExpense, value: rupiahText(confirmedFee, language)),
+          ],
+          total: (
+            label: s.billDebit,
+            value: rupiahText(total.toString(), language),
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      reviewing = false;
+    }
     if (!mounted || !ok) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
+    setState(() => busy = true);
     try {
       final repo = await ref.read(billRepositoryProvider.future);
       if (!mounted) return;
