@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · M-70, M-72, M-73 ke M-20.** Ringkasan dan rekonsiliasi membuka riwayat sesuai bulan server dan dompet terpilih, termasuk arsip. Tab aktif mengikuti pilihan saat layar sempit. Warna latar grafik netral membedakan nilai nol. Kegagalan laporan dapat dicoba ulang dengan filter yang sama. Flutter analyze bersih, sembilan tes transaksi dan tujuh tes laporan lulus. Pada API lokal, dua periode dan dua dompet menghasilkan selisih nol. Regresi perangkat setelah perubahan masih terbuka.
+
 **B07-R · M-22 dan M-24.** Pilihan dompet aktif memungkinkan pembuatan dompet dengan tanggal profil dan pemilihan hasil server tanpa mengirim transaksi. Keluar dari draf yang berubah meminta konfirmasi. Flutter analyze bersih, 14 pengujian terkait lulus. Verifikasi perangkat masih mengikuti #31.
 
 **M-21/M-51 · Buka sumber yang tepat.** Detail transaksi dan pembayaran pinjaman bertaut membuka periode tagihan aktif. Pembayaran pinjaman mandiri membuka detail pinjamannya. Transfer dan adjustment membawa ID dompet. Snapshot OpenAPI 1.0.13 identik dengan backend PR #114. Flutter analyze bersih dan 13 tes Flutter lulus. QA Pending untuk alur perangkat. [Detail transaksi #31](https://github.com/ingGhost/cakar-mobile/issues/31).

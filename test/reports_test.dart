@@ -5,6 +5,10 @@ import 'package:cakar/features/reports/data/dashboard_repository.dart';
 import 'package:cakar/features/reports/data/report_repository.dart';
 import 'package:cakar/features/reports/presentation/report_view_model.dart';
 import 'package:cakar/features/reports/presentation/reports_screen.dart';
+import 'package:cakar/features/transactions/data/transaction_repository.dart';
+import 'package:cakar/features/transactions/presentation/transaction_view_model.dart';
+import 'package:cakar/features/wallets/data/wallet_repository.dart';
+import 'package:cakar/features/wallets/presentation/wallet_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +37,8 @@ class _Reports extends ReportRepository {
 
   final queries = <CategoryQuery>[];
   int trends = 0;
+  final filters = <HistoryFilter>[];
+  bool offline = false;
   bool emptyTrend = false;
   String difference = '0';
   final CategoryTotal food = CategoryTotal.fromJson({
@@ -75,6 +81,7 @@ class _Reports extends ReportRepository {
   @override
   Future<List<ReportTotals>> trend(String? month) async {
     trends++;
+    if (offline) throw StateError("offline");
     if (emptyTrend) return [];
     return [
       ReportTotals.fromJson({
@@ -132,6 +139,27 @@ Future<void> _mountReports(WidgetTester tester, _Reports repo) async {
     ProviderScope(
       overrides: [
         identityViewModelProvider.overrideWith(_Profile.new),
+        historyProvider.overrideWith((ref, query) async {
+          repo.filters.add(query.filter);
+          return (items: <Entry>[], next: null, income: '0', expense: '0');
+        }),
+        walletListProvider.overrideWith(
+          (ref, filter) async => (
+            total: '0',
+            hasMore: false,
+            wallets: [
+              Wallet.fromJson({
+                'id': 'w',
+                'name': 'Archive',
+                'balance': '0',
+                'opening_date': '2026-01-01',
+                'type': 'cash',
+                'revision': 1,
+                'archived': true,
+              }),
+            ],
+          ),
+        ),
         reportRepositoryProvider.overrideWith((_) async => repo),
         dashboardRepositoryProvider.overrideWith((_) async => _Dashboard()),
       ],
@@ -188,6 +216,89 @@ void main() {
       expect(find.text('Selected period · 2026-01'), findsOneWidget);
       expect(find.text('Current month · 2026-02'), findsOneWidget);
       expect(repo.queries.last.month, '2026-02');
+      await tester.tap(find.text('Transactions'));
+      await tester.pumpAndSettle();
+      expect(repo.filters.single.month, '2026-01');
+      expect(repo.filters.single.wallet, isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Selected period · 2026-01'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Reconciliation opens history for the exact wallet and period', (
+    tester,
+  ) async {
+    final repo = _Reports();
+    await _mountReports(tester, repo);
+    final tab = find.widgetWithText(ChoiceChip, 'Cash reconciliation');
+    await tester.ensureVisible(tab);
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All wallets'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+    final link = find.text('Transactions');
+    await tester.scrollUntilVisible(
+      link,
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(repo.filters.single.wallet, 'w');
+    expect(repo.filters.single.month, '2026-02');
+  });
+
+  testWidgets('Offline report retries the same query', (tester) async {
+    final repo = _Reports()..offline = true;
+    await _mountReports(tester, repo);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Monthly trend'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not load the report.'), findsOneWidget);
+    repo.offline = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('2026-01'), findsOneWidget);
+    expect(repo.trends, 2);
+  });
+
+  testWidgets(
+    'Trend tab stays visible on narrow screens and zero bars have neutral tracks',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await _mountReports(tester, _Reports());
+      final link = find.widgetWithText(ListTile, 'Monthly trend');
+      await tester.scrollUntilVisible(
+        link,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      final tab = find.widgetWithText(ChoiceChip, 'Monthly trend');
+      expect(tester.getRect(tab).left, greaterThanOrEqualTo(0));
+      expect(tester.getRect(tab).right, lessThanOrEqualTo(320));
+      final bars = tester.widgetList<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      expect(bars, hasLength(2));
+      for (final bar in bars) {
+        expect(bar.value, 0);
+        expect(
+          bar.backgroundColor,
+          Theme.of(tester.element(tab)).colorScheme.outlineVariant,
+        );
+        expect(bar.backgroundColor, isNot(equals(bar.color)));
+      }
+      await tester.tap(find.text('2026-01'));
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(ChoiceChip, 'Overview').hitTestable(),
+        findsOneWidget,
+      );
     },
   );
 

@@ -9,6 +9,7 @@ import '../../../design_system/cakar_status_pill.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
+import '../../transactions/presentation/history_screen.dart';
 import '../../transactions/presentation/transaction_form.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../data/report_repository.dart';
@@ -29,6 +30,20 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
   late String? month = widget.month;
   _View view = _View.overview;
   Wallet? wallet;
+  final tabKeys = {for (final item in _View.values) item: GlobalKey()};
+
+  void selectView(_View destination, {String? period}) {
+    setState(() {
+      view = destination;
+      if (period != null) month = period;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final tab = tabKeys[destination]?.currentContext;
+      if (mounted && tab != null && view == destination) {
+        Scrollable.ensureVisible(tab, alignment: .5);
+      }
+    });
+  }
 
   Future<void> pick() async {
     final date = await showDatePicker(
@@ -64,6 +79,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                 children: [
                   for (final item in _View.values)
                     ChoiceChip(
+                      key: tabKeys[item],
                       label: Text(switch (item) {
                         _View.overview => s.reportDashboard,
                         _View.categories => s.reportCategories,
@@ -71,7 +87,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                         _View.cash => s.reportReconciliation,
                       }),
                       selected: item == view,
-                      onSelected: (_) => setState(() => view = item),
+                      onSelected: (_) => selectView(item),
                     ),
                 ],
               ),
@@ -120,6 +136,32 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
     );
   }
 
+  Widget _history(AppLocalizations s, String period, {Wallet? selected}) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(CakarIcons.resolve('list')),
+      title: Text(s.trxTitle),
+      subtitle: Text([period, if (selected != null) selected.name].join(' · ')),
+      trailing: Icon(CakarIcons.resolve('arrow-up-right')),
+      onTap: () async {
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                HistoryScreen(initialMonth: period, initialWallet: selected),
+          ),
+        );
+        if (!mounted) return;
+        // A correction can move a transaction to a different period or wallet.
+        ref.invalidate(dashboardProvider);
+        ref.invalidate(reconciliationProvider);
+        ref.invalidate(summaryReportProvider);
+        ref.invalidate(trendReportProvider);
+        ref.invalidate(categoriesReportProvider);
+      },
+    );
+  }
+
   Widget _overview(AppLocalizations s) {
     final provider = dashboardProvider(month);
     return ref
@@ -140,6 +182,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                     ),
                     _money(s.catalogIncome, row.income),
                     _money(s.catalogExpense, row.expense),
+                    _history(s, row.month),
                   ],
                 ),
               ),
@@ -282,10 +325,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                 final row = items[i];
                 return Card(
                   child: ListTile(
-                    onTap: () => setState(() {
-                      month = row.month;
-                      view = _View.overview;
-                    }),
+                    onTap: () => selectView(_View.overview, period: row.month),
                     title: Text(row.month),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,7 +358,10 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
         : null;
     return row.when(
       loading: () => CollectionLoading(label: s.reportReconciliation),
-      error: (_, _) => _Retry(() => ref.invalidate(provider)),
+      error: (_, _) => _Retry(() {
+        ref.invalidate(provider);
+        if (wallet == null) ref.invalidate(summaryReportProvider(month));
+      }),
       data: (data) {
         final balanced = BigInt.parse(data.difference) == BigInt.zero;
         return ListView(
@@ -349,6 +392,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
             _money(s.walletTransfer, data.transfer),
             const Divider(),
             _money(s.reportDifference, data.difference),
+            _history(s, data.month, selected: wallet),
           ],
         );
       },
@@ -365,7 +409,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
     leading: Icon(CakarIcons.resolve(icon)),
     title: Text(label),
     trailing: Icon(CakarIcons.resolve('arrow-up-right')),
-    onTap: () => setState(() => view = destination),
+    onTap: () => selectView(destination),
   );
 }
 
@@ -471,6 +515,7 @@ class _Bar extends StatelessWidget {
       : ExcludeSemantics(
           child: LinearProgressIndicator(
             value: barFraction(amount, scale),
+            backgroundColor: Theme.of(context).colorScheme.outlineVariant,
             color:
                 (expense ? CakarStatusTone.negative : CakarStatusTone.positive)
                     .foreground(Theme.of(context).colorScheme),
@@ -487,7 +532,7 @@ class _Retry extends StatelessWidget {
     final s = AppLocalizations.of(context)!;
     return _ReportState(
       icon: 'refresh-cw',
-      message: s.reportUnavailable,
+      message: s.reportLoadError,
       action: TextButton(onPressed: retry, child: Text(s.retryIdentity)),
     );
   }
