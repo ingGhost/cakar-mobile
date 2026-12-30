@@ -1,6 +1,7 @@
 import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
+import 'package:cakar/features/reports/presentation/dashboard_view_model.dart';
 import 'package:cakar/features/wallets/data/wallet_repository.dart';
 import 'package:cakar/features/wallets/presentation/wallet_movement_dialog.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
@@ -29,6 +30,7 @@ final class _Profile extends IdentityViewModel {
 final class _Server extends WalletRepository {
   _Server() : super(PrivateApi(Dio(), (_) async => null));
 
+  int dashboardReads = 0;
   final calls =
       <({String key, String? confirmation, Map<String, Object?> data})>[];
 
@@ -85,7 +87,13 @@ Future<void> _openDialog(
   });
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [identityViewModelProvider.overrideWith(_Profile.new)],
+      overrides: [
+        identityViewModelProvider.overrideWith(_Profile.new),
+        dashboardProvider(null).overrideWith((ref) async {
+          repository.dashboardReads++;
+          throw StateError('Synthetic offline dashboard');
+        }),
+      ],
       child: MaterialApp(
         locale: const Locale('id'),
         supportedLocales: AppLocalizations.supportedLocales,
@@ -110,6 +118,12 @@ Future<void> _openDialog(
       ),
     ),
   );
+  final container = ProviderScope.containerOf(
+    tester.element(find.text('Open fixture')),
+    listen: false,
+  );
+  final subscription = container.listen(dashboardProvider(null), (_, _) {});
+  addTearDown(subscription.close);
   await tester.tap(find.text('Open fixture'));
   await tester.pumpAndSettle();
 }
@@ -153,20 +167,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.calls, isEmpty);
+    expect(repository.dashboardReads, 1);
     expect(fields, findsNothing);
     expect(find.text('Dompet asal: Kas'), findsOneWidget);
     expect(find.text('Dompet tujuan: Bank'), findsOneWidget);
     expect(find.text('Nominal transfer: Rp 25.000'), findsOneWidget);
     expect(find.text('Biaya admin: Rp 2.000'), findsOneWidget);
+    expect(find.text('Total keluar dari asal: Rp 27.000'), findsOneWidget);
+    expect(find.text('Masuk ke tujuan: Rp 25.000'), findsOneWidget);
     await tester.tap(find.text('Kembali'));
     await tester.pumpAndSettle();
     expect(fields, findsWidgets);
+    await tester.enterText(fields.at(1), '');
+    await tester.tap(find.text('Tinjau mutasi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total keluar dari asal: Rp 25.000'), findsOneWidget);
+    expect(find.text('Masuk ke tujuan: Rp 25.000'), findsOneWidget);
+    expect(find.text('Biaya admin: Rp 0'), findsOneWidget);
+    await tester.tap(find.text('Kembali'));
+    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(1), '2000');
     await tester.tap(find.text('Tinjau mutasi'));
     await tester.pumpAndSettle();
     expect(repository.calls, isEmpty);
 
     await tester.tap(find.text('Konfirmasi dan simpan'));
     await tester.pumpAndSettle();
+    expect(repository.dashboardReads, 2);
     final call = repository.calls.single;
     expect(call.data['origin_wallet_id'], 'wallet');
     expect(call.data['destination_wallet_id'], 'bank');
