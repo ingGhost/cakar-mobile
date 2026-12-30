@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · Dompet dan hak akses.** [Bukti lokal](B09-LOCAL-QA.md#dompet-dan-hak-akses) mencakup pengarsipan bersaldo, pemulihan, penyuntingan metadata, batas hak dompet dan pemulihan konfigurasi. Matriks pada checkpoint ini memuat 52 PASS, 37 PARTIAL dan 1 DEFERRED.
+
 **B09 · Hak dompet di Android.** Tindakan dompet, Catat dan pemilih dompet kini memeriksa hak aktif. Data yang hilang atau gagal dimuat tidak memberi akses. Analisis Flutter bersih, 20 tes lulus awal dan regresi satu permintaan berlebih selesai pada uji ulang 5 tes layar dompet. Flag dan override lulus PostgreSQL 2 tes dengan 34 asersi. Android API 26 menampilkan batas saat dua dompet aktif memenuhi kuota dua. Sesudah override diakhiri, API dan APK kembali mengizinkan penambahan. Tidak ada perubahan privilege.
 
 **B09 · REP-01–05.** [Rekonsiliasi laporan](B09-LOCAL-QA.md#laporan-dan-rekonsiliasi) lulus secara fungsional. APK local c116a84 terpasang dan dibuka pada API 26 dengan akun sintetis. Matriks saat checkpoint ini memuat 49 PASS, 40 PARTIAL dan 1 DEFERRED.

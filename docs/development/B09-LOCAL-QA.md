@@ -1,5 +1,13 @@
 # B09 — Verifikasi QA lokal dan origin HTTPS
 
+## Dompet dan hak akses
+
+- WAL-01/02/05. [Regresi awal](https://github.com/ingGhost/cakar-backend/blob/ceb1b33/docs/development/B02-002-WALLETS.md#bukti) mencakup saldo awal, koreksi, kuota konkuren dan akses lintas akun. Pada APK local 8dade42 di API 26, [ubah nama dan jenis](https://github.com/ingGhost/cakar-mobile/issues/39#issuecomment-8218629196) tidak mengubah saldo. [Arsip dan pemulihan](https://github.com/ingGhost/cakar-mobile/issues/39#issuecomment-8218608004) mempertahankan saldo total Rp8.765 dan riwayat. Dompet arsip tidak ditawarkan untuk transfer baru.
+- [Override A-52](https://github.com/ingGhost/cakar-backend/issues/76#issuecomment-8218555935). Pada akun sintetis dengan dua dompet aktif, batas dua mengubah hasil API menjadi QUOTA_EXCEEDED dan tombol tambah menjadi pesan kuota pada resume. Mengakhiri override memulihkan akses dari Console sampai APK. Analisis Flutter bersih. Dari 21 kasus, satu menemukan permintaan berulang. Setelah perbaikan, kelima tes layar dompet lulus. Dua tes PostgreSQL untuk flag dan override lulus 34 asersi.
+- [Publikasi Console](https://github.com/ingGhost/cakar-backend/issues/75#issuecomment-8218314426) dan [hasil di Android](https://github.com/ingGhost/cakar-mobile/issues/50#issuecomment-8218313776). Revisi 696 mengaktifkan maintenance. Revisi 697 menutup registrasi dan menawarkan pembaruan opsional. Revisi 698 memulihkan payload 695 secara persis. View audit menampilkan tiga transisi. Uji penolakan kanal distribusi lulus 11 asersi. Pembaruan wajib dengan kanal distribusi nyata belum diuji pada APK.
+
+Semua perubahan data terbatas pada fixture cakar_test. Tidak ada ekspansi privilege atau perubahan produksi.
+
 ## Laporan dan rekonsiliasi
 
 - REP-01/02. [Fixture B06](https://github.com/ingGhost/cakar-backend/blob/8aa77d6/docs/development/DEVELOPMENT-STATUS.md#b06-001--dashboard-periode-dan-estimasi-saldo-bebas) mencakup batas bulan Jakarta, dompet arsip, saldo Rp7.500.000, kewajiban bulan berjalan Rp2.250.000 dan estimasi Rp5.250.000. Pengujian terpisah mencakup nilai negatif. [PR mobile #90](https://github.com/ingGhost/cakar-mobile/pull/90) menyamakan rincian tunggakan, estimasi dan nominal belum diketahui di M-70 dengan Beranda. Empat tes terarah lulus termasuk penyembunyian nilai di pohon semantik.
