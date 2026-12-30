@@ -36,6 +36,7 @@ Occurrence occurrence({
   String? estimate,
   String? wallet,
   String paid = "0",
+  String status = 'unpaid',
 }) => Occurrence.fromJson({
   'id': 'o',
   'name': 'Fixture',
@@ -45,7 +46,7 @@ Occurrence occurrence({
   'category_id': 'c',
   'wallet_id': wallet,
   'paid_amount': paid,
-  'status': 'unpaid',
+  'status': status,
   'overdue': true,
   'revision': 1,
   'template_revision': 1,
@@ -63,6 +64,7 @@ class _Bills extends BillRepository {
   _Bills() : super(PrivateApi(Dio(), (_) async => null));
   final queries = <BillQuery>[];
   int details = 0;
+  Occurrence item = occurrence();
   String? action;
   Map<String, Object?>? payment;
 
@@ -117,7 +119,7 @@ class _Bills extends BillRepository {
   Future<BillPage> list(BillQuery filter) async {
     queries.add(filter);
     return (
-      items: [occurrence()],
+      items: [item],
       more: false,
       paid: '0',
       total: '120000',
@@ -197,6 +199,39 @@ void main() {
     expect(repo.queries.last.arrears, isTrue);
   });
 
+  testWidgets('Checklist opens review without recording a payment', (
+    tester,
+  ) async {
+    final repo = _Bills();
+    await _launch(tester, repo);
+    final box = find.byType(Checkbox);
+    expect(tester.widget<Checkbox>(box).value, isFalse);
+    await tester.tap(box);
+    await tester.pumpAndSettle();
+    expect(find.byType(BillPaymentForm), findsOneWidget);
+    expect(repo.payment, isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Checkbox>(box).value, isFalse);
+    expect(repo.payment, isNull);
+  });
+
+  for (final status in ['partial', 'paid']) {
+    testWidgets('Checklist reflects $status from the server', (tester) async {
+      final repo = _Bills()
+        ..item = occurrence(
+          actual: '100',
+          paid: status == 'paid' ? '100' : '30',
+          status: status,
+        );
+      await _launch(tester, repo);
+      final box = tester.widget<Checkbox>(find.byType(Checkbox));
+      expect(box.value, status == 'paid' ? isTrue : isNull);
+      expect(box.onChanged, status == 'paid' ? isNull : isNotNull);
+      expect(repo.payment, isNull);
+    });
+  }
+
   testWidgets('Checklist rows mask amounts when balances are hidden', (
     tester,
   ) async {
@@ -274,7 +309,7 @@ void main() {
       expect(repo.details, 1);
       expect(find.textContaining('Settled 1/6'), findsOneWidget);
       expect(find.text('Confirmed amount Unknown'), findsOneWidget);
-      expect(find.text('Estimate Rp 120,000'), findsWidgets);
+      expect(find.text('Estimate Rp 120,000'), findsOneWidget);
     },
   );
   testWidgets(
