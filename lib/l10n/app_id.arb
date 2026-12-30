@@ -284,6 +284,7 @@
   "reportArrearsUnknown": "Tunggakan dengan nominal belum diketahui",
   "reportArchivedIncluded": "Termasuk dompet yang diarsipkan",
   "reportRecent": "Transaksi terakhir pada periode ini",
+  "reportLoadError": "Laporan gagal dimuat.",
   "reportUnavailable": "Ringkasan gagal dimuat.",
   "reportsTitle": "Laporan",
   "reportCategories": "Kategori pengeluaran",

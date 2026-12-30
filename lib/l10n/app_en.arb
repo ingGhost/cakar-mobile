@@ -290,6 +290,7 @@
   "reportArrearsUnknown": "Arrears with unknown amounts",
   "reportArchivedIncluded": "Includes archived wallets",
   "reportRecent": "Recent transactions in this period",
+  "reportLoadError": "Could not load the report.",
   "reportUnavailable": "Could not load the overview.",
   "reportsTitle": "Reports",
   "reportCategories": "Spending categories",

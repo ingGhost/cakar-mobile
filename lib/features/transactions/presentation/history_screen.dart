@@ -21,17 +21,21 @@ import 'receipt_editor.dart';
 import 'transaction_view_model.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
-  const HistoryScreen({super.key});
+  const HistoryScreen({super.key, this.initialMonth, this.initialWallet});
+  final String? initialMonth;
+  final Wallet? initialWallet;
+
   @override
   ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
 }
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
+  late String? month = widget.initialMonth;
   String? from, to;
   String query = '';
   CatalogKind? type;
   CatalogItem? category;
-  Wallet? wallet;
+  late Wallet? wallet = widget.initialWallet;
   final search = TextEditingController();
   Timer? debounce;
   int generation = 0;
@@ -200,7 +204,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     }
     final now = businessToday(ref);
     final filter = (
-      month: from == null ? dayKey(now).substring(0, 7) : null,
+      month: from == null ? month ?? dayKey(now).substring(0, 7) : null,
       from: from,
       to: to,
       query: query,
@@ -234,7 +238,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       debounce?.cancel();
                       search.clear();
                       setState(() {
-                        from = to = null;
+                        month = from = to = null;
                         query = '';
                         type = null;
                         category = null;
@@ -262,7 +266,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     avatar: Icon(CakarIcons.resolve('calendar-range')),
                     label: Text(
                       from == null
-                          ? s.trxMonth
+                          ? month ?? s.trxMonth
                           : from == to
                           ? from!
                           : '$from – $to',
