@@ -10,7 +10,7 @@ import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
-import '../../reports/presentation/dashboard_view_model.dart';
+import '../../transactions/presentation/transaction_view_model.dart';
 import '../data/wallet_repository.dart';
 import 'wallet_view_model.dart';
 
@@ -164,7 +164,7 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
         confirmation: _confirmation,
       );
       if (!mounted) return;
-      ref.invalidate(dashboardProvider);
+      refreshFinancialActivity(ref);
       Navigator.of(context).pop(true);
     } on DioException catch (failure) {
       if (!mounted) return;
@@ -241,16 +241,20 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
         key: _form,
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          spacing: 12,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_cancel) Text(s.walletCancelMovementWarning),
             if (!_cancel && !_confirming) ...[
-              _picker(
-                s,
-                _transfer ? s.walletOrigin : s.walletsTitle,
-                _origin,
-                (value) => _origin = value,
-              ),
+              if (_transfer || _options.length > 1)
+                _picker(
+                  s,
+                  _transfer ? s.walletOrigin : s.walletsTitle,
+                  _origin,
+                  (value) => _origin = value,
+                )
+              else
+                _walletLabel(s.walletsTitle, widget.wallet.name, 'wallet'),
               if (_transfer)
                 _picker(
                   s,
@@ -319,7 +323,10 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
             if (!_confirming && (!_transfer || widget.operation != 'create'))
               TextFormField(
                 controller: _reason,
-                decoration: InputDecoration(labelText: s.walletReason),
+                decoration: InputDecoration(
+                  labelText: s.walletReason,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                ),
                 maxLength: 200,
                 validator: (value) =>
                     !_cancel && (value?.trim().isEmpty ?? true)

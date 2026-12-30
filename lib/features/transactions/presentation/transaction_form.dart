@@ -264,8 +264,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
         saved = await send(body['confirmation_token'] as String);
       }
       if (!mounted) return;
-      ref.invalidate(walletListProvider);
-      ref.invalidate(walletDetailProvider);
+      refreshFinancialActivity(ref);
       ref.invalidate(suggestionsProvider);
       if (draft != null) {
         Navigator.pushReplacement<bool, bool>(

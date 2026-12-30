@@ -10,6 +10,7 @@ import '../../catalog/data/catalog_repository.dart';
 import '../../debts/data/debt_repository.dart';
 import '../../debts/presentation/debt_view_model.dart';
 import '../../identity/presentation/identity_view_model.dart';
+import '../../reports/presentation/dashboard_view_model.dart';
 import '../../transactions/presentation/transaction_form.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../data/bill_repository.dart';
@@ -117,6 +118,7 @@ class _BillFormState extends ConsumerState<BillForm> {
         id = prior.template;
       }
       if (!mounted) return;
+      ref.invalidate(dashboardProvider);
       ref.invalidate(schedulesProvider);
       ref.invalidate(checklistProvider);
       ref.invalidate(occurrenceProvider);

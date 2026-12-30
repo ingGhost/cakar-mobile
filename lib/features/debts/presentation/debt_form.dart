@@ -248,9 +248,7 @@ void refreshLoan(WidgetRef ref) {
   ref.invalidate(loansProvider);
   ref.invalidate(loanProvider);
   ref.invalidate(paymentsProvider);
-  ref.invalidate(walletListProvider);
-  ref.invalidate(walletDetailProvider);
-  ref.invalidate(historyProvider);
+  refreshFinancialActivity(ref);
 }
 
 Future<T?> confirmLoanRisk<T>(

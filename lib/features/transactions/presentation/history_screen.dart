@@ -55,7 +55,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ),
     );
     if (changed == true && mounted) {
-      ref.invalidate(historyProvider);
       setState(() => generation++);
       final s = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(

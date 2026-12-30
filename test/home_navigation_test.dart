@@ -1,6 +1,7 @@
 import 'package:cakar/app/navigation/home_shell.dart';
 import 'package:cakar/design_system/cakar_bottom_navigation.dart';
 import 'package:cakar/design_system/cakar_theme.dart';
+import 'package:cakar/features/announcements/announcement_panel.dart';
 import 'package:cakar/features/wallets/data/wallet_repository.dart';
 import 'package:cakar/features/wallets/presentation/wallet_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
@@ -83,6 +84,7 @@ void main() {
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    var polls = 0;
     final router = GoRouter(
       initialLocation: '/home',
       routes: [
@@ -98,6 +100,7 @@ void main() {
                       body: Column(
                         children: [
                           Text('Page $path'),
+                          if (path == 'home') const AnnouncementPanel(),
                           if (path == 'bills') const TextField(),
                         ],
                       ),
@@ -113,9 +116,21 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          announcementsProvider.overrideWith((ref) async {
+            polls++;
+            if (polls == 1) throw StateError('Offline');
+            return [
+              Announcement.fromJson({
+                'title': 'Recovered announcement',
+                'body': 'Synthetic content',
+                'starts_at': '2020-01-01T00:00:00Z',
+              }),
+            ];
+          }),
           walletAccessProvider.overrideWith(
             (ref) async => WalletAccess.fromJson([
               {'key': 'wallets.transfer', 'allowed': true},
+              {'key': 'wallets.adjustment', 'allowed': true},
             ]),
           ),
         ],
@@ -128,6 +143,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(polls, 1);
+    final retryLabel = AppLocalizations.of(
+      tester.element(find.byType(HomeShell)),
+    )!.announcementRetry;
+    expect(find.text(retryLabel), findsOneWidget);
+    await tester.pump(const Duration(minutes: 5));
+    await tester.pumpAndSettle();
+    expect(polls, 2);
+    expect(find.text(retryLabel), findsNothing);
+    expect(find.text('Recovered announcement'), findsOneWidget);
     final navigation = find.byType(CakarBottomNavigation);
     expect(tester.getSize(navigation).height, lessThan(120));
     expect(tester.widget<Text>(find.text('Transactions')).maxLines, 1);
@@ -152,9 +177,10 @@ void main() {
       'Expense',
       'Income',
       'Transfer',
-      'Payables',
-      'Receivables',
+      'Loans',
       'Add bill',
+      'Pay bill',
+      'Adjustment',
     ]) {
       expect(find.text(label), findsOneWidget);
     }

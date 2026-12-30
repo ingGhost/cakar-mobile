@@ -9,7 +9,7 @@ import '../../design_system/cakar_bottom_navigation.dart';
 import '../../design_system/cakar_card.dart';
 import '../../features/announcements/announcement_panel.dart';
 import '../../features/bills/presentation/bill_form.dart';
-import '../../features/bills/presentation/bill_payment_form.dart';
+import '../../features/bills/presentation/bill_screen.dart';
 import '../../features/catalog/data/catalog_repository.dart';
 import '../../features/debts/presentation/debt_form.dart';
 import '../../features/identity/presentation/identity_view_model.dart';
@@ -24,7 +24,7 @@ import '../../features/wallets/presentation/wallet_movement_dialog.dart';
 import '../../features/wallets/presentation/wallet_view_model.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-enum QuickAction { expense, income, transfer, payable, receivable, bill }
+enum QuickAction { expense, income, transfer, loan, bill, payBill, adjustment }
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key, required this.shell});
@@ -127,9 +127,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 (QuickAction.expense, 'receipt', s.catalogExpense),
                 (QuickAction.income, 'plus', s.catalogIncome),
                 (QuickAction.transfer, 'arrow-left-right', s.walletTransfer),
-                (QuickAction.payable, 'hand-coins', s.debtPayable),
-                (QuickAction.receivable, 'hand-coins', s.debtReceivable),
-                (QuickAction.bill, 'calendar-check', s.billAdd),
+                (QuickAction.loan, 'hand-coins', s.debtTitle),
+                (QuickAction.bill, 'calendar-range', s.billAdd),
+                (QuickAction.payBill, 'calendar-check', s.billPay),
+                (
+                  QuickAction.adjustment,
+                  'sliders-horizontal',
+                  s.walletAdjustment,
+                ),
               ])
                 Builder(
                   builder: (context) {
@@ -138,9 +143,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                       title: Text(label),
                       onTap: () => Navigator.pop(sheet, action),
                     );
-                    return action == QuickAction.transfer
+                    return action == QuickAction.transfer ||
+                            action == QuickAction.adjustment
                         ? WalletActionGate(
-                            action: 'transfer',
+                            action: action.name,
                             label: label,
                             child: tile,
                           )
@@ -152,12 +158,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ),
       );
       if (!mounted || option == null) return;
-      if (option == QuickAction.transfer) {
+      if (option == QuickAction.transfer || option == QuickAction.adjustment) {
         final source = await pickWallet(context);
         if (source == null || !mounted) return;
         final repo = await ref.read(walletRepositoryProvider.future);
         if (!mounted) return;
-        await showModalBottomSheet<void>(
+        await showModalBottomSheet<bool>(
           context: context,
           useRootNavigator: true,
           useSafeArea: true,
@@ -166,29 +172,27 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             repository: repo,
             wallet: source,
             options: {source.id: source.name},
-            kind: 'transfer',
+            kind: option.name,
             operation: 'create',
           ),
         );
       } else {
         await Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute<void>(
+          MaterialPageRoute<Object?>(
             builder: (_) => switch (option) {
               QuickAction.expense => const TransactionForm(),
               QuickAction.income => const TransactionForm(
                 initialKind: CatalogKind.income,
               ),
-              QuickAction.payable => const DebtForm('payable'),
-              QuickAction.receivable => const DebtForm('receivable'),
+              QuickAction.loan => const DebtForm('payable'),
+              QuickAction.payBill => const BillScreen(),
               QuickAction.bill => BillForm(month: businessToday(ref)),
-              QuickAction.transfer => throw StateError(
-                'Transfer cannot use this form route.',
-              ),
+              QuickAction.transfer || QuickAction.adjustment =>
+                throw StateError('Wallet movements use the wallet picker.'),
             },
           ),
         );
       }
-      if (mounted) refreshBills(ref);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)

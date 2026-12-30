@@ -4,6 +4,7 @@ import 'package:cakar/features/debts/presentation/debt_screen.dart';
 import 'package:cakar/features/debts/presentation/payment_form.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
+import 'package:cakar/features/reports/presentation/dashboard_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +32,7 @@ class _Loans extends DebtRepository {
   _Loans() : super(PrivateApi(Dio(), (_) async => null));
   final requests = <LoanFilter>[];
   final inputs = <Map<String, Object?>>[];
+  int dashboardReads = 0;
   int reads = 0;
   int reversals = 0;
   @override
@@ -103,6 +105,10 @@ Future<void> _launch(
     ProviderScope(
       overrides: [
         identityViewModelProvider.overrideWith(_Profile.new),
+        dashboardProvider(null).overrideWith((ref) async {
+          repo.dashboardReads++;
+          throw StateError('Synthetic offline dashboard');
+        }),
         debtRepositoryProvider.overrideWith((ref) async => repo),
       ],
       child: MaterialApp(
@@ -161,6 +167,12 @@ void main() {
     (tester) async {
       final repo = _Loans();
       await _launch(tester, repo);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(DebtScreen)),
+        listen: false,
+      );
+      final subscription = container.listen(dashboardProvider(null), (_, _) {});
+      addTearDown(subscription.close);
       await tester.tap(find.text('Add loan'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'Fixture');
@@ -177,6 +189,7 @@ void main() {
       }
 
       await save();
+      expect(repo.dashboardReads, 1);
       expect(repo.inputs, isEmpty);
       await tester.scrollUntilVisible(
         find.byType(Switch),
@@ -188,6 +201,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Wallet'), findsNothing);
       await save();
+      expect(repo.dashboardReads, 2);
       expect(repo.inputs.single['principal'], '9007199254740993');
       expect(repo.inputs.single['origin_kind'], 'existing');
       expect(repo.inputs.single.containsKey('wallet_id'), isFalse);
