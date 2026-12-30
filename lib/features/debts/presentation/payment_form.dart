@@ -36,6 +36,9 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
   String? walletName, error;
   bool busy = false;
   bool reviewing = false;
+  String? get originalWallet =>
+      widget.prior?.wallet ?? (widget.cancelLoan ? widget.loan.wallet : null);
+
   @override
   void dispose() {
     amount.dispose();
@@ -88,6 +91,17 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
         : widget.loan.kind == 'payable'
         ? s.debtPay
         : s.debtCollect;
+    final sourceWallet = originalWallet;
+    final originalName = cancel && sourceWallet != null
+        ? ref
+                  .read(walletDetailProvider(sourceWallet))
+                  .asData
+                  ?.value
+                  .wallet
+                  .name ??
+              s.debtKeepWallet
+        : null;
+    if (error != null) setState(() => error = null);
     reviewing = true;
     bool? accepted;
     try {
@@ -113,8 +127,22 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                   Text('${s.trxWallet}: $displayedWallet'),
                   Text('${s.walletEffectiveDate}: ${body['effective_date']}'),
                   if (body['note'] case final String value) Text(value),
-                ] else
-                  Text(s.debtConfirm),
+                ] else ...[
+                  if (widget.prior case final prior?)
+                    Text(
+                      '${widget.loan.kind == 'payable' ? s.debtExpense : s.debtIncome}: ${rupiahText(prior.fee, language)}',
+                    ),
+                  if (originalName != null)
+                    Text('${s.trxWallet}: $originalName'),
+                  Text(
+                    '${s.walletEffectiveDate}: ${widget.prior?.date ?? widget.loan.date}',
+                  ),
+                  Text(
+                    widget.cancelLoan && widget.loan.origin == 'existing'
+                        ? s.debtReverseExisting
+                        : s.debtConfirm,
+                  ),
+                ],
               ],
             ),
           ),
@@ -134,10 +162,7 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
       reviewing = false;
     }
     if (!mounted || accepted != true) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
+    setState(() => busy = true);
     try {
       final repo = await ref.read(debtRepositoryProvider.future);
       if (!mounted) return;
@@ -169,6 +194,10 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
       return const Scaffold();
     }
     ref.watch(debtRepositoryProvider);
+    final sourceWallet = originalWallet;
+    if (sourceWallet != null && sourceWallet != wallet) {
+      ref.watch(walletDetailProvider(sourceWallet));
+    }
     final payable = widget.loan.kind == 'payable';
     final displayedWallet =
         walletName ??

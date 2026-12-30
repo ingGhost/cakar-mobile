@@ -160,8 +160,10 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
     super.dispose();
   }
 
+  bool reviewing = false;
+
   Future<void> submit(String? displayedWallet) async {
-    if (busy) return;
+    if (busy || reviewing) return;
     final s = AppLocalizations.of(context)!;
     final positive = RegExp(r'^[1-9][0-9]{0,18}$');
     if (!positive.hasMatch(target.text) ||
@@ -197,31 +199,35 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
     final transaction = selected;
     final chosenWallet = link ? transaction?.walletName : displayedWallet;
     final language = Localizations.localeOf(context).languageCode;
-    final approved = await showBillReview(
-      context,
-      link ? s.billLink : s.billConfirm,
-      BillReviewDetails(
-        title: '${widget.row.name} · ${widget.row.period}',
-        details: [
-          if (chosenWallet != null && chosenWallet.isNotEmpty)
-            (label: s.trxWallet, value: chosenWallet),
-          (
-            label: s.walletEffectiveDate,
-            value: link ? transaction!.day : dayKey(date),
-          ),
-          (label: s.billTarget, value: rupiahText(target.text, language)),
-          if (!link && fee.text.isNotEmpty)
-            (label: s.debtExpense, value: rupiahText(fee.text, language)),
-        ],
-        total: (label: s.billPayAmount, value: rupiahText(payment, language)),
-        footer: link ? s.billLinkInfo : null,
-      ),
-    );
+    if (error != null) setState(() => error = null);
+    reviewing = true;
+    final bool approved;
+    try {
+      approved = await showBillReview(
+        context,
+        link ? s.billLink : s.billConfirm,
+        BillReviewDetails(
+          title: '${widget.row.name} · ${widget.row.period}',
+          details: [
+            if (chosenWallet != null && chosenWallet.isNotEmpty)
+              (label: s.trxWallet, value: chosenWallet),
+            (
+              label: s.walletEffectiveDate,
+              value: link ? transaction!.day : dayKey(date),
+            ),
+            (label: s.billTarget, value: rupiahText(target.text, language)),
+            if (!link && fee.text.isNotEmpty)
+              (label: s.debtExpense, value: rupiahText(fee.text, language)),
+          ],
+          total: (label: s.billPayAmount, value: rupiahText(payment, language)),
+          footer: link ? s.billLinkInfo : null,
+        ),
+      );
+    } finally {
+      reviewing = false;
+    }
     if (!mounted || !approved) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
+    setState(() => busy = true);
     try {
       final repo = await ref.read(billRepositoryProvider.future);
       if (!mounted) return;
