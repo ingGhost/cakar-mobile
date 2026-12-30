@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**30 Desember 2026 · M-20, ingGhost/cakar-backend#49.** APK API 26 menampilkan label pencarian terpotong ketika kueri terisi. Perbaikan memberi ruang di bawah header, dengan tes posisi label pada lebar 320 dp. Flutter analyze bersih dan 10 tes transaksi lulus. Filter hari, jenis, dompet, kategori dan catatan menghasilkan satu pengeluaran Rp70.000 pada fixture. Pencarian tanpa hasil mengosongkan daftar dan mereset kedua total ke Rp0.
+
 **30 Desember 2026 · M-60/M-61/M-63, #40.** Checklist membuka formulir peninjauan pembayaran tanpa menulis data. Status belum dibayar, sebagian dan lunas mengikuti server. Baris tetap membuka detail dan estimasi ditampilkan sekali. Flutter analyze bersih, 14 tes tagihan lulus. APK 446d0bd sebelum perubahan membuktikan pencatatan dan pembatalan Rp350.000, saldo dan selisih rekonsiliasi kembali ke awal. Verifikasi pintasan pada APK baru masih terbuka.
 
 **30 Desember 2026 · B04 dan B09.** [Regresi Android API 26](B09-LOCAL-QA.md#regresi-pinjaman-api-26) melengkapi AC-DEB-01–04 untuk empat kombinasi utang dan piutang, pembayaran, koreksi dan pembatalan dengan selisih rekonsiliasi Rp0. QA visual dan aksesibilitas menyeluruh masih terbuka pada #52.

@@ -150,6 +150,21 @@ Future<void> _launch(
 }
 
 void main() {
+  testWidgets('Floating history search label clears the app bar at 320 dp', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _launch(tester, _Transactions());
+    await tester.enterText(find.byType(TextField), 'Lunch');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Search notes or places')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.byType(AppBar)).dy),
+    );
+  });
+
   testWidgets('Creating a wallet preserves the draft until explicit discard', (
     tester,
   ) async {
