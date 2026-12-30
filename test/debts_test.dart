@@ -170,6 +170,37 @@ void main() {
   );
 
   testWidgets(
+    'correction checks the remaining principal plus the original payment exactly',
+    (tester) async {
+      final repo = _Loans();
+      await _launch(tester, repo);
+      await tester.tap(find.text('Fixture'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Rp 1'));
+      await tester.tap(find.text('Rp 1'));
+      await tester.pumpAndSettle();
+      Future<void> preview(String value) async {
+        await tester.ensureVisible(find.byType(TextField).first);
+        await tester.enterText(find.byType(TextField).first, value);
+        await tester.ensureVisible(find.text('Save'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+      }
+
+      await preview('9007199254740994');
+      expect(
+        find.text('Payment exceeds outstanding principal.'),
+        findsOneWidget,
+      );
+      expect(find.byType(AlertDialog), findsNothing);
+      await preview('9007199254740993');
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(repo.inputs, isEmpty);
+    },
+  );
+
+  testWidgets(
     'Correction sends principal and fee separately and cancellation requires confirmation',
     (tester) async {
       final repo = _Loans();

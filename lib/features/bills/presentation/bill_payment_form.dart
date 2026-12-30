@@ -175,6 +175,12 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
       setState(() => error = s.billPayInvalid);
       return;
     }
+    final payment = link ? selected!.amount : amount.text;
+    if (BigInt.parse(payment) + BigInt.parse(widget.row.paid) >
+        BigInt.parse(target.text)) {
+      setState(() => error = s.billTooMuch);
+      return;
+    }
     final input = <String, Object?>{
       'confirmed_target': target.text,
       if (link) ...{
@@ -207,10 +213,7 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
           if (!link && fee.text.isNotEmpty)
             (label: s.debtExpense, value: rupiahText(fee.text, language)),
         ],
-        total: (
-          label: s.billPayAmount,
-          value: rupiahText(link ? transaction!.amount : amount.text, language),
-        ),
+        total: (label: s.billPayAmount, value: rupiahText(payment, language)),
         footer: link ? s.billLinkInfo : null,
       ),
     );
@@ -280,7 +283,9 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
                   '${widget.row.name} · ${widget.row.period}',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                Text('${s.billPaid} Rp ${widget.row.paid}'),
+                Text(
+                  '${s.billPaid} ${BalanceVisibility.amount(context, widget.row.paid)}',
+                ),
                 if (widget.row.debt == null)
                   Wrap(
                     spacing: 8,
@@ -308,7 +313,7 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
                     title: Text(
                       selected == null
                           ? s.billPick
-                          : '${selected!.day} · Rp ${selected!.amount}',
+                          : '${selected!.day} · ${BalanceVisibility.amount(context, selected!.amount)}',
                     ),
                     subtitle: Text(selected?.walletName ?? ''),
                     onTap: () async {
@@ -436,7 +441,9 @@ class _ExpensePickerState extends ConsumerState<_ExpensePicker> {
                   if (row.editable)
                     ListTile(
                       leading: Icon(CakarIcons.resolve('receipt')),
-                      title: Text('${row.day} · Rp ${row.amount}'),
+                      title: Text(
+                        '${row.day} · ${BalanceVisibility.amount(context, row.amount)}',
+                      ),
                       subtitle: Text(
                         [
                           row.walletName,
@@ -526,7 +533,14 @@ class _BillPaymentHistoryState extends ConsumerState<BillPaymentHistory> {
                   for (final payment in result.items)
                     ListTile(
                       leading: Icon(CakarIcons.resolve('receipt')),
-                      title: Text('Rp ${payment.portions[widget.row.id]}'),
+                      title: Text(
+                        payment.portions[widget.row.id] == null
+                            ? s.billUnknown
+                            : BalanceVisibility.amount(
+                                context,
+                                payment.portions[widget.row.id]!,
+                              ),
+                      ),
                       trailing: IconButton(
                         tooltip: payment.kind == 'linked'
                             ? s.billUnlink

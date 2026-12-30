@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -77,7 +78,9 @@ class _WalletPickerState extends ConsumerState<_WalletPicker> {
                   ListTile(
                     leading: Icon(CakarIcons.resolve('wallet')),
                     title: Text(wallet.name),
-                    subtitle: Text('Rp ${wallet.balance}'),
+                    subtitle: Text(
+                      BalanceVisibility.amount(context, wallet.balance),
+                    ),
                     onTap: () => Navigator.pop(context, wallet),
                   ),
                 if (list.hasMore)
@@ -291,7 +294,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                   Text(s.trxCancelAsk),
                   if (widget.prior?.receipt != null) Text(s.receiptCancel),
                   Text(
-                    '${widget.prior!.day} · ${widget.prior!.categoryName} · Rp ${widget.prior!.amount}',
+                    '${widget.prior!.day} · ${widget.prior!.categoryName} · ${BalanceVisibility.amount(context, widget.prior!.amount)}',
                   ),
                 ] else ...[
                   Wrap(
