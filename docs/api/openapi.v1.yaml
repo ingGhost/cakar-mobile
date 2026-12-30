@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: CAKAR Mobile API
-  version: 1.0.12
+  version: 1.0.13
   description: Proposed contract baseline for PO review. All money canonical decimal strings, server BIGINT bounds; current
     owner only. TDD/ADR authoritative. PATCH omitted unchanged, null only nullable; fields must be validated. Mobile token
     revocation and app gates. Admin web shared service, not public REST.
@@ -10238,6 +10238,16 @@ components:
         merchant_name: *id014
         category_name: *id014
         icon_key: *id014
+        debt_id:
+          description: Owning loan for a loan origin or loan repayment.
+          anyOf:
+          - *id005
+          - type: 'null'
+        bill_occurrence_id:
+          description: First active period allocated to this payment, ordered by period and occurrence ID.
+          anyOf:
+          - *id005
+          - type: 'null'
         linked:
           type: boolean
         voided:
@@ -10350,6 +10360,11 @@ components:
         effective_date: *id006
         revision: *id001
         note: *id009
+        bill_occurrence_id:
+          description: First active period allocated to this payment, ordered by period and occurrence ID.
+          anyOf:
+          - *id005
+          - type: 'null'
         voided: *id002
       required:
       - id

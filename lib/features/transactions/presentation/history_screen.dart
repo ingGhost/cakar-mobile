@@ -9,6 +9,8 @@ import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../design_system/cakar_content_state.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../bills/presentation/bill_screen.dart';
+import '../../debts/presentation/debt_screen.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/presentation/catalog_screen.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -101,10 +103,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               ),
             ] else ...[
               Text(s.trxSource),
-              if (row.source == 'bill_payment' || row.linked)
-                TextButton(
+              if (row.billOccurrenceId != null ||
+                  row.source == 'bill_payment' ||
+                  row.linked)
+                TextButton.icon(
+                  icon: Icon(CakarIcons.resolve('calendar-check')),
                   onPressed: () => Navigator.pop(sheet, 'bills'),
-                  child: Text(s.billTitle),
+                  label: Text(s.billTitle),
+                )
+              else if (row.debtId != null ||
+                  ['debt', 'debt_payment'].contains(row.source))
+                TextButton.icon(
+                  icon: Icon(CakarIcons.resolve('hand-coins')),
+                  onPressed: () => Navigator.pop(sheet, 'debts'),
+                  label: Text(s.debtTitle),
                 ),
               if (['wallet_movement', 'wallet_opening'].contains(row.source))
                 TextButton(
@@ -126,17 +138,36 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       return;
     }
     if (result == 'bills') {
-      await context.push('/bills');
+      if (row.billOccurrenceId case final id?) {
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(builder: (_) => BillDetail(id)),
+        );
+      } else {
+        await context.push('/bills');
+      }
       if (mounted) ref.invalidate(historyProvider);
       return;
     }
     if (result == 'debts') {
-      await context.push('/debts');
+      if (row.debtId case final id?) {
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(builder: (_) => DebtDetail(id)),
+        );
+      } else {
+        await context.push('/debts');
+      }
       if (mounted) ref.invalidate(historyProvider);
       return;
     }
     if (result == 'wallets') {
-      await context.push('/wallets');
+      await context.push(
+        Uri(
+          path: '/wallets',
+          queryParameters: {'open': ?row.wallet},
+        ).toString(),
+      );
       if (mounted) ref.invalidate(historyProvider);
       return;
     }

@@ -51,6 +51,10 @@ class Entry {
       amount = row['amount'] as String,
       day = row['effective_date'] as String,
       source = row['source_kind'] as String,
+      debtId =
+          row['debt_id'] as String? ??
+          (row['source_kind'] == 'debt' ? row['source_id'] as String? : null),
+      billOccurrenceId = row['bill_occurrence_id'] as String?,
       revision = row['revision'] as int,
       wallet = row['wallet_id'] as String?,
       walletName = row['wallet_name'] as String?,
@@ -67,6 +71,7 @@ class Entry {
       voided = row['voided'] as bool? ?? false;
   final String id, kind, amount, day, source;
   final int revision;
+  final String? debtId, billOccurrenceId;
   final String? wallet,
       walletName,
       category,
@@ -83,6 +88,7 @@ class Entry {
       category != null &&
       categoryName != null &&
       !linked &&
+      billOccurrenceId == null &&
       !voided &&
       ['income', 'expense'].contains(kind);
 }

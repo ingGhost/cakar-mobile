@@ -8,6 +8,10 @@ Repo `cakar-backend` adalah pemilik kanonik pada `docs/api/openapi.v1.yaml`. Ber
 
 ## Snapshot saat ini
 
+OpenAPI 1.0.13. Riwayat transaksi menyediakan debt_id dan bill_occurrence_id opsional. Riwayat pembayaran pinjaman juga dapat menunjuk periode tagihan aktif. Pelunasan beberapa periode membuka periode terdahulu yang dialokasikan. SHA-256 4adacc7cbd5336e5014193c930b1ec697b56b7656240e3a80a443c4446f30c08. Sumber backend bd5d9bf5ad9f219c5a98db916fe02a104c36feab.
+
+## Snapshot sebelumnya
+
 OpenAPI 1.0.12. Profil meminta metadata paket secara opsional melalui `GET /me?include_plan=true`. SHA-256 `9ba521ca18ff6ad7a6d7bced23acee48493fd1eb29b26e4a5ecbc8895c56c45d`. Sumber backend `1851a7abd183fd983f5ce2db71b8dbfd920ea1d5`.
 
 ## Snapshot sebelumnya

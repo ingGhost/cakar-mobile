@@ -9,6 +9,8 @@ import 'package:cakar/features/wallets/presentation/wallet_view_model.dart';
 import 'package:cakar/features/wallets/data/wallet_repository.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/core/network/private_api.dart';
+import 'package:cakar/features/bills/presentation/bill_screen.dart';
+import 'package:cakar/features/debts/presentation/debt_screen.dart';
 import 'package:cakar/features/catalog/data/catalog_repository.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
 import 'package:cakar/l10n/generated/app_localizations.dart';
@@ -58,6 +60,7 @@ class _Picker extends ReceiptPicker {
 
 class _Transactions extends TransactionRepository {
   _Transactions() : super(PrivateApi(Dio(), (_) async => null));
+  Entry? single;
   final inputs = <Map<String, Object?>>[];
   final filters = <HistoryFilter>[];
   final uploads = <String>[];
@@ -74,7 +77,7 @@ class _Transactions extends TransactionRepository {
       income: '0',
       expense: '9223372036854775808',
       items: cursor == null
-          ? [entry('a')]
+          ? [single ?? entry('a')]
           : [entry('a'), entry('b'), entry('c', bill: true)],
       next: cursor == null ? 'cursor' : null,
     );
@@ -141,6 +144,39 @@ Future<void> _launch(WidgetTester tester, _Transactions server) async {
 }
 
 void main() {
+  for (final bill in [true, false]) {
+    testWidgets(
+      'source opens exact ${bill ? 'bill period' : 'loan'} from a loan repayment',
+      (tester) async {
+        final server = _Transactions()
+          ..single = Entry.fromJson({
+            'id': 'cash',
+            'kind': 'debt_payment',
+            'amount': '400',
+            'effective_date': '2026-12-01',
+            'source_kind': 'debt_payment',
+            'revision': 1,
+            'debt_id': 'loan',
+            'source_id': 'repayment',
+            if (bill) 'bill_occurrence_id': 'period',
+          });
+        await _launch(tester, server);
+        await tester.tap(find.text('Payment history'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(bill ? 'Bills' : 'Loans'));
+        await tester.pumpAndSettle();
+        if (bill) {
+          expect(
+            tester.widget<BillDetail>(find.byType(BillDetail)).id,
+            'period',
+          );
+        } else {
+          expect(tester.widget<DebtDetail>(find.byType(DebtDetail)).id, 'loan');
+        }
+      },
+    );
+  }
+
   test(
     'Linked source cannot be edited or canceled by a manual command',
     () async {
