@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · Pembayaran tagihan dan transaksi.** [Bukti fungsional](B09-LOCAL-QA.md#transaksi-dan-tagihan) mencakup transaksi manual, koreksi, filter, cicilan, penautan dan pembatalan melalui APK local. Matriks kedua repo kini selaras untuk 90 ID. Tercatat 37 PASS, 52 PARTIAL dan 1 DEFERRED. QA lintas layar dan persetujuan rilis tetap terbuka.
+
 **30 Desember 2026 · M-20 dan M-21.** Setelah pembatalan manual dari Android API 26, saldo pulih tetapi snackbar menyatakan transaksi disimpan. Konfirmasi kini menyatakan pembatalan dalam bahasa Indonesia dan Inggris. Pesan kegagalan menyebut riwayat transaksi dan dapat dicoba lagi. Flutter analyze dan 12 tes transaksi lulus, termasuk pemulihan daftar setelah kegagalan halaman awal dan berikutnya tanpa duplikasi.
 
 **30 Desember 2026 · M-20, ingGhost/cakar-backend#49.** APK API 26 menampilkan label pencarian terpotong ketika kueri terisi. Perbaikan memberi ruang di bawah header, dengan tes posisi label pada lebar 320 dp. Flutter analyze bersih dan 10 tes transaksi lulus. Filter hari, jenis, dompet, kategori dan catatan menghasilkan satu pengeluaran Rp70.000 pada fixture. Pencarian tanpa hasil mengosongkan daftar dan mereset kedua total ke Rp0.
