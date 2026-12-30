@@ -361,6 +361,8 @@
       }
     }
   },
+  "announcementSince": "Since {start}",
+  "@announcementSince": {"placeholders": {"start": {"type": "String"}}},
   "announcementTitle": "Announcements",
   "announcementRetry": "Retry announcements",
   "announcementEmpty": "No active announcements."

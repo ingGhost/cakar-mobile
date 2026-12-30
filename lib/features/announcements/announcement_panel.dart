@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,24 +35,50 @@ class Announcement {
       !startsAt.isAfter(now) && (expiresAt?.isAfter(now) ?? true);
 }
 
+final announcementClockProvider = Provider<DateTime Function()>(
+  (ref) => DateTime.now,
+);
+
+// Rebuild both routes at the next boundary, even if the app stays in front.
+final _activeAnnouncements =
+    Provider.autoDispose<AsyncValue<List<Announcement>>>((ref) {
+      final now = ref.watch(announcementClockProvider)();
+      return ref.watch(announcementsProvider).whenData((items) {
+        DateTime? boundary;
+        for (final item in items) {
+          final next = item.startsAt.isAfter(now)
+              ? item.startsAt
+              : item.expiresAt;
+          if (next != null &&
+              next.isAfter(now) &&
+              (boundary == null || next.isBefore(boundary))) {
+            boundary = next;
+          }
+        }
+        if (boundary != null) {
+          final timer = Timer(boundary.difference(now), ref.invalidateSelf);
+          ref.onDispose(timer.cancel);
+        }
+        return items
+            .where((item) => item.isActive(now))
+            .toList(growable: false);
+      });
+    });
+
 class AnnouncementPanel extends ConsumerWidget {
   const AnnouncementPanel({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = AppLocalizations.of(context)!;
-    final data = ref.watch(announcementsProvider);
+    final data = ref.watch(_activeAnnouncements);
     return data.when(
       loading: () => const SizedBox.shrink(),
       error: (_, _) => TextButton(
         onPressed: () => ref.invalidate(announcementsProvider),
         child: Text(s.announcementRetry),
       ),
-      data: (items) {
-        final now = DateTime.now();
-        final visible = items
-            .where((item) => item.isActive(now))
-            .toList(growable: false);
+      data: (visible) {
         if (visible.isEmpty) return const SizedBox.shrink();
         return Card(
           child: ListTile(
@@ -75,6 +103,23 @@ class AnnouncementPanel extends ConsumerWidget {
 class _AnnouncementList extends ConsumerWidget {
   const _AnnouncementList();
 
+  String _period(BuildContext context, Announcement item) {
+    final labels = MaterialLocalizations.of(context);
+    String format(DateTime value) {
+      final local = value.toLocal();
+      final time = labels.formatTimeOfDay(
+        TimeOfDay.fromDateTime(local),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+      );
+      return '${labels.formatShortDate(local)} · $time';
+    }
+
+    final start = format(item.startsAt);
+    return item.expiresAt == null
+        ? AppLocalizations.of(context)!.announcementSince(start)
+        : '$start – ${format(item.expiresAt!)}';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = AppLocalizations.of(context)!;
@@ -82,7 +127,7 @@ class _AnnouncementList extends ConsumerWidget {
       appBar: AppBar(title: Text(s.announcementTitle)),
       body: SafeArea(
         child: ref
-            .watch(announcementsProvider)
+            .watch(_activeAnnouncements)
             .when(
               loading: () => Center(
                 child: CircularProgressIndicator(semanticsLabel: s.authLoading),
@@ -93,11 +138,7 @@ class _AnnouncementList extends ConsumerWidget {
                   child: Text(s.announcementRetry),
                 ),
               ),
-              data: (items) {
-                final now = DateTime.now();
-                final visible = items
-                    .where((item) => item.isActive(now))
-                    .toList(growable: false);
+              data: (visible) {
                 if (visible.isEmpty) {
                   return Center(child: Text(s.announcementEmpty));
                 }
@@ -109,7 +150,17 @@ class _AnnouncementList extends ConsumerWidget {
                     return Card(
                       child: ListTile(
                         title: Text(item.title),
-                        subtitle: Text(item.body),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _period(context, item),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(item.body),
+                          ],
+                        ),
                       ),
                     );
                   },
