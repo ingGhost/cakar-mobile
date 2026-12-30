@@ -14,6 +14,7 @@ import '../../transactions/presentation/transaction_form.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../data/report_repository.dart';
 import 'dashboard_view_model.dart';
+import 'obligation_breakdown.dart';
 import 'report_view_model.dart';
 
 enum _View { overview, categories, trend, cash }
@@ -195,8 +196,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                     Text('${row.asOf} · ${s.reportArchivedIncluded}'),
                     _money(s.reportAvailable, row.available),
                     Text('${s.reportCurrentMonth} · ${row.currentMonth}'),
-                    if (row.unknown > 0)
-                      Text('${s.billUnknown} ${row.unknown}'),
+                    ObligationBreakdown(row),
                   ],
                 ),
               ),

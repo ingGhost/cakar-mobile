@@ -1,4 +1,5 @@
 import 'package:cakar/core/network/private_api.dart';
+import 'package:cakar/design_system/balance_visibility.dart';
 import 'package:cakar/features/identity/data/app_access.dart';
 import 'package:cakar/features/identity/presentation/identity_view_model.dart';
 import 'package:cakar/features/reports/data/dashboard_repository.dart';
@@ -143,11 +144,11 @@ class _Dashboard extends DashboardRepository {
     'expense': '2',
     'debt_remaining': '0',
     'receivable_remaining': '0',
-    'current_month_remaining_estimate': '0',
-    'estimated_obligation_count': 0,
-    'unknown_obligation_count': 0,
-    'arrears_known_amount': '0',
-    'arrears_unknown_count': 0,
+    'current_month_remaining_estimate': '8',
+    'estimated_obligation_count': 1,
+    'unknown_obligation_count': 2,
+    'arrears_known_amount': '31',
+    'arrears_unknown_count': 1,
     'recent_transactions': <Map<String, dynamic>>[],
   });
 }
@@ -156,6 +157,7 @@ Future<void> _mountReports(
   WidgetTester tester,
   _Reports repo, {
   String? month = '2026-02',
+  bool hidden = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -189,7 +191,10 @@ Future<void> _mountReports(
         locale: const Locale('en'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: ReportsScreen(month: month),
+        home: BalanceVisibility(
+          hidden: hidden,
+          child: ReportsScreen(month: month),
+        ),
       ),
     ),
   );
@@ -247,6 +252,40 @@ void main() {
       expect(find.text('Selected period · 2026-01'), findsOneWidget);
     },
   );
+
+  for (final hidden in [false, true]) {
+    testWidgets(
+      'Historical overview keeps current arrears separate, hidden=$hidden',
+      (tester) async {
+        await _mountReports(
+          tester,
+          _Reports(),
+          month: '2026-01',
+          hidden: hidden,
+        );
+        expect(find.text('Selected period · 2026-01'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Arrears with unknown amounts 1'),
+          110,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(find.text('Current month · 2026-02'), findsOneWidget);
+        expect(find.text('Estimate 1'), findsOneWidget);
+        expect(find.text('Unknown 2'), findsOneWidget);
+        expect(
+          find.text(hidden ? 'Outstanding · Hidden' : 'Outstanding · Rp 8'),
+          findsOneWidget,
+        );
+        expect(
+          find.text(hidden ? 'Arrears · Hidden' : 'Arrears · Rp 31'),
+          findsOneWidget,
+        );
+        if (hidden) {
+          expect(find.bySemanticsLabel(RegExp(r'Rp\s')), findsNothing);
+        }
+      },
+    );
+  }
 
   testWidgets('Reconciliation opens history for the exact wallet and period', (
     tester,
