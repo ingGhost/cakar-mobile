@@ -57,8 +57,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     if (changed == true && mounted) {
       ref.invalidate(historyProvider);
       setState(() => generation++);
+      final s = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.trxSaved)),
+        SnackBar(content: Text(cancel ? s.trxCancelled : s.trxSaved)),
       );
     }
   }
@@ -379,7 +380,7 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
           child: TextButton.icon(
             onPressed: () => ref.invalidate(provider),
             icon: Icon(CakarIcons.resolve('refresh-cw')),
-            label: Text('${s.catalogFailed} ${s.retryIdentity}'),
+            label: Text('${s.trxLoadFailed} ${s.retryIdentity}'),
           ),
         );
         if (first == null) return footer;

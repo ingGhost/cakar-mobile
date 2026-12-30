@@ -61,6 +61,7 @@ class _Picker extends ReceiptPicker {
 class _Transactions extends TransactionRepository {
   _Transactions() : super(PrivateApi(Dio(), (_) async => null));
   Entry? single;
+  bool failHistory = false;
   final inputs = <Map<String, Object?>>[];
   final filters = <HistoryFilter>[];
   final uploads = <String>[];
@@ -73,6 +74,7 @@ class _Transactions extends TransactionRepository {
   @override
   Future<HistoryPage> history(HistoryFilter filter, String? cursor) async {
     filters.add(filter);
+    if (failHistory) throw StateError('Interrupted');
     return (
       income: '0',
       expense: '9223372036854775808',
@@ -150,6 +152,52 @@ Future<void> _launch(
 }
 
 void main() {
+  testWidgets('Retry preserves the first page and does not duplicate rows', (
+    tester,
+  ) async {
+    final server = _Transactions()..failHistory = true;
+    await _launch(tester, server);
+    final retry = find.text('Could not load transaction history. Try again');
+    expect(retry, findsOneWidget);
+    server.failHistory = false;
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch'), findsOneWidget);
+    server.failHistory = true;
+    await tester.tap(find.text('Load more'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch'), findsOneWidget);
+    expect(retry, findsOneWidget);
+    server.failHistory = false;
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(retry, findsNothing);
+    expect(find.text('Lunch'), findsNWidgets(2));
+    expect(server.filters, hasLength(4));
+  });
+
+  testWidgets('Reversing an entry confirms cancellation instead of saving', (
+    tester,
+  ) async {
+    final server = _Transactions();
+    await _launch(tester, server);
+    await tester.tap(find.text('Lunch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel transaction'));
+    await tester.pumpAndSettle();
+    expect(server.inputs, isEmpty);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ListView),
+        matching: find.text('Cancel transaction'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(server.inputs, hasLength(1));
+    expect(find.text('Transaction cancelled'), findsOneWidget);
+    expect(find.text('Transaction saved'), findsNothing);
+  });
+
   testWidgets('Floating history search label clears the app bar at 320 dp', (
     tester,
   ) async {

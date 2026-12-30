@@ -165,6 +165,8 @@
   "trxDiscard": "Buang",
   "trxNew": "Catat transaksi",
   "trxChoose": "Pilih",
+  "trxCancelled": "Transaksi dibatalkan",
+  "trxLoadFailed": "Riwayat transaksi gagal dimuat.",
   "trxLoad": "Memuat riwayat",
   "trxNeedWallet": "Buat dompet dahulu",
   "trxSaved": "Transaksi tersimpan",
