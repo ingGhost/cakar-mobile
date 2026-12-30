@@ -81,6 +81,7 @@
   "walletSave": "Simpan",
   "walletNegativeWarning": "Perubahan ini membuat saldo negatif. Lanjutkan bila memang sesuai catatan Anda.",
   "walletArchiveWarning": "Dompet masih memiliki saldo. Saldo dan riwayat tetap dihitung setelah diarsipkan.",
+  "walletActionDenied": "Tindakan ini tidak tersedia untuk akun Anda.",
   "walletQuota": "Batas jumlah dompet aktif tercapai.",
   "walletRevisionConflict": "Dompet sudah berubah. Tutup formulir dan muat ulang sebelum mencoba lagi.",
   "walletSaveFailed": "Permintaan dompet belum berhasil dikonfirmasi. Periksa isian atau coba lagi.",

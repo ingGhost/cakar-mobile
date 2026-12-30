@@ -2,6 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/wallet_repository.dart';
 
+final walletAccessProvider = FutureProvider.autoDispose<WalletAccess>(
+  (ref) async => (await ref.watch(walletRepositoryProvider.future)).access(),
+  retry: (_, _) => null,
+);
+
 final walletListProvider = FutureProvider.autoDispose
     .family<WalletList, ({bool includeArchived, int page})>((
       ref,

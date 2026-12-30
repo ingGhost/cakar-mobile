@@ -119,6 +119,11 @@ Future<void> _launch(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        walletAccessProvider.overrideWith(
+          (ref) async => WalletAccess.fromJson([
+            {'key': 'wallets.create', 'allowed': true},
+          ]),
+        ),
         if (wallets != null)
           walletRepositoryProvider.overrideWith((ref) async => wallets),
         receiptPickerProvider.overrideWithValue(_Picker()),

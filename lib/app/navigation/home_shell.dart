@@ -19,7 +19,9 @@ import '../../features/reminders/data/device_notifications.dart';
 import '../../features/reports/presentation/dashboard_view_model.dart';
 import '../../features/transactions/presentation/transaction_form.dart';
 import '../../features/wallets/data/wallet_repository.dart';
+import '../../features/wallets/presentation/wallet_action_gate.dart';
 import '../../features/wallets/presentation/wallet_movement_dialog.dart';
+import '../../features/wallets/presentation/wallet_view_model.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 enum QuickAction { expense, income, transfer, payable, receivable, bill }
@@ -76,6 +78,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 
   void _refreshAccess() {
+    ref.invalidate(walletAccessProvider);
     ref.invalidate(announcementsProvider);
     if (!ref.read(identityViewModelProvider).isLoading) {
       ref.invalidate(identityViewModelProvider);
@@ -128,10 +131,21 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 (QuickAction.receivable, 'hand-coins', s.debtReceivable),
                 (QuickAction.bill, 'calendar-check', s.billAdd),
               ])
-                ListTile(
-                  leading: Icon(CakarIcons.resolve(icon)),
-                  title: Text(label),
-                  onTap: () => Navigator.pop(sheet, action),
+                Builder(
+                  builder: (context) {
+                    final tile = ListTile(
+                      leading: Icon(CakarIcons.resolve(icon)),
+                      title: Text(label),
+                      onTap: () => Navigator.pop(sheet, action),
+                    );
+                    return action == QuickAction.transfer
+                        ? WalletActionGate(
+                            action: 'transfer',
+                            label: label,
+                            child: tile,
+                          )
+                        : tile;
+                  },
                 ),
             ],
           ),

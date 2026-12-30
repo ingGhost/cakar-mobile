@@ -15,6 +15,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/wallet_repository.dart';
 import 'wallet_movement_dialog.dart';
+import 'wallet_action_gate.dart';
 import 'wallet_view_model.dart';
 
 class WalletScreen extends ConsumerStatefulWidget {
@@ -38,6 +39,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     _lifecycle = AppLifecycleListener(
       onResume: () {
         ref.invalidate(identityViewModelProvider);
+        ref.invalidate(walletAccessProvider);
         ref.invalidate(walletListProvider);
         ref.invalidate(walletDetailProvider);
       },
@@ -87,6 +89,8 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       )),
     );
     final pages = requested.map(ref.watch).toList();
+    // Keep one access snapshot while list rows scroll out or detail loads.
+    final access = ref.watch(walletAccessProvider).asData?.value;
     final selected = _selected;
     if (selected != null) {
       final detail = walletDetailProvider(selected);
@@ -106,7 +110,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                 ],
               ),
             ),
-            data: (data) => _detail(strings, data),
+            data: (data) => _detail(strings, data, access),
           );
     }
     final first = pages.first;
@@ -166,10 +170,14 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                     _page = 1;
                   }),
                 ),
-                FilledButton.icon(
-                  icon: Icon(CakarIcons.resolve('plus')),
-                  onPressed: () => _edit('create'),
-                  label: Text(strings.walletNew),
+                WalletActionGate(
+                  action: 'create',
+                  label: strings.walletNew,
+                  child: FilledButton.icon(
+                    icon: Icon(CakarIcons.resolve('plus')),
+                    onPressed: () => _edit('create'),
+                    label: Text(strings.walletNew),
+                  ),
                 ),
               ],
             );
@@ -242,7 +250,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     ],
   );
 
-  Widget _detail(AppLocalizations strings, WalletDetail data) {
+  Widget _detail(
+    AppLocalizations strings,
+    WalletDetail data,
+    WalletAccess? access,
+  ) {
     final wallet = data.wallet;
     return ListView.builder(
       key: PageStorageKey(wallet.id),
@@ -271,18 +283,27 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                 Wrap(
                   spacing: 8,
                   children: [
-                    TextButton.icon(
-                      key: const ValueKey('wallet-new-transfer'),
-                      onPressed: () => _movement(wallet, 'transfer', 'create'),
-                      icon: Icon(CakarIcons.resolve('arrow-left-right')),
-                      label: Text(strings.walletTransfer),
+                    WalletActionGate(
+                      action: 'transfer',
+                      label: strings.walletTransfer,
+                      child: TextButton.icon(
+                        key: const ValueKey('wallet-new-transfer'),
+                        onPressed: () =>
+                            _movement(wallet, 'transfer', 'create'),
+                        icon: Icon(CakarIcons.resolve('arrow-left-right')),
+                        label: Text(strings.walletTransfer),
+                      ),
                     ),
-                    TextButton.icon(
-                      key: const ValueKey('wallet-new-adjustment'),
-                      onPressed: () =>
-                          _movement(wallet, 'adjustment', 'create'),
-                      icon: Icon(CakarIcons.resolve('sliders-horizontal')),
-                      label: Text(strings.walletAdjustment),
+                    WalletActionGate(
+                      action: 'adjustment',
+                      label: strings.walletAdjustment,
+                      child: TextButton.icon(
+                        key: const ValueKey('wallet-new-adjustment'),
+                        onPressed: () =>
+                            _movement(wallet, 'adjustment', 'create'),
+                        icon: Icon(CakarIcons.resolve('sliders-horizontal')),
+                        label: Text(strings.walletAdjustment),
+                      ),
                     ),
                   ],
                 ),
@@ -299,20 +320,22 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                     icon: Icon(CakarIcons.resolve('undo-2')),
                     label: Text(strings.walletCorrect),
                   ),
-                  TextButton.icon(
-                    onPressed: () =>
-                        _edit(wallet.archived ? 'restore' : 'archive', data),
-                    icon: Icon(
-                      CakarIcons.resolve(
-                        wallet.archived ? 'archive-restore' : 'archive',
+                  if (wallet.archived)
+                    WalletActionGate(
+                      action: 'create',
+                      label: strings.walletRestore,
+                      child: TextButton.icon(
+                        onPressed: () => _edit('restore', data),
+                        icon: Icon(CakarIcons.resolve('archive-restore')),
+                        label: Text(strings.walletRestore),
                       ),
+                    )
+                  else
+                    TextButton.icon(
+                      onPressed: () => _edit('archive', data),
+                      icon: Icon(CakarIcons.resolve('archive')),
+                      label: Text(strings.walletArchive),
                     ),
-                    label: Text(
-                      wallet.archived
-                          ? strings.walletRestore
-                          : strings.walletArchive,
-                    ),
-                  ),
                 ],
               ),
               Text(
@@ -325,7 +348,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         }
         final item = data.history[index - 1];
         return ListTile(
-          trailing: item['movement'] is Map<String, dynamic>
+          trailing:
+              item['movement'] is Map<String, dynamic> &&
+                  access?.allows(item['movement']['kind'] as String) == true
               ? _movementActions(
                   strings,
                   wallet,
@@ -439,6 +464,9 @@ Future<Wallet?> editWallet(
     ),
   );
   if (!context.mounted || saved == null) return null;
+  if (const {'create', 'archive', 'restore'}.contains(operation)) {
+    ref.invalidate(walletAccessProvider);
+  }
   ref.invalidate(walletListProvider);
   ref.invalidate(walletDetailProvider(saved.id));
   return saved;
@@ -531,6 +559,9 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
     } on DioException catch (error) {
       final body = error.response?.data;
       if (mounted) {
+        if (error.response?.statusCode == 403) {
+          ref.invalidate(walletAccessProvider);
+        }
         setState(() {
           final code = body is Map ? body['code'] : null;
           _problem = code is String ? code : 'UNKNOWN';
@@ -572,6 +603,9 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
       'NEGATIVE_BALANCE_CONFIRMATION_REQUIRED' => s.walletNegativeWarning,
       'ARCHIVE_NONZERO_CONFIRMATION_REQUIRED' => s.walletArchiveWarning,
       'QUOTA_EXCEEDED' => s.walletQuota,
+      'FEATURE_UNAVAILABLE' ||
+      'ENTITLEMENT_REQUIRED' ||
+      'QUOTA_UNAVAILABLE' => s.walletActionDenied,
       'REVISION_CONFLICT' => s.walletRevisionConflict,
       null => null,
       _ => s.walletSaveFailed,

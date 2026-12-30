@@ -11,6 +11,7 @@ import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../data/wallet_repository.dart';
+import 'wallet_view_model.dart';
 
 class WalletMovementDialog extends ConsumerStatefulWidget {
   const WalletMovementDialog({
@@ -165,6 +166,9 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
     } on DioException catch (failure) {
       if (!mounted) return;
       final response = failure.response?.data;
+      if (failure.response?.statusCode == 403) {
+        ref.invalidate(walletAccessProvider);
+      }
       setState(() {
         final token = response is Map ? response['confirmation_token'] : null;
         _confirmation = token is String ? token : null;
@@ -211,6 +215,9 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
             ? s.walletNegativeWarning
             : null,
       'NEGATIVE_BALANCE_CONFIRMATION_REQUIRED' => s.walletNegativeWarning,
+      'FEATURE_UNAVAILABLE' ||
+      'ENTITLEMENT_REQUIRED' ||
+      'QUOTA_UNAVAILABLE' => s.walletActionDenied,
       'REVISION_CONFLICT' => s.walletRevisionConflict,
       'NO_BALANCE_CHANGE' => s.walletNoBalanceChange,
       'WALLET_ARCHIVED' => s.walletArchived,
