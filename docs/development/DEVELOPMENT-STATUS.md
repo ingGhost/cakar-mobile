@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · Bahasa notifikasi Android.** Verifikasi alarm API 26 menemukan isi berbahasa Indonesia meski UI memakai Inggris dari sistem. Sinkronisasi kini mengikuti bahasa hasil resolusi aplikasi. Flutter analyze dan uji lifecycle lulus untuk bahasa sistem, pilihan eksplisit, kembali ke sistem, ID stabil dan logout. Pengujian perangkat dan bukti #58 dicatat terpisah.
+
 **B09 · Pengaturan pengingat.** Flutter analyze bersih dan tiga tes widget pengingat lulus. Setelah preferensi diterima server, kegagalan izin Android memunculkan tindakan untuk membuka pengaturan perangkat. Kesalahan memuat preferensi dapat dicoba ulang. Label H−1 menggunakan bentuk tunggal dalam bahasa Inggris. Bukti jadwal Android mengikuti ingGhost/cakar-backend#58.
 
 **B09 · Pembayaran tagihan dan transaksi.** [Bukti fungsional](B09-LOCAL-QA.md#transaksi-dan-tagihan) mencakup transaksi manual, koreksi, filter, cicilan, penautan dan pembatalan melalui APK local. Matriks kedua repo kini selaras untuk 90 ID. Tercatat 37 PASS, 52 PARTIAL dan 1 DEFERRED. QA lintas layar dan persetujuan rilis tetap terbuka.
