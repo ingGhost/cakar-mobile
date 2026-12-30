@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B07-R · M-22 dan M-24.** Pilihan dompet aktif memungkinkan pembuatan dompet dengan tanggal profil dan pemilihan hasil server tanpa mengirim transaksi. Keluar dari draf yang berubah meminta konfirmasi. Flutter analyze bersih, 14 pengujian terkait lulus. Verifikasi perangkat masih mengikuti #31.
+
 **M-21/M-51 · Buka sumber yang tepat.** Detail transaksi dan pembayaran pinjaman bertaut membuka periode tagihan aktif. Pembayaran pinjaman mandiri membuka detail pinjamannya. Transfer dan adjustment membawa ID dompet. Snapshot OpenAPI 1.0.13 identik dengan backend PR #114. Flutter analyze bersih dan 13 tes Flutter lulus. QA Pending untuk alur perangkat. [Detail transaksi #31](https://github.com/ingGhost/cakar-mobile/issues/31).
 
 **BR-05 · Tanggal profil pengguna.** Mobile mengambil zona waktu dari respons autentikasi profil dan provisioning. Perubahan zona profil memicu pembaruan sesi. Tanggal awal transaksi, transfer, adjustment, pinjaman, pembayaran, tagihan dan pemilihan periode memakai kalender akun. Penghitungan tanggal mencakup pergantian bulan Jakarta dan Makassar serta pergantian tahun New York. Flutter analyze bersih dan 31 tes terarah lulus. Uji perubahan zona di Android masuk batch QA. [Profil #54](https://github.com/ingGhost/cakar-mobile/issues/54).

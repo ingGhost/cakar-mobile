@@ -13,6 +13,7 @@ import '../../catalog/presentation/catalog_screen.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../../wallets/presentation/wallet_view_model.dart';
+import '../../wallets/presentation/wallet_screen.dart' show editWallet;
 import '../data/transaction_repository.dart';
 import 'transaction_view_model.dart';
 import 'receipt_editor.dart';
@@ -63,6 +64,17 @@ class _WalletPickerState extends ConsumerState<_WalletPicker> {
             ),
             data: (list) => ListView(
               children: [
+                if (!widget.archived)
+                  ListTile(
+                    leading: Icon(CakarIcons.resolve('plus')),
+                    title: Text(s.walletNew),
+                    onTap: () async {
+                      final saved = await editWallet(context, ref, 'create');
+                      if (context.mounted && saved != null) {
+                        Navigator.pop(context, saved);
+                      }
+                    },
+                  ),
                 if (page > 1)
                   TextButton(
                     onPressed: () => setState(() => page--),
@@ -108,14 +120,17 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   late final amount = TextEditingController(text: widget.prior?.amount);
   late final note = TextEditingController(text: widget.prior?.note);
   late final place = TextEditingController(text: widget.prior?.merchantName);
-  late CatalogKind kind = widget.prior == null
+  late final CatalogKind initialKind = widget.prior == null
       ? widget.initialKind
       : widget.prior!.kind == 'income'
       ? CatalogKind.income
       : CatalogKind.expense;
-  late DateTime day = widget.prior == null
+  late CatalogKind kind = initialKind;
+  late final DateTime initialDate = widget.prior == null
       ? businessToday(ref)
       : DateTime.parse(widget.prior!.day);
+  late DateTime day = initialDate;
+  String? suggestedWallet;
   late String? wallet = widget.prior?.wallet,
       walletName = widget.prior?.walletName;
   late String? merchant = widget.prior?.merchant;
@@ -138,6 +153,40 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     place.dispose();
     super.dispose();
   }
+
+  Future<void> _leaveDraft() async {
+    if (busy) return;
+    final s = AppLocalizations.of(context)!;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(s.trxDiscardAsk),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(s.cancelDeletion),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(s.trxDiscard),
+          ),
+        ],
+      ),
+    );
+    if (mounted && discard == true) Navigator.pop(context);
+  }
+
+  bool get _dirty =>
+      !widget.cancel &&
+      (amount.text != (widget.prior?.amount ?? '') ||
+          note.text != (widget.prior?.note ?? '') ||
+          place.text != (widget.prior?.merchantName ?? '') ||
+          category?.id != widget.prior?.category ||
+          draft != null ||
+          kind != initialKind ||
+          merchant != widget.prior?.merchant ||
+          wallet != (widget.prior?.wallet ?? suggestedWallet) ||
+          dayKey(day) != dayKey(initialDate));
 
   Future<void> submit() async {
     if (busy) return;
@@ -263,12 +312,15 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
           ?.value
           .wallet;
       if (last != null && !last.archived) {
-        wallet = last.id;
+        suggestedWallet = wallet = last.id;
         walletName = last.name;
       }
     }
     return PopScope(
-      canPop: !busy,
+      canPop: !busy && !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !busy && _dirty) _leaveDraft();
+      },
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -313,6 +365,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                   ),
                   TextField(
                     controller: amount,
+                    onChanged: (_) => setState(() {}),
                     style: CakarTheme.amountEntry(context),
                     keyboardType: TextInputType.number,
                     maxLength: 19,
@@ -388,7 +441,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                       TextField(
                         controller: place,
                         maxLength: 200,
-                        onChanged: (_) => merchant = null,
+                        onChanged: (_) => setState(() => merchant = null),
                         decoration: InputDecoration(
                           labelText: s.trxPlace,
                           suffixIcon: IconButton(
@@ -418,6 +471,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                         ),
                       TextField(
                         controller: note,
+                        onChanged: (_) => setState(() {}),
                         maxLength: 2000,
                         maxLines: 3,
                         decoration: InputDecoration(labelText: s.trxNote),
