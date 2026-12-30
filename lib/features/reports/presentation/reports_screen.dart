@@ -352,16 +352,9 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
   Widget _cash(AppLocalizations s) {
     final provider = reconciliationProvider((month: month, wallet: wallet?.id));
     final row = ref.watch(provider);
-    // The all-wallet summary can be compared to the cash components independently.
-    final summary = wallet == null
-        ? ref.watch(summaryReportProvider(month))
-        : null;
     return row.when(
       loading: () => CollectionLoading(label: s.reportReconciliation),
-      error: (_, _) => _Retry(() {
-        ref.invalidate(provider);
-        if (wallet == null) ref.invalidate(summaryReportProvider(month));
-      }),
+      error: (_, _) => _Retry(() => ref.invalidate(provider)),
       data: (data) {
         final balanced = BigInt.parse(data.difference) == BigInt.zero;
         return ListView(
@@ -384,8 +377,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
             const Divider(),
             _money(s.catalogIncome, data.income),
             _money(s.catalogExpense, data.expense),
-            if (summary?.asData?.value case final total?)
-              _money(s.reportNet, total.net),
+            if (wallet == null) _netIncome(s, data.month),
             _money(s.reportPrincipal, data.principal),
             _money(s.reportOpeningMovement, data.openingMovements),
             _money(s.walletAdjustment, data.adjustment),
@@ -397,6 +389,33 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
         );
       },
     );
+  }
+
+  Widget _netIncome(AppLocalizations s, String period) {
+    // Pin the separate summary request to the statement, even across midnight.
+    final provider = summaryReportProvider(period);
+    final summary = ref.watch(provider);
+    if (summary.isLoading) {
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(s.reportNet),
+        subtitle: LinearProgressIndicator(semanticsLabel: s.reportNet),
+      );
+    }
+    final total = summary.asData?.value;
+    if (total == null || total.month != period) {
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(s.reportNet),
+        subtitle: Semantics(liveRegion: true, child: Text(s.reportLoadError)),
+        trailing: IconButton(
+          tooltip: s.retryIdentity,
+          icon: Icon(CakarIcons.resolve('refresh-cw')),
+          onPressed: () => ref.invalidate(provider),
+        ),
+      );
+    }
+    return _money(s.reportNet, total.net);
   }
 
   Widget _money(String label, String value) => ListTile(

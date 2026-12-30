@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · Rekonsiliasi M-73.** Baris pendapatan bersih tidak lagi hilang diam-diam jika endpoint ringkasan gagal. Bulan mengikuti respons rekonsiliasi, nilai salah periode ditolak dan tombol coba lagi hanya memuat ringkasan. Delapan tes laporan lulus dan flutter analyze modul bersih. Fixture November serta Desember 2026 di cakar_test cocok antara tren, dashboard dan rekonsiliasi dengan selisih Rp0. [Preferensi dan penyembunyian nominal di API 26](https://github.com/ingGhost/cakar-mobile/issues/54#issuecomment-8217972925) direkam sebelum perbaikan baris ini.
+
 **B09 · Kunci dan akses Console.** UX-05, ADM-01 dan ADM-02 lulus berdasarkan bukti Android, login MFA, isolasi sesi, batas percobaan dan rekonsiliasi dashboard. [Rincian](B09-LOCAL-QA.md#kunci-aplikasi-dan-console). Matriks saat checkpoint ini memuat 44 PASS, 45 PARTIAL dan 1 DEFERRED.
 
 **B09 · Pengingat.** [Hasil pengujian perangkat](B09-LOCAL-QA.md#pengingat-android) mendukung AC-REM-01 sampai 04. Notifikasi muncul setelah AVD dinyalakan kembali dan ketukan membuka riwayat. APK local `7d176de` khusus QA. Matriks mencatat 41 PASS, 48 PARTIAL dan 1 DEFERRED.
