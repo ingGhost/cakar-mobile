@@ -22,7 +22,8 @@ internal class PendingTransactionKeys(private val context: Context) {
     private val indexAlias = "cakar-pending-transaction-hmac-v1"
 
     private fun file(intent: String): AtomicFile {
-        require(intent.isNotBlank() && intent.length <= 16_384)
+        // A full 180-period payoff includes a UUID, amounts and revision per period.
+        require(intent.isNotBlank() && intent.length <= 65_536)
         val indexKey = keyStore.getKey(indexAlias, null) as? SecretKey
             ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore").run {
                 check(!hasPending()) { "Pending transaction index key unavailable" }

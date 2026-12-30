@@ -85,21 +85,11 @@ class PrivateApi {
     String key,
     String? confirmation,
   ) async {
-    final store =
-        method == 'POST' &&
-            (path == '/api/v1/transactions' ||
-                RegExp(r'^/api/v1/transactions/[a-fA-F0-9-]+/(correct|cancel)$')
-                    .hasMatch(path))
-        ? transactionKeys
-        : null;
-    final intent = jsonEncode([
-      method,
-      path,
-      store == null ? data : _canonical(data),
-    ]);
-    final stableKey = store == null
-        ? _pending.putIfAbsent(intent, () => key)
-        : await store.acquire(intent, key);
+    final store = _ledgerPath.hasMatch(path) ? transactionKeys : null;
+    final intent = jsonEncode([method, path, _canonical(data)]);
+    final proposed = _pending[intent] ?? key;
+    final stableKey = await store?.acquire(intent, proposed) ?? proposed;
+    if (store == null) _pending[intent] = stableKey;
     final Map<String, dynamic> response;
     try {
       response = await request(
@@ -110,22 +100,30 @@ class PrivateApi {
         confirmation: confirmation,
       );
     } on DioException catch (error) {
-      // A first-attempt validation failure guarantees this key has no committed write.
-      if (store != null &&
-          stableKey == key &&
-          error.response?.statusCode == 422) {
-        await _resolve(store, intent, stableKey);
+      // The server binds a balance challenge to the original operation UUID.
+      // A rejected preview has no posting, so it needs only an in-memory key.
+      if (error.response?.statusCode == 422) {
+        final problem = error.response?.data;
+        if (problem is Map && problem['confirmation_token'] is String) {
+          _pending[intent] = stableKey;
+        } else {
+          _pending.remove(intent);
+        }
+        if (store != null && stableKey == proposed) {
+          await _resolve(store, intent, stableKey);
+        }
       }
       rethrow;
     }
-    if (store == null) {
-      _pending.remove(intent);
-    } else {
-      await _resolve(store, intent, stableKey);
-    }
+    _pending.remove(intent);
+    if (store != null) await _resolve(store, intent, stableKey);
     onCommitted?.call();
     return response;
   }
+
+  static final _ledgerPath = RegExp(
+    r'^/api/v1/(transactions|wallets|transfers|adjustments|debts|bill-templates|bill-occurrences|bill-payments)(/|$)',
+  );
 
   static Object? _canonical(Object? value) {
     if (value is Map<String, Object?>) {
