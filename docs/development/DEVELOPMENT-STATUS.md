@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**30 Desember 2026 · M-20 dan M-21.** Setelah pembatalan manual dari Android API 26, saldo pulih tetapi snackbar menyatakan transaksi disimpan. Konfirmasi kini menyatakan pembatalan dalam bahasa Indonesia dan Inggris. Pesan kegagalan menyebut riwayat transaksi dan dapat dicoba lagi. Flutter analyze dan 12 tes transaksi lulus, termasuk pemulihan daftar setelah kegagalan halaman awal dan berikutnya tanpa duplikasi.
+
 **30 Desember 2026 · M-20, ingGhost/cakar-backend#49.** APK API 26 menampilkan label pencarian terpotong ketika kueri terisi. Perbaikan memberi ruang di bawah header, dengan tes posisi label pada lebar 320 dp. Flutter analyze bersih dan 10 tes transaksi lulus. Filter hari, jenis, dompet, kategori dan catatan menghasilkan satu pengeluaran Rp70.000 pada fixture. Pencarian tanpa hasil mengosongkan daftar dan mereset kedua total ke Rp0.
 
 **30 Desember 2026 · M-60/M-61/M-63, #40.** Checklist membuka formulir peninjauan pembayaran tanpa menulis data. Status belum dibayar, sebagian dan lunas mengikuti server. Baris tetap membuka detail dan estimasi ditampilkan sekali. Flutter analyze bersih, 14 tes tagihan lulus. APK 446d0bd sebelum perubahan membuktikan pencatatan dan pembatalan Rp350.000, saldo dan selisih rekonsiliasi kembali ke awal. Verifikasi pintasan pada APK baru masih terbuka.

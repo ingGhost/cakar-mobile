@@ -171,6 +171,8 @@
   "trxDiscard": "Discard",
   "trxNew": "New transaction",
   "trxChoose": "Choose",
+  "trxCancelled": "Transaction cancelled",
+  "trxLoadFailed": "Could not load transaction history.",
   "trxLoad": "Loading history",
   "trxNeedWallet": "Create a wallet first",
   "trxSaved": "Transaction saved",
