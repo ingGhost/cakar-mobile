@@ -37,6 +37,9 @@ class _Reports extends ReportRepository {
 
   final queries = <CategoryQuery>[];
   int trends = 0;
+  int statements = 0;
+  final summaries = <String?>[];
+  String summaryPeriod = '2026-02';
   final filters = <HistoryFilter>[];
   bool offline = false;
   bool emptyTrend = false;
@@ -95,20 +98,35 @@ class _Reports extends ReportRepository {
   }
 
   @override
-  Future<Reconciliation> reconcile(StatementQuery filter) async =>
-      Reconciliation.fromJson({
-        'period': filter.month ?? '2026-02',
-        'opening_cash': '100',
-        'closing_cash': '102',
-        'cash_change': '2',
-        'income': '2',
-        'expense': '0',
-        'principal_net': '0',
-        'opening_movements': '0',
-        'adjustments': '0',
-        'transfer_net': '0',
-        'difference': difference,
-      });
+  Future<ReportTotals> summary(String? month) async {
+    summaries.add(month);
+    if (offline) throw StateError('offline');
+    return ReportTotals.fromJson({
+      'month': summaryPeriod,
+      'income': '2',
+      'expense': '0',
+      'net': '2',
+      'month_end_balance': '102',
+    });
+  }
+
+  @override
+  Future<Reconciliation> reconcile(StatementQuery filter) async {
+    statements++;
+    return Reconciliation.fromJson({
+      'period': filter.month ?? '2026-02',
+      'opening_cash': '100',
+      'closing_cash': '102',
+      'cash_change': '2',
+      'income': '2',
+      'expense': '0',
+      'principal_net': '0',
+      'opening_movements': '0',
+      'adjustments': '0',
+      'transfer_net': '0',
+      'difference': difference,
+    });
+  }
 }
 
 class _Dashboard extends DashboardRepository {
@@ -134,7 +152,11 @@ class _Dashboard extends DashboardRepository {
   });
 }
 
-Future<void> _mountReports(WidgetTester tester, _Reports repo) async {
+Future<void> _mountReports(
+  WidgetTester tester,
+  _Reports repo, {
+  String? month = '2026-02',
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -163,11 +185,11 @@ Future<void> _mountReports(WidgetTester tester, _Reports repo) async {
         reportRepositoryProvider.overrideWith((_) async => repo),
         dashboardRepositoryProvider.overrideWith((_) async => _Dashboard()),
       ],
-      child: const MaterialApp(
-        locale: Locale('en'),
+      child: MaterialApp(
+        locale: const Locale('en'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: ReportsScreen(month: '2026-02'),
+        home: ReportsScreen(month: month),
       ),
     ),
   );
@@ -247,6 +269,7 @@ void main() {
     );
     await tester.tap(link);
     await tester.pumpAndSettle();
+    expect(repo.summaries, ['2026-02']);
     expect(repo.filters.single.wallet, 'w');
     expect(repo.filters.single.month, '2026-02');
   });
@@ -308,6 +331,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No monthly trend data for this period.'), findsOneWidget);
   });
+
+  testWidgets(
+    'Net income retries only the failed summary and rejects another period',
+    (tester) async {
+      final repo = _Reports()..offline = true;
+      await _mountReports(tester, repo, month: null);
+      final tab = find.widgetWithText(ChoiceChip, 'Cash reconciliation');
+      await tester.ensureVisible(tab);
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+      expect(find.text('Reconciled'), findsOneWidget);
+      final retry = find.byTooltip('Try again');
+      final error = find.text('Could not load the report.');
+      await tester.scrollUntilVisible(
+        retry,
+        140,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(error, findsOneWidget);
+      repo.offline = false;
+      repo.summaryPeriod = '2026-01';
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(retry, findsOneWidget);
+      expect(error, findsOneWidget);
+      repo.summaryPeriod = '2026-02';
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(retry, findsNothing);
+      expect(error, findsNothing);
+      expect(
+        find.widgetWithText(ListTile, 'Net income less expense'),
+        findsOneWidget,
+      );
+      expect(repo.summaries, ['2026-02', '2026-02', '2026-02']);
+      expect(repo.statements, 1);
+    },
+  );
 
   testWidgets('Reconciliation distinguishes an exact discrepancy', (
     tester,
