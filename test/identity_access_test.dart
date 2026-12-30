@@ -60,7 +60,57 @@ final class DeletionModel extends IdentityViewModel {
   }
 }
 
+class VerifyModel extends IdentityViewModel {
+  @override
+  Future<IdentityView> build() async => (
+    stage: IdentityStage.verify,
+    registrationAllowed: false,
+    email: 'fixture@example.invalid',
+    signedIn: true,
+    timezone: null,
+    access: config(),
+  );
+}
+
 void main() {
+  testWidgets(
+    'M-05 masks the recipient and keeps cooldown through an identity refresh',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [identityViewModelProvider.overrideWith(VerifyModel.new)],
+      );
+      addTearDown(container.dispose);
+      container.read(verificationCooldownProvider.notifier).start();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(container: container, child: screen),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('f•••@example.invalid'), findsOneWidget);
+      expect(find.text('fixture@example.invalid'), findsNothing);
+      expect(
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'Kirim ulang dalam 60 detik'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.pump(const Duration(seconds: 30));
+      container.invalidate(identityViewModelProvider);
+      await tester.pumpAndSettle();
+      expect(find.text('Kirim ulang dalam 30 detik'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'Kirim ulang email'),
+            )
+            .onPressed,
+        isNotNull,
+      );
+    },
+  );
+
   test('private requests recheck access on server gates without resending the write', () async {
     for (final (status, code, recheck) in [
       (503, 'MAINTENANCE_MODE', true),

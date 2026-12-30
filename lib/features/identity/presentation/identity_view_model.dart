@@ -45,10 +45,32 @@ final identityViewModelProvider =
       retry: (_, _) => null,
     );
 
+// Auth refreshes invalidate the identity model. Keep the client-side
+// cooldown alive across those rebuilds. Firebase enforces server limits.
+final verificationCooldownProvider =
+    NotifierProvider<VerificationCooldown, int>(VerificationCooldown.new);
+
+class VerificationCooldown extends Notifier<int> {
+  Timer? _timer;
+  @override
+  int build() {
+    ref.onDispose(() => _timer?.cancel());
+    return 0;
+  }
+
+  void start() {
+    _timer?.cancel();
+    state = 60;
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      state = (60 - timer.tick).clamp(0, 60);
+      if (state == 0) timer.cancel();
+    });
+  }
+}
+
 class IdentityViewModel extends AsyncNotifier<IdentityView> {
   String? _newOwner;
   bool _knownSignedIn = false;
-  DateTime? _verificationSent;
   static const _deadline = Duration(seconds: 15);
 
   @override
@@ -120,7 +142,6 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
     if (blocked != null) return blocked;
     if (user == null) {
       _newOwner = null;
-      _verificationSent = null;
       return (
         stage: IdentityStage.login,
         registrationAllowed: access.registrationAllowed,
@@ -134,7 +155,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
       return (
         stage: IdentityStage.verify,
         registrationAllowed: false,
-        email: null,
+        email: user.email,
         timezone: null,
         signedIn: true,
         access: access,
@@ -217,30 +238,34 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
     ),
   );
 
-  Future<void> register(String email, String password) =>
-      _change((repository) async {
-        final config = await ref.read(appAccessLoaderProvider)();
-        if (config.accessFor(androidBuild) != AppAccess.available ||
-            !config.registrationAllowed) {
-          return;
-        }
-        final credential = await repository.auth.createUserWithEmailAndPassword(
-          email: email,
-          password: password,
-        );
-        await credential.user?.sendEmailVerification();
-        _verificationSent = DateTime.now();
-      });
-
-  Future<void> resendVerification() => _change((repository) async {
-    final now = DateTime.now();
-    if (_verificationSent case final last?
-        when now.difference(last).inSeconds < 60) {
+  Future<void> register(String email, String password) => _change((
+    repository,
+  ) async {
+    final config = await ref.read(appAccessLoaderProvider)();
+    if (config.accessFor(androidBuild) != AppAccess.available ||
+        !config.registrationAllowed) {
       return;
     }
-    _verificationSent = now;
-    await repository.auth.currentUser?.sendEmailVerification();
+    final credential = await repository.auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    await credential.user?.sendEmailVerification();
+    if (ref.mounted) ref.read(verificationCooldownProvider.notifier).start();
   });
+
+  Future<void> resendVerification() async {
+    if (state.asData?.value.stage != IdentityStage.verify ||
+        ref.read(verificationCooldownProvider) > 0) {
+      return;
+    }
+    await _change((repository) async {
+      final user = repository.auth.currentUser;
+      if (user == null || user.emailVerified || !ref.mounted) return;
+      ref.read(verificationCooldownProvider.notifier).start();
+      await user.sendEmailVerification();
+    });
+  }
 
   void finishOnboarding() {
     final current = state.asData?.value;

@@ -1,5 +1,9 @@
 # Status pengembangan CAKAR
 
+**B09 · Verifikasi akun** M-03–07 · #50. Alamat tersamarkan dan hitung mundur 60 detik di M-05. Pemeriksaan ulang tidak mereset batas kirim ulang. Firebase tetap memutuskan status verifikasi.
+
+Analisis terarah bersih dan 9 tes identitas lulus. APK lokal API 26, Auth Emulator demo-cakar dan cakar_test. Daftar, periksa ulang sebelum verifikasi tetap terkunci, kirim ulang menghasilkan kode baru, penerapan kode emulator dan pemeriksaan berikut membuka onboarding. Lewati dompet, logout, minta reset dengan respons generik, terapkan kode reset di emulator dan masuk dengan sandi baru membuka dashboard kosong. Kode diproses lewat API emulator, tanpa menguji pengiriman email nyata atau browser email.
+
 **B09 · M-23 (#31)** Pemilih memakai tiga saran aktif sesuai jenis transaksi. Pencarian dan pagination tetap memakai katalog, tanpa pengulangan ID. Refresh dan mutasi katalog memuat ulang saran.
 
 Analisis terarah bersih. 16 tes katalog dan transaksi lulus. APK lokal API 26 menampilkan saran, pencarian Belanja hanya satu hasil, nominal 113 tetap utuh setelah memilih dan draf dibuang tanpa menyimpan. M-25 menerima teks tempat opsional.

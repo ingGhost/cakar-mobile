@@ -252,14 +252,32 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                             ),
                           ],
                           IdentityStage.verify => [
+                            if (_maskedAddress(view.email) case final address?)
+                              Text(
+                                address,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                             Text(strings.verifyInstructions),
                             FilledButton(
                               onPressed: model.recheckVerification,
                               child: Text(strings.verifyRefresh),
                             ),
-                            TextButton(
-                              onPressed: model.resendVerification,
-                              child: Text(strings.verifyResend),
+                            Consumer(
+                              builder: (context, ref, _) {
+                                final remaining = ref.watch(
+                                  verificationCooldownProvider,
+                                );
+                                return TextButton(
+                                  onPressed: remaining == 0
+                                      ? model.resendVerification
+                                      : null,
+                                  child: Text(
+                                    remaining == 0
+                                        ? strings.verifyResend
+                                        : strings.verifyWait(remaining),
+                                  ),
+                                );
+                              },
                             ),
                             TextButton(
                               onPressed: () => _signOut(model),
@@ -544,4 +562,12 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       ],
     );
   }
+}
+
+String? _maskedAddress(String? email) {
+  if (email == null) return null;
+  final parts = email.split('@');
+  if (parts.length != 2 || parts.any((part) => part.isEmpty)) return null;
+  final prefix = parts.first.characters;
+  return '${prefix.length > 1 ? prefix.first : ''}•••@${parts.last}';
 }
