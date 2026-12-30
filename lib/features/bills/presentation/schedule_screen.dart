@@ -96,6 +96,12 @@ class _ScheduleState extends ConsumerState<ScheduleScreen> {
                       );
                     }
                     final row = result.items[i];
+                    final kind = switch (row.kind) {
+                      'one_time' => s.billOnce,
+                      'recurring' => s.billRepeat,
+                      'installment' => s.billInstallment,
+                      _ => null,
+                    };
                     final paused = row.status == 'paused';
                     final status = switch (row.status) {
                       'completed' => s.debtSettled,
@@ -114,12 +120,33 @@ class _ScheduleState extends ConsumerState<ScheduleScreen> {
                                 CakarIcons.resolve('calendar-range'),
                               ),
                               title: Text(row.name),
-                              subtitle: Text(
-                                [
-                                  row.start,
-                                  row.end,
-                                  status,
-                                ].whereType<String>().join(' · '),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    [
+                                      kind,
+                                      status,
+                                    ].whereType<String>().join(' · '),
+                                  ),
+                                  Text(
+                                    [
+                                      row.start,
+                                      row.end,
+                                    ].whereType<String>().join(' – '),
+                                  ),
+                                  Text(
+                                    s.billViewPeriods,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                        ),
+                                  ),
+                                ],
                               ),
                               onTap: () => Navigator.push<void>(
                                 context,

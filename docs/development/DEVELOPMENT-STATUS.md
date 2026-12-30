@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · M-64.** [Kartu #40](https://github.com/ingGhost/cakar-mobile/issues/40). Jenis dan riwayat jadwal terlihat di daftar. Analisis terarah bersih dan 15 tes tagihan lulus. [Regresi Android API 26](B09-LOCAL-QA.md#kelola-jadwal) mencakup jeda, lanjut, ubah dan akhiri dengan tunggakan.
+
 **B09 · M-43/M-44.** [Kartu #39](https://github.com/ingGhost/cakar-mobile/issues/39). Tinjauan transfer menampilkan total keluar dan nilai masuk. Mutasi dompet yang sukses memuat ulang Beranda. Empat tes widget lulus, analisis terarah bersih, [regresi APK lokal](B09-LOCAL-QA.md#dompet-dan-hak-akses) lulus.
 
 **B09 · Dompet dan hak akses.** [Bukti lokal](B09-LOCAL-QA.md#dompet-dan-hak-akses) mencakup pengarsipan bersaldo, pemulihan, penyuntingan metadata, batas hak dompet dan pemulihan konfigurasi. Matriks pada checkpoint ini memuat 52 PASS, 37 PARTIAL dan 1 DEFERRED.
