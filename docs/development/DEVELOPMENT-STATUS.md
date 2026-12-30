@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · Pemulihan akses** M-04 dan M-90 · #50. Aksi pemulihan setelah gagal daftar mengikuti status sesi. Tanpa sesi, pengguna dapat kembali ke Masuk, tanpa menampilkan aksi keluar atau membocorkan alamat duplikat. Flutter analyze terarah bersih. Sepuluh tes identitas lulus. Regresi API 26 menolak form kosong, menampilkan pesan generik untuk alamat duplikat dan berhasil kembali ke form masuk.
+
 **B09 · Verifikasi akun** M-03–07 · #50. Alamat tersamarkan dan hitung mundur 60 detik di M-05. Pemeriksaan ulang tidak mereset batas kirim ulang. Firebase tetap memutuskan status verifikasi.
 
 Analisis terarah bersih dan 9 tes identitas lulus. APK lokal API 26, Auth Emulator demo-cakar dan cakar_test. Daftar, periksa ulang sebelum verifikasi tetap terkunci, kirim ulang menghasilkan kode baru, penerapan kode emulator dan pemeriksaan berikut membuka onboarding. Lewati dompet, logout, minta reset dengan respons generik, terapkan kode reset di emulator dan masuk dengan sandi baru membuka dashboard kosong. Kode diproses lewat API emulator, tanpa menguji pengiriman email nyata atau browser email.

@@ -71,6 +71,7 @@ class VerificationCooldown extends Notifier<int> {
 class IdentityViewModel extends AsyncNotifier<IdentityView> {
   String? _newOwner;
   bool _knownSignedIn = false;
+  bool get hasSession => _knownSignedIn;
   static const _deadline = Duration(seconds: 15);
 
   @override

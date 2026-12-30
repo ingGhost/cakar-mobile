@@ -235,10 +235,19 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                               ref.invalidate(identityViewModelProvider),
                           child: Text(strings.retryIdentity),
                         ),
-                        TextButton(
-                          onPressed: () => _signOut(model),
-                          child: Text(strings.signOut),
-                        ),
+                        if (model.hasSession)
+                          TextButton(
+                            onPressed: () => _signOut(model),
+                            child: Text(strings.signOut),
+                          )
+                        else if (_mode != _Mode.signIn)
+                          TextButton(
+                            onPressed: () {
+                              _select(_Mode.signIn);
+                              ref.invalidate(identityViewModelProvider);
+                            },
+                            child: Text(strings.signIn),
+                          ),
                       ],
                       data: (view) => [
                         const OptionalUpdateNotice(),

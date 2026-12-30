@@ -72,7 +72,53 @@ class VerifyModel extends IdentityViewModel {
   );
 }
 
+final class RegistrationErrorModel extends OptionalUpdateModel {
+  @override
+  Future<void> register(String email, String password) async {
+    state = AsyncError(StateError(email), StackTrace.current);
+  }
+}
+
 void main() {
+  testWidgets(
+    'Registration error hides private details and offers login instead of logout',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            identityViewModelProvider.overrideWith(RegistrationErrorModel.new),
+          ],
+          child: screen,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Daftar'));
+      await tester.pumpAndSettle();
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'fixture@example.invalid');
+      for (final i in [1, 2]) {
+        await tester.enterText(fields.at(i), 'example-only');
+      }
+      final submit = find.widgetWithText(FilledButton, 'Daftar');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('fixture@example.invalid'), findsNothing);
+      expect(find.text('Keluar'), findsNothing);
+      await tester.tap(find.widgetWithText(TextButton, 'Masuk'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+      expect(fields, findsNWidgets(2));
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).last)
+            .controller
+            .text,
+        isEmpty,
+      );
+    },
+  );
+
   testWidgets(
     'M-05 masks the recipient and keeps cooldown through an identity refresh',
     (tester) async {
