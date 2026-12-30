@@ -13,6 +13,7 @@ import '../../../design_system/cakar_content_state.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
+import '../../transactions/presentation/transaction_view_model.dart';
 import '../data/wallet_repository.dart';
 import 'wallet_movement_dialog.dart';
 import 'wallet_action_gate.dart';
@@ -412,7 +413,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         }
       }
       if (!mounted) return;
-      final changed = await showDialog<bool>(
+      await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (_) => WalletMovementDialog(
@@ -424,10 +425,6 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
           original: original,
         ),
       );
-      if (mounted && (changed ?? false)) {
-        ref.invalidate(walletListProvider);
-        ref.invalidate(walletDetailProvider);
-      }
     } on DioException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -467,8 +464,7 @@ Future<Wallet?> editWallet(
   if (const {'create', 'archive', 'restore'}.contains(operation)) {
     ref.invalidate(walletAccessProvider);
   }
-  ref.invalidate(walletListProvider);
-  ref.invalidate(walletDetailProvider(saved.id));
+  refreshFinancialActivity(ref);
   return saved;
 }
 

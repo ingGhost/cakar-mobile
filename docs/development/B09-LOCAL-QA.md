@@ -1,5 +1,11 @@
 # B09 — Verifikasi QA lokal dan origin HTTPS
 
+## Catat dan Beranda
+
+Catat mengikuti tujuh aksi kontrak M-30. Utang dan piutang berbagi form. Bayar tagihan membuka checklist dan penyesuaian saldo memakai pemilih dompet serta hak server. Penyimpanan memuat ulang data Beranda, dompet dan riwayat yang terpengaruh. Membatalkan form tidak lagi memuat ulang seluruh modul.
+
+APK local API 26 pada cakar_test. Belanja Rp137 dari Catat mengubah saldo Rp8.765 menjadi Rp8.628 tanpa pindah tab. Pembatalan dari M-21 memulihkan saldo dan pengeluaran nol. API mengonfirmasi selisih rekonsiliasi nol sebelum dan setelah pembatalan. Bukti ini diambil sebelum perbaikan jarak label M-44. Verifikasi ulang M-44 pada APK dcd86268 menunjukkan nama dan label utuh. Analisis terarah bersih, 44 tes batch lulus dan uji ulang terfokus setelah penyesuaian lulus. Tes waktu simulasi membuktikan pengumuman pulih setelah lima menit dari kegagalan pertama. Bukti polling ini terbatas pada widget.
+
 ## Kelola jadwal
 
 APK debug local SHA-256 `50daf88d8b53cffe6a097cbb4ec4b089d911b413392029c57c6828ea1425ecfe`. APK local API 26 dengan data sintetis cakar_test. Jeda dan lanjut melalui konfirmasi. Edit nama QA Monthly menjadi QA Future serta estimasi Rp321 menjadi Rp456 berlaku pada Januari 2027. Tunggakan Desember 2026 tetap QA Monthly Rp321. Setelah jadwal diakhiri, hanya tunggakan lama yang masih tampil. API mengonfirmasi status ended, revisi 5 dan satu periode. Bukti ini khusus M-64, tidak mencakup TalkBack atau seluruh kombinasi alokasi. Terkait #40.
