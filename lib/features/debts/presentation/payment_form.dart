@@ -55,6 +55,16 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
       setState(() => error = s.debtBadPayment);
       return;
     }
+    if (!cancel) {
+      // A correction replaces the previous principal, excluding its fee.
+      final limit =
+          BigInt.parse(widget.loan.remaining) +
+          BigInt.parse(widget.prior?.principal ?? '0');
+      if (BigInt.parse(amount.text) > limit) {
+        setState(() => error = s.debtExceeded);
+        return;
+      }
+    }
     final body = cancel
         ? null
         : <String, Object?>{
@@ -195,9 +205,13 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                   widget.loan.party,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                Text('${s.debtRemaining} Rp ${widget.loan.remaining}'),
+                Text(
+                  '${s.debtRemaining} ${BalanceVisibility.amount(context, widget.loan.remaining)}',
+                ),
                 if (widget.cancelLoan)
-                  Text('${widget.loan.date} · Rp ${widget.loan.principal}')
+                  Text(
+                    '${widget.loan.date} · ${BalanceVisibility.amount(context, widget.loan.principal)}',
+                  )
                 else ...[
                   TextField(
                     controller: amount,

@@ -30,27 +30,33 @@ class _Profile extends IdentityViewModel {
   );
 }
 
-Occurrence occurrence({String? actual, String? estimate, String? wallet}) =>
-    Occurrence.fromJson({
-      'id': 'o',
-      'name': 'Fixture',
-      'kind': 'installment',
-      'template_id': 't',
-      'period': '2024-02',
-      'category_id': 'c',
-      'wallet_id': wallet,
-      'paid_amount': '0',
-      'status': 'unpaid',
-      'overdue': true,
-      'revision': 1,
-      'template_revision': 1,
-      'period_count': 6,
-      'position': 2,
-      'paid_periods': 1,
-      'actual_target': actual,
-      'estimated_amount': estimate,
-      'remaining': actual ?? estimate,
-    });
+Occurrence occurrence({
+  String? actual,
+  String? estimate,
+  String? wallet,
+  String paid = "0",
+}) => Occurrence.fromJson({
+  'id': 'o',
+  'name': 'Fixture',
+  'kind': 'installment',
+  'template_id': 't',
+  'period': '2024-02',
+  'category_id': 'c',
+  'wallet_id': wallet,
+  'paid_amount': paid,
+  'status': 'unpaid',
+  'overdue': true,
+  'revision': 1,
+  'template_revision': 1,
+  'period_count': 6,
+  'position': 2,
+  'paid_periods': 1,
+  'actual_target': actual,
+  'estimated_amount': estimate,
+  'remaining': actual == null
+      ? estimate
+      : (BigInt.parse(actual) - BigInt.parse(paid)).toString(),
+});
 
 class _Bills extends BillRepository {
   _Bills() : super(PrivateApi(Dio(), (_) async => null));
@@ -242,7 +248,11 @@ void main() {
         find.widgetWithText(TextFormField, 'Confirmed amount · 2024-02'),
         findsOneWidget,
       );
-      await tester.ensureVisible(find.text('Confirm payment'));
+      await tester.scrollUntilVisible(
+        find.text('Confirm payment'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Confirm payment'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Check the wallet'), findsOneWidget);
@@ -358,6 +368,34 @@ void main() {
     expect(calls.last.path, '/api/v1/bill-payments/p/unlink');
     expect(calls.last.data, {'revision': 1});
   });
+
+  testWidgets(
+    'a partial bill checks the allocation before review and masks the paid summary',
+    (tester) async {
+      final repo = _Bills();
+      await _launch(
+        tester,
+        repo,
+        hidden: true,
+        home: BillPaymentForm(
+          occurrence(actual: '50000', paid: '12000', wallet: 'wallet'),
+        ),
+      );
+      expect(find.text('Paid Hidden'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).at(1), '38001');
+      await tester.scrollUntilVisible(
+        find.text('Confirm payment'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm payment'));
+      await tester.pumpAndSettle();
+      expect(find.text('Payment exceeds the remaining bill.'), findsOneWidget);
+      expect(find.byType(BillReviewDetails), findsNothing);
+      expect(repo.payment, isNull);
+    },
+  );
 
   testWidgets(
     'Payment review shows the resolved wallet and keeps fee separate',

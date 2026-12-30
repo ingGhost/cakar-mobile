@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -402,7 +403,9 @@ class _DebtPickerState extends ConsumerState<_DebtPicker> {
                   if (loan.status != 'settled')
                     ListTile(
                       title: Text(loan.party),
-                      subtitle: Text('Rp ${loan.remaining}'),
+                      subtitle: Text(
+                        BalanceVisibility.amount(context, loan.remaining),
+                      ),
                       onTap: () => Navigator.pop(context, loan),
                     ),
                 if (page > 1)
