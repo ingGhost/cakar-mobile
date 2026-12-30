@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · Kunci dan akses Console.** UX-05, ADM-01 dan ADM-02 lulus berdasarkan bukti Android, login MFA, isolasi sesi, batas percobaan dan rekonsiliasi dashboard. [Rincian](B09-LOCAL-QA.md#kunci-aplikasi-dan-console). Matriks saat checkpoint ini memuat 44 PASS, 45 PARTIAL dan 1 DEFERRED.
+
 **B09 · Pengingat.** [Hasil pengujian perangkat](B09-LOCAL-QA.md#pengingat-android) mendukung AC-REM-01 sampai 04. Notifikasi muncul setelah AVD dinyalakan kembali dan ketukan membuka riwayat. APK local `7d176de` khusus QA. Matriks mencatat 41 PASS, 48 PARTIAL dan 1 DEFERRED.
 
 **B09 · Bahasa notifikasi Android.** Verifikasi alarm API 26 menemukan isi berbahasa Indonesia meski UI memakai Inggris dari sistem. Sinkronisasi kini mengikuti bahasa hasil resolusi aplikasi. Flutter analyze dan uji lifecycle lulus untuk bahasa sistem, pilihan eksplisit, kembali ke sistem, ID stabil dan logout. Pengujian perangkat dan bukti #58 dicatat terpisah.
