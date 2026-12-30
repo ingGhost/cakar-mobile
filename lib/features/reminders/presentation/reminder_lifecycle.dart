@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/private_api.dart';
 import '../../identity/presentation/identity_view_model.dart';
-import '../../settings/presentation/appearance_view_model.dart';
 import '../../settings/presentation/lock_view_model.dart';
 import '../data/device_notifications.dart';
 import '../data/reminder_repository.dart';
@@ -37,14 +36,22 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle> {
   int _version = 0;
   String? _preparedOwner;
   String? _signature;
+  String? _language;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _refresh);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _refresh();
-    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // MaterialApp already resolves the OS locale and any explicit device override.
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == _language) return;
+    _language = language;
+    _refresh();
   }
 
   @override
@@ -106,9 +113,7 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle> {
       final repository = await ref.read(reminderRepositoryProvider.future);
       final feed = await repository.schedule();
       if (!current()) return;
-      final language =
-          ref.read(appearanceProvider).asData?.value.locale ??
-          feed.settings.locale;
+      final language = _language!;
       final slots = planReminders(feed, owner, DateTime.now());
       final signature =
           '$language|${slots.map((slot) => '${slot.id}:${slot.fire.millisecondsSinceEpoch}:${slot.amount}').join(';')}';
@@ -144,7 +149,6 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle> {
     });
     ref.listen(privateMutationProvider, (_, _) => _refresh());
     ref.listen(reminderRefreshProvider, (_, _) => _refresh(urgent: true));
-    ref.listen(appearanceProvider, (_, _) => _refresh());
     return widget.child;
   }
 }
