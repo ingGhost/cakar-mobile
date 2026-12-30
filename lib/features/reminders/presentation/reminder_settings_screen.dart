@@ -31,6 +31,7 @@ class ReminderSettingsScreen extends ConsumerStatefulWidget {
 
 class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
   bool busy = false;
+  bool permissionRequestFailed = false;
   String? error;
   late final AppLifecycleListener _lifecycle;
 
@@ -38,7 +39,10 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.invalidate(reminderPermissionProvider),
+      onResume: () {
+        setState(() => permissionRequestFailed = false);
+        ref.invalidate(reminderPermissionProvider);
+      },
     );
   }
 
@@ -64,11 +68,15 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
     final s = AppLocalizations.of(context)!;
     setState(() {
       busy = true;
+      permissionRequestFailed = false;
       error = null;
     });
+    var saved = false;
     try {
       final repo = await ref.read(reminderRepositoryProvider.future);
+      if (!mounted) return;
       await repo.save(patch);
+      saved = true;
       if (!mounted) return;
       ref.invalidate(reminderPreferencesProvider);
       if (enable &&
@@ -76,14 +84,21 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
           mounted) {
         await ref.read(deviceNotificationsProvider).requestPermission();
       }
-      if (mounted) {
-        ref.invalidate(reminderPermissionProvider);
-        ref.read(reminderRefreshProvider.notifier).request();
-      }
     } catch (_) {
-      if (mounted) setState(() => error = s.settingsFailed);
+      if (mounted) {
+        setState(() {
+          permissionRequestFailed = saved;
+          if (!saved) error = s.settingsFailed;
+        });
+      }
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        if (saved) {
+          ref.invalidate(reminderPermissionProvider);
+          ref.read(reminderRefreshProvider.notifier).request();
+        }
+        setState(() => busy = false);
+      }
     }
   }
 
@@ -104,7 +119,8 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    final allowed = ref.watch(reminderPermissionProvider).asData?.value;
+    final permission = ref.watch(reminderPermissionProvider);
+    final accessUnknown = permission.hasError || permissionRequestFailed;
     return Scaffold(
       appBar: AppBar(title: Text(s.remindersTitle)),
       body: SafeArea(
@@ -117,7 +133,7 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
                 children: [
                   CakarContentState(
                     icon: 'bell',
-                    message: s.reportUnavailable,
+                    message: s.reminderLoadFailed,
                     action: TextButton(
                       onPressed: () =>
                           ref.invalidate(reminderPreferencesProvider),
@@ -132,10 +148,13 @@ class _ReminderSettingsState extends ConsumerState<ReminderSettingsScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(s.reminderCaveat),
-                    if (value.enabled && allowed == false)
+                    if (value.enabled &&
+                        (accessUnknown || permission.asData?.value == false))
                       CakarContentState(
                         icon: 'bell',
-                        message: s.reminderPermissionDenied,
+                        message: accessUnknown
+                            ? s.reminderPermissionFailed
+                            : s.reminderPermissionDenied,
                         action: TextButton(
                           onPressed: _openSettings,
                           child: Text(s.reminderOpenSettings),
