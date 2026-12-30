@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../../design_system/balance_visibility.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -43,7 +44,7 @@ class DeviceNotifications {
       });
 
   Future<void> _init() async {
-    tz.initializeTimeZones();
+    if (!tz.timeZoneDatabase.isInitialized) tz.initializeTimeZones();
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_stat_cakar'),

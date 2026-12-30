@@ -35,6 +35,7 @@ final class OptionalUpdateModel extends IdentityViewModel {
     registrationAllowed: true,
     email: null,
     signedIn: false,
+    timezone: null,
     access: config(),
   );
 }
@@ -48,6 +49,7 @@ final class DeletionModel extends IdentityViewModel {
     registrationAllowed: false,
     email: 'fixture@example.invalid',
     signedIn: true,
+    timezone: 'Asia/Jakarta',
     access: config(),
   );
 

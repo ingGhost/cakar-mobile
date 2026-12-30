@@ -148,7 +148,7 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
   final fee = TextEditingController(), note = TextEditingController();
   late String? wallet = widget.row.wallet;
   String? walletName, error;
-  DateTime date = businessToday();
+  late DateTime date = businessToday(ref);
   bool link = false, busy = false;
   Entry? selected;
 
@@ -357,7 +357,7 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
                       final value = await showDatePicker(
                         context: context,
                         firstDate: DateTime(1),
-                        lastDate: businessToday(),
+                        lastDate: businessToday(ref),
                         initialDate: date,
                       );
                       if (mounted && value != null) {

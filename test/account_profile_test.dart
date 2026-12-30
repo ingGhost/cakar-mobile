@@ -19,6 +19,7 @@ class _ProfileIdentity extends IdentityViewModel {
     registrationAllowed: false,
     email: 'fixture@example.invalid',
     signedIn: true,
+    timezone: 'Asia/Jakarta',
     access: AppAccessConfig.fromJson({
       'maintenance': false,
       'allow_registration': false,
@@ -32,6 +33,19 @@ class _ProfileIdentity extends IdentityViewModel {
 }
 
 void main() {
+  test(
+    'the same instant selects the account calendar day across month boundaries',
+    () {
+      final instant = DateTime.utc(2026, 2, 28, 16, 30);
+      expect(businessDateAt(instant, 'Asia/Jakarta'), DateTime(2026, 2, 28));
+      expect(businessDateAt(instant, 'Asia/Makassar'), DateTime(2026, 3, 1));
+      expect(
+        businessDateAt(DateTime.utc(2026, 1, 1, 1), 'America/New_York'),
+        DateTime(2025, 12, 31),
+      );
+    },
+  );
+
   testWidgets(
     'Profile edits only supported fields and retains a rejected draft',
     (tester) async {

@@ -167,7 +167,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         IdentityStage.profile) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final now = businessToday();
+    final now = businessToday(ref);
     final filter = (
       month: from == null ? dayKey(now).substring(0, 7) : null,
       from: from,

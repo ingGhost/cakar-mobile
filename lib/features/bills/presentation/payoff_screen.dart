@@ -24,7 +24,7 @@ class PayoffScreen extends ConsumerStatefulWidget {
 
 class _PayoffState extends ConsumerState<PayoffScreen> {
   final targets = <String, String>{};
-  DateTime date = businessToday();
+  late DateTime date = businessToday(ref);
   Wallet? wallet;
   String fee = '';
   String? error;
@@ -201,7 +201,7 @@ class _PayoffState extends ConsumerState<PayoffScreen> {
                                 context: context,
                                 initialDate: date,
                                 firstDate: DateTime(1),
-                                lastDate: businessToday(),
+                                lastDate: businessToday(ref),
                               );
                               if (mounted && result != null) {
                                 setState(() => date = result);

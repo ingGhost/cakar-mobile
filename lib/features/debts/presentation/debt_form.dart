@@ -26,7 +26,7 @@ class _DebtFormState extends ConsumerState<DebtForm> {
       note = TextEditingController(text: widget.prior?.note);
   late String kind = widget.kind;
   late DateTime origin =
-      DateTime.tryParse(widget.prior?.date ?? '') ?? businessToday();
+      DateTime.tryParse(widget.prior?.date ?? '') ?? businessToday(ref);
   late DateTime? due = DateTime.tryParse(widget.prior?.due ?? '');
   late bool existing = widget.prior?.origin == 'existing';
   bool busy = false;
@@ -186,7 +186,7 @@ class _DebtFormState extends ConsumerState<DebtForm> {
                     final date = await showDatePicker(
                       context: context,
                       firstDate: DateTime(1),
-                      lastDate: businessToday(),
+                      lastDate: businessToday(ref),
                       initialDate: origin,
                     );
                     if (mounted && date != null) setState(() => origin = date);
@@ -208,7 +208,7 @@ class _DebtFormState extends ConsumerState<DebtForm> {
                       context: context,
                       firstDate: DateTime(1),
                       lastDate: DateTime(9999, 12, 31),
-                      initialDate: due ?? businessToday(),
+                      initialDate: due ?? businessToday(ref),
                     );
                     if (mounted && date != null) setState(() => due = date);
                   },

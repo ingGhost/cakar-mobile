@@ -111,7 +111,7 @@ class IdentityRepository {
     await auth.signOut();
   }
 
-  Future<({String email, bool provisioned})> profile(
+  Future<({String email, String timezone, bool provisioned})> profile(
     User user, {
     CancelToken? cancelToken,
   }) async {
@@ -166,9 +166,14 @@ class IdentityRepository {
     final profile = response.data?['data'];
     if (profile is! Map ||
         profile['email'] is! String ||
+        profile['timezone'] is! String ||
         auth.currentUser?.uid != user.uid) {
       throw StateError('Invalid profile.');
     }
-    return (email: profile['email'] as String, provisioned: provisioned);
+    return (
+      email: profile['email'] as String,
+      timezone: profile['timezone'] as String,
+      provisioned: provisioned,
+    );
   }
 }

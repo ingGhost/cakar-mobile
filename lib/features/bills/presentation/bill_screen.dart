@@ -36,7 +36,7 @@ class BillScreen extends ConsumerStatefulWidget {
 }
 
 class _BillScreenState extends ConsumerState<BillScreen> {
-  DateTime month = businessToday();
+  late DateTime month = businessToday(ref);
   int page = 1;
   bool arrears = false;
   @override
