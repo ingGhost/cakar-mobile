@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B09 · M-86.** [#54](https://github.com/ingGhost/cakar-mobile/issues/54). Penghapusan akun mensyaratkan persetujuan dampak dan sandi. Analisis bersih, 11 tes dengan fitur aktif dan satu tes fitur nonaktif lulus. Pada Android API 26, konfirmasi diblokir sebelum persetujuan, sandi kosong ditolak dan Batal mereset persetujuan. Regresi ini tidak menghapus akun.
+
 **B09 · Catat dan Beranda.** [#51](https://github.com/ingGhost/cakar-mobile/issues/51) mencakup tujuh aksi M-30 dan penyegaran setelah penyimpanan. [Tes regresi](B09-LOCAL-QA.md#catat-dan-beranda) mencakup pengeluaran dan pembatalan di Android API 26.
 
 **B09 · M-64.** [Kartu #40](https://github.com/ingGhost/cakar-mobile/issues/40). Jenis dan riwayat jadwal terlihat di daftar. Analisis terarah bersih dan 15 tes tagihan lulus. [Regresi Android API 26](B09-LOCAL-QA.md#kelola-jadwal) mencakup jeda, lanjut, ubah dan akhiri dengan tunggakan.
