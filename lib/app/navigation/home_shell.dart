@@ -13,6 +13,7 @@ import '../../features/bills/presentation/bill_payment_form.dart';
 import '../../features/catalog/data/catalog_repository.dart';
 import '../../features/debts/presentation/debt_form.dart';
 import '../../features/identity/presentation/identity_view_model.dart';
+import '../../features/identity/presentation/optional_update_notice.dart';
 import '../../features/reports/presentation/dashboard_panel.dart';
 import '../../features/reminders/data/device_notifications.dart';
 import '../../features/reports/presentation/dashboard_view_model.dart';
@@ -223,7 +224,14 @@ class HomePage extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(child: const DashboardPanel(header: AnnouncementPanel())),
+      body: const SafeArea(
+        child: DashboardPanel(
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [OptionalUpdateNotice(), AnnouncementPanel()],
+          ),
+        ),
+      ),
     );
   }
 }

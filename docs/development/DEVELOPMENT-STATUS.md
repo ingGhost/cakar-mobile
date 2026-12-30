@@ -1,5 +1,8 @@
 # Status pengembangan CAKAR
 
+**M-02 · Pembaruan opsional saat sesi dipulihkan.** Pesan yang sebelumnya tersedia di layar identitas juga tampil pada dashboard setelah cold start dengan sesi aktif. Tombol Later menyembunyikan pesan untuk build yang sama selama proses aplikasi berjalan. Kebijakan minimum dan maintenance tetap diputuskan server. Flutter analyze bersih dan 8 tes widget terkait lulus. APK local API 37 memulihkan sesi dan menampilkan pesan dari revisi 694. Dialog dapat dilewati dan dashboard tetap dapat digunakan. Baseline uji dipulihkan ke revisi 695. Verifikasi perangkat untuk pembaruan wajib melalui kanal distribusi yang disetujui masih terbuka. [Kartu M-02](https://github.com/ingGhost/cakar-mobile/issues/50).
+
+
 M-20/M-21 · #31. Daftar menampilkan transaksi manual bersama pembayaran tagihan. Label kini menjelaskan bahwa total pemasukan dan pengeluaran mengikuti transaksi manual terfilter dari API. Baris dan detail tagihan tetap menunjukkan sumber meskipun nama kategori tersedia. Tidak ada perubahan kontrak atau perhitungan di perangkat.
 
 Enam tes transaksi dan flutter analyze lulus. APK local debug pada API 37 membuka sesi, menampilkan ringkasan dan mengarahkan transaksi tagihan ke modul asal. Periode hasil perubahan Console A-37 tampil lunas, dengan tanggal terbaru. Uji ini memakai data sintetis.
