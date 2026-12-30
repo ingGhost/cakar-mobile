@@ -1,5 +1,13 @@
 # B09 — Verifikasi QA lokal dan origin HTTPS
 
+## Kunci aplikasi dan Console
+
+- UX-05. [Android API 26](https://github.com/ingGhost/cakar-mobile/issues/54#issuecomment-8217816099) pada APK local 7d176de. Kunci 1 menit membedakan 3 dan 63 detik di latar. Kunci 5 menit membedakan 65 detik dan 5 menit 27 detik. Sandi Firebase salah ditolak. Reset valid mengembalikan PIN off. [API 37](https://github.com/ingGhost/cakar-mobile/issues/54#issuecomment-8196601092) melengkapi bukti restart dan PIN salah. DevicePin memakai Android Keystore. Tes device_lock_test.dart memakai penyimpanan uji untuk batas lima percobaan dan penguncian langsung.
+- ADM-01. Login keyboard dan TOTP mencapai Ringkasan CAKAR. [Batal, logout dan kunjungan ulang](https://github.com/ingGhost/cakar-backend/issues/74#issuecomment-8177874451) melengkapi verifikasi guard, sesi dan modul. Permintaan HTTPS ke /admin hanya dengan bearer Auth Emulator mendapat 302 ke /admin/login tanpa dashboard. AdminIdentityTest dengan provider uji membuktikan percobaan keenam dibatasi sebelum pemeriksaan kredensial, 1 tes dan 22 asersi. Tidak ada akun admin nyata.
+- ADM-02. [Bukti A-10](https://github.com/ingGhost/cakar-backend/issues/74#issuecomment-8217780342) mencakup 390 dan 1440 px. PR backend #119 menolak UUID 0 tanpa menampilkan agregat global. Satu tes PostgreSQL dan 33 asersi lulus. Jumlah akun, transaksi, dompet, utang, piutang, jadwal dan periode cocok dengan hitungan baca-saja atas fixture yang sama. UUID serta batas periode ikut dibawa tautan detail.
+
+Cakupan ini tidak menutup seluruh pengujian lifecycle akun, tema, navigasi dan privasi lintas halaman.
+
 PO memilih `cakar_local`, Firebase Development, dan disk privat lokal untuk B09. Skenario finansial sintetis serta pengujian purge tetap dijalankan pada `cakar_test`. VPS, Compose, HTTPS permanen, bucket R2 dan pengujian pemulihan remote berstatus **DEFERRED**.
 
 | Cakupan | Hasil aktual |
