@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**30 Desember 2026 · B04 dan B09.** [Regresi Android API 26](B09-LOCAL-QA.md#regresi-pinjaman-api-26) melengkapi AC-DEB-01–04 untuk empat kombinasi utang dan piutang, pembayaran, koreksi dan pembatalan dengan selisih rekonsiliasi Rp0. QA visual dan aksesibilitas menyeluruh masih terbuka pada #52.
+
 **B09 · M-53, M-63, M-66.** Pengujian APK 531dae8 di API 26 menemukan pesan batas lama terlihat di belakang dialog konfirmasi. Pesan kini dibersihkan setelah input valid. Dialog tagihan dan pelunasan menolak pembukaan ganda. Pembatalan pembayaran menunjukkan biaya, tanggal dan dompet asal dari pembayaran tersimpan. Konfirmasi pinjaman lama menjelaskan bahwa tidak ada perubahan kas awal. Flutter analyze bersih dan 17 tes widget/unit lulus. Tidak ada perubahan payload atau aturan ledger.
 
 **B09 · M-70, M-72, M-73 ke M-20.** Ringkasan dan rekonsiliasi membuka riwayat sesuai bulan server dan dompet terpilih, termasuk arsip. Tab aktif mengikuti pilihan saat layar sempit. Warna latar grafik netral membedakan nilai nol. Kegagalan laporan dapat dicoba ulang dengan filter yang sama. Flutter analyze bersih, sembilan tes transaksi dan tujuh tes laporan lulus. Pada API lokal, dua periode dan dua dompet menghasilkan selisih nol. Regresi perangkat setelah perubahan masih terbuka.
