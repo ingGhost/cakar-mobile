@@ -3,15 +3,17 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../../../design_system/bootstrap_status.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_access.dart' show androidBuild;
+import '../../../design_system/bootstrap_status.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../design_system/cakar_card.dart';
+import '../../wallets/presentation/wallet_screen.dart' show FirstWalletForm;
 import 'account_profile_panel.dart';
 import 'identity_view_model.dart';
 import 'optional_update_notice.dart';
@@ -184,21 +186,31 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
         _Mode.reset => strings.resetPassword,
       },
     };
-    final icon = switch (stage) {
-      IdentityStage.maintenance => 'wrench',
-      IdentityStage.updateRequired => 'download',
-      _ => 'lock',
+    if (state.isLoading) return const BootstrapProgress();
+    final showWordmark =
+        stage == IdentityStage.maintenance ||
+        (stage == IdentityStage.login && _mode == _Mode.signIn);
+    final heading = switch (stage) {
+      IdentityStage.login => switch (_mode) {
+        _Mode.signIn => strings.welcomeTitle,
+        _Mode.register => strings.createTitle,
+        _Mode.reset => strings.resetHeading,
+      },
+      IdentityStage.verify => strings.checkYourEmail,
+      IdentityStage.onboarding => strings.firstWalletTitle,
+      IdentityStage.profile => null,
+      IdentityStage.maintenance => strings.maintenanceHeading,
+      IdentityStage.updateRequired => strings.newBuildHeading,
+      null => null,
     };
-    final showWordmark = stage != IdentityStage.profile;
     return Scaffold(
-      appBar: stage == IdentityStage.login && !state.isLoading
-          ? AppBar(
-              title: Text(title),
-              leading: _mode == _Mode.signIn
-                  ? null
-                  : BackButton(onPressed: () => _select(_Mode.signIn)),
-            )
-          : null,
+      appBar: AppBar(
+        title: Text(state.hasError ? strings.recoveryHeading : title),
+        leading: stage == IdentityStage.login && _mode != _Mode.signIn
+            ? BackButton(onPressed: () => _select(_Mode.signIn))
+            : null,
+        automaticallyImplyLeading: stage == IdentityStage.profile,
+      ),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -211,27 +223,17 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (showWordmark)
-                      const Align(
-                        alignment: Alignment.center,
-                        child: CakarBrandMark(wordmark: true),
-                      )
-                    else
-                      CakarIcon(icon, label: title),
-                    const SizedBox(height: 16),
-                    Text(
-                      state.isLoading
-                          ? strings.authLoading
-                          : stage == IdentityStage.login &&
-                                _mode == _Mode.signIn
-                          ? strings.welcomeTitle
-                          : stage == IdentityStage.login &&
-                                _mode == _Mode.register
-                          ? strings.createTitle
-                          : title,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 16),
+                    if (showWordmark) ...[
+                      const Center(child: CakarBrandMark(wordmark: true)),
+                      const SizedBox(height: 20),
+                    ],
+                    if (heading != null && heading != title) ...[
+                      Text(
+                        heading,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     ...state.when(
                       skipLoadingOnRefresh: false,
                       loading: () => [
@@ -242,7 +244,19 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                       error: (error, _) => [
                         Semantics(
                           liveRegion: true,
-                          child: Text(_errorMessage(error, strings)),
+                          child: CakarCard(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 12,
+                              children: [
+                                Icon(
+                                  CakarIcons.resolve('refresh-cw'),
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                                Text(_errorMessage(error, strings)),
+                              ],
+                            ),
+                          ),
                         ),
                         if (_requestId(error) case final id?)
                           Text(strings.supportRequestId(id)),
@@ -282,7 +296,9 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                                 address,
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
+                            const SizedBox(height: 8),
                             Text(strings.verifyInstructions),
+                            const SizedBox(height: 20),
                             FilledButton(
                               onPressed: model.recheckVerification,
                               child: Text(strings.verifyRefresh),
@@ -311,47 +327,69 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                           ],
                           IdentityStage.onboarding => [
                             Text(strings.onboardingBody),
-                            if (GoRouter.maybeOf(context) case final router?)
-                              FilledButton(
-                                onPressed: () {
-                                  model.finishOnboarding();
-                                  router.push('/wallets');
-                                },
-                                child: Text(strings.onboardingWallets),
-                              ),
-                            TextButton(
-                              onPressed: model.finishOnboarding,
-                              child: Text(strings.onboardingSkip),
-                            ),
+                            const SizedBox(height: 20),
+                            FirstWalletForm(onDone: model.finishOnboarding),
                           ],
                           IdentityStage.profile => [
                             AccountProfilePanel(email: view.email!),
+                            const SizedBox(height: 16),
                             if (GoRouter.maybeOf(context) case final router?)
                               OutlinedButton.icon(
                                 onPressed: () => router.push('/settings'),
                                 icon: Icon(CakarIcons.resolve('settings')),
                                 label: Text(strings.settingsTitle),
                               ),
+                            const SizedBox(height: 12),
+                            FilledButton(
+                              onPressed: () => _confirmSignOut(strings, model),
+                              child: Text(strings.signOut),
+                            ),
                             if (_deletionEnabled)
                               TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .error,
+                                ),
                                 onPressed: () => _deleteAccount(strings, model),
                                 icon: Icon(CakarIcons.resolve('trash-2')),
                                 label: Text(strings.deleteAccount),
                               ),
-                            TextButton(
-                              onPressed: () => _confirmSignOut(strings, model),
-                              child: Text(strings.signOut),
-                            ),
                           ],
                           IdentityStage.maintenance ||
                           IdentityStage.updateRequired => [
-                            Text(
-                              view.stage == IdentityStage.maintenance
-                                  ? view.access.maintenanceMessage ??
-                                        strings.maintenance
-                                  : view.access.updateMessage ??
-                                        strings.updateRequired,
+                            if (view.stage == IdentityStage.updateRequired) ...[
+                              Text(
+                                strings.buildSummary(
+                                  androidBuild,
+                                  view.access.latestBuild,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                            CakarCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 12,
+                                children: [
+                                  Icon(
+                                    CakarIcons.resolve(
+                                      view.stage == IdentityStage.maintenance
+                                          ? 'wrench'
+                                          : 'download',
+                                    ),
+                                  ),
+                                  Text(
+                                    view.stage == IdentityStage.maintenance
+                                        ? view.access.maintenanceMessage ??
+                                              strings.maintenance
+                                        : view.access.updateMessage ??
+                                              strings.updateRequired,
+                                  ),
+                                ],
+                              ),
                             ),
+                            const SizedBox(height: 16),
                             if (view.stage == IdentityStage.updateRequired)
                               if (view.access.updateUrl case final Uri url)
                                 UpdateLink(url: url),
@@ -429,6 +467,10 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_mode == _Mode.reset) ...[
+          Text(strings.resetIntro),
+          const SizedBox(height: 16),
+        ],
         TextFormField(
           controller: _email,
           keyboardType: TextInputType.emailAddress,
@@ -437,7 +479,10 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
               ? TextInputAction.done
               : TextInputAction.next,
           autocorrect: false,
-          decoration: InputDecoration(labelText: strings.emailLabel),
+          decoration: InputDecoration(
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            labelText: strings.emailLabel,
+          ),
           validator: (value) =>
               value != null &&
                   RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value.trim())
@@ -460,6 +505,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
             autocorrect: false,
             enableSuggestions: false,
             decoration: InputDecoration(
+              floatingLabelBehavior: FloatingLabelBehavior.always,
               labelText: strings.passwordLabel,
               suffixIcon: IconButton(
                 tooltip: _showPassword
@@ -481,18 +527,30 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
           TextFormField(
             obscureText: true,
             autocorrect: false,
-            decoration: InputDecoration(labelText: strings.confirmPassword),
+            decoration: InputDecoration(
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              labelText: strings.confirmPassword,
+            ),
             validator: (value) =>
                 value == _password.text ? null : strings.passwordMismatch,
           ),
         ],
-        const SizedBox(height: 16),
+        if (_mode == _Mode.signIn)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => _select(_Mode.reset),
+              child: Text(strings.resetPassword),
+            ),
+          )
+        else
+          const SizedBox(height: 16),
         FilledButton(
           onPressed:
               _resetBusy || (_mode == _Mode.register && !registrationAllowed)
               ? null
               : () => _submit(strings, model),
-          child: Text(title),
+          child: Text(_mode == _Mode.reset ? strings.sendReset : title),
         ),
         if (_mode != _Mode.signIn)
           TextButton(
@@ -505,10 +563,6 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
               onPressed: () => _select(_Mode.register),
               child: Text(strings.register),
             ),
-          TextButton(
-            onPressed: () => _select(_Mode.reset),
-            child: Text(strings.resetPassword),
-          ),
         ],
       ],
     ),
@@ -537,19 +591,30 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(strings.deleteAccount),
+      title: Text(strings.profileExitQuestion),
       content: Form(
         key: _form,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(strings.deletionWarning),
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.all(12),
+              child: Text(strings.deletionWarning),
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _password,
               obscureText: true,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: InputDecoration(labelText: strings.passwordLabel),
+              decoration: InputDecoration(
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelText: strings.passwordLabel,
+              ),
               validator: (value) =>
                   (value?.isEmpty ?? true) ? strings.passwordRequired : null,
             ),

@@ -1,3 +1,6 @@
+import '../../design_system/collection_loading.dart';
+import '../../design_system/cakar_content_state.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,9 +132,7 @@ class AnnouncementList extends ConsumerWidget {
         child: ref
             .watch(_activeAnnouncements)
             .when(
-              loading: () => Center(
-                child: CircularProgressIndicator(semanticsLabel: s.authLoading),
-              ),
+              loading: () => CollectionLoading(label: s.announcementTitle),
               error: (_, _) => Center(
                 child: TextButton(
                   onPressed: () => ref.invalidate(announcementsProvider),
@@ -140,13 +141,30 @@ class AnnouncementList extends ConsumerWidget {
               ),
               data: (visible) {
                 if (visible.isEmpty) {
-                  return Center(child: Text(s.announcementEmpty));
+                  return ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      CakarContentState(
+                        icon: 'bell',
+                        message: s.announcementEmpty,
+                      ),
+                    ],
+                  );
                 }
                 return ListView.builder(
                   padding: const EdgeInsets.all(16),
-                  itemCount: visible.length,
+                  itemCount: visible.length + 1,
                   itemBuilder: (context, index) {
-                    final item = visible[index];
+                    if (index == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          s.noticeHeading,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      );
+                    }
+                    final item = visible[index - 1];
                     return Card(
                       child: ListTile(
                         title: Text(item.title),

@@ -178,7 +178,12 @@ void main() {
     expect(identity.signOuts, 0);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'Sign out'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(identity.signOuts, 1);
     await tester.pumpWidget(const SizedBox.shrink());
