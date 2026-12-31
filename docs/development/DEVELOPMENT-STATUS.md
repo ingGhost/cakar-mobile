@@ -1,5 +1,11 @@
 # Status pengembangan CAKAR
 
+**B07-R · M-20/M-90 · #50 · B09** Riwayat transaksi sekarang membedakan periode kosong dari hasil pencarian atau filter jenis, kategori dan dompet tanpa kecocokan. Aksi Hapus filter memakai reset yang sama dengan tombol silang. Pada AVD API 37, pencarian sintetis tanpa hasil sebelumnya menampilkan periode kosong. APK baru menampilkan No matches dan Clear filters, lalu mengembalikan riwayat dan total pengeluaran terfilter Rp1.650 setelah reset.
+
+- Format dan Flutter analyze bersih. 13 tes transaksi lulus, termasuk pemulihan filter, live region, retry dan pagination. Satu tes konflik 409 tambahan lulus terpisah dengan repository uji. Draf tetap ada, tidak ada pesan berhasil atau kirim ulang dan keluar meminta konfirmasi.
+- APK debug lokal memakai Auth Emulator dan cakar_test. SHA-256 berkas dan instalasi sama, `b514bfb7fb38dc8ab736e70717fef4a98c8579e4d53c75e81eca309eade39067`.
+- TalkBack API 37, Tab dari pencarian ke Clear filters, This month, Today, Expense, Income, Wallet, Category, tiga baris transaksi dan New transaction. Teks keluaran TalkBack saat kembali ke baris tagihan memuat nama, dompet dan nominal sintetis. Gestur geser ADB tidak memindahkan fokus dari input, sehingga navigasi gestur dan seluruh narasi lintas layar tetap PARTIAL. Kanal pembaruan wajib DEFERRED.
+
 **B09-002 · M-10 · AC-NFR-09** Kartu dompet dan pintasan beranda sekarang menyatakan peran tombol. Pada pembesaran 150% ke atas kedua kelompok disusun vertikal. Di 320 dp label navigasi sebelumnya terpecah di tengah kata, termasuk Transactions pada 130%. Label kini memakai satu baris dengan penyesuaian ukuran jika ruang sempit dan tooltip saat ditekan lama. Label semantik tetap lengkap.
 
 - Flutter analyze bersih. Dashboard, navigasi dan laporan lulus 19 tes. Setelah koreksi navigasi, 4 tes navigasi dan design system lulus, termasuk pemeriksaan Inter dua bahasa pada 100%, 130%, 150% dan 200%, posisi Catat dan target sentuh 48 dp.

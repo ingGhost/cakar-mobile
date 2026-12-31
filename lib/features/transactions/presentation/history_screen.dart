@@ -47,6 +47,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     super.dispose();
   }
 
+  void clearFilters() {
+    debounce?.cancel();
+    search.clear();
+    setState(() {
+      month = from = to = null;
+      query = '';
+      type = null;
+      category = null;
+      wallet = null;
+    });
+  }
+
   Future<void> edit({Entry? prior, bool cancel = false}) async {
     final changed = await Navigator.push<bool>(
       context,
@@ -234,17 +246,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   suffixIcon: IconButton(
                     tooltip: s.trxClear,
                     icon: Icon(CakarIcons.resolve('x')),
-                    onPressed: () {
-                      debounce?.cancel();
-                      search.clear();
-                      setState(() {
-                        month = from = to = null;
-                        query = '';
-                        type = null;
-                        category = null;
-                        wallet = null;
-                      });
-                    },
+                    onPressed: clearFilters,
                   ),
                 ),
                 onChanged: (v) {
@@ -340,6 +342,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 key: ValueKey((filter, generation)),
                 filter: filter,
                 open: detail,
+                clearFilters: clearFilters,
               ),
             ),
           ],
@@ -354,9 +357,11 @@ class _HistoryList extends ConsumerStatefulWidget {
     required super.key,
     required this.filter,
     required this.open,
+    required this.clearFilters,
   });
   final HistoryFilter filter;
   final ValueChanged<Entry> open;
+  final VoidCallback clearFilters;
   @override
   ConsumerState<_HistoryList> createState() => _HistoryListState();
 }
@@ -448,6 +453,21 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
           if (index > entries.length) {
             if (footer != null) return footer;
             if (entries.isEmpty) {
+              final filter = widget.filter;
+              if (filter.query.isNotEmpty ||
+                  filter.category != null ||
+                  filter.wallet != null ||
+                  filter.kind != null) {
+                return CakarContentState(
+                  icon: 'search',
+                  message: s.catalogNoResults,
+                  action: TextButton.icon(
+                    onPressed: widget.clearFilters,
+                    icon: Icon(CakarIcons.resolve('x')),
+                    label: Text(s.trxClear),
+                  ),
+                );
+              }
               return CakarContentState(icon: 'list', message: s.trxEmpty);
             }
             if (next == null) return const SizedBox.shrink();
