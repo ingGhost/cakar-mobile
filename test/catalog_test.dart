@@ -15,6 +15,7 @@ final class _Profile extends IdentityViewModel {
   @override
   Future<IdentityView> build() async => (
     stage: IdentityStage.profile,
+    displayName: null,
     registrationAllowed: false,
     email: 'fixture@example.invalid',
     signedIn: true,

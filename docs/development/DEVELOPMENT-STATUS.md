@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B07-R · #38 · PARTIAL** [Penyelarasan mobile dengan 46 referensi HTML](../qa/B07-R-MOBILE-PREVIEW.md). Hierarki beranda, menu Catat, kartu keuangan, kontrol formulir dan navigasi diperbarui. Jalur detail tagihan ke pelunasan dini diverifikasi sampai formulir pada APK lokal API 37. 19 tes tagihan lulus. MQA-04 tetap terbuka.
+
 **B09-001 · AC-NFR-07 · M-90** Kegagalan koneksi dan timeout dibedakan dari respons HTTP. Riwayat, tagihan, pinjaman, dompet, ringkasan serta laporan memakai pesan pemulihan sesuai jenis gangguan. Simpan transaksi manual tanpa respons meminta pengguna memeriksa riwayat setelah tersambung kembali. Identitas operasi, validasi server dan kebijakan akses tidak berubah.
 
 - Flutter analyze bersih. 64 tes transaksi, retry, tagihan, pinjaman, dashboard, laporan dan dompet lulus. Dua tes klasifikasi tambahan lulus untuk Indonesia dan Inggris, termasuk pembatalan dan HTTP 401/403/409/422/503.

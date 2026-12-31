@@ -1,3 +1,4 @@
+import 'package:cakar/features/bills/presentation/payoff_screen.dart';
 import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/design_system/balance_visibility.dart';
 import 'package:cakar/features/bills/data/bill_repository.dart';
@@ -18,6 +19,7 @@ class _Profile extends IdentityViewModel {
   @override
   Future<IdentityView> build() async => (
     stage: IdentityStage.profile,
+    displayName: null,
     registrationAllowed: false,
     email: 'test@example.invalid',
     signedIn: true,
@@ -63,6 +65,24 @@ Occurrence occurrence({
 class _Bills extends BillRepository {
   _Bills() : super(PrivateApi(Dio(), (_) async => null));
   final queries = <BillQuery>[];
+  int scheduleReads = 0;
+  String scheduleState = 'active';
+  int scheduleRevision = 1;
+  @override
+  Future<Schedule> template(String id) async {
+    scheduleReads++;
+    return Schedule.fromJson({
+      'id': id,
+      'name': 'Fixture',
+      'kind': 'installment',
+      'status': scheduleState,
+      'category_id': 'c',
+      'start_month': '2024-01',
+      'period_count': 6,
+      'revision': scheduleRevision,
+    });
+  }
+
   int details = 0;
   Occurrence item = occurrence();
   String? action;
@@ -246,6 +266,49 @@ void main() {
     expect(repo.queries.last.arrears, isTrue);
   });
 
+  testWidgets(
+    'Instalment progress uses paid count and the selected period separately',
+    (tester) async {
+      final repo = _Bills();
+      await _launch(
+        tester,
+        repo,
+        home: const BillScreen(template: 't', selectedPeriod: '2024-02'),
+      );
+      expect(repo.queries.single.template, 't');
+      expect(find.text('2024-02 · 2/6'), findsOneWidget);
+      expect(find.text('Settled 1/6'), findsOneWidget);
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        1 / 6,
+      );
+      expect(repo.scheduleReads, 1);
+      await tester.tap(find.text('Early payoff'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PayoffScreen), findsOneWidget);
+      expect(repo.payment, isNull);
+    },
+  );
+
+  for (final stale in [true, false]) {
+    testWidgets('Payoff blocked for changed or ended schedule, stale=$stale', (
+      tester,
+    ) async {
+      final repo = _Bills()
+        ..scheduleRevision = stale ? 2 : 1
+        ..scheduleState = stale ? 'active' : 'ended';
+      await _launch(tester, repo, home: const BillScreen(template: 't'));
+      expect(find.text('Early payoff'), findsNothing);
+      if (stale) {
+        expect(find.text('Bill changed. Refresh details.'), findsOneWidget);
+      }
+      expect(repo.payment, isNull);
+    });
+  }
   testWidgets('Checklist opens review without recording a payment', (
     tester,
   ) async {
@@ -286,7 +349,8 @@ void main() {
     await tester.tap(find.text('Fixture · 2/6'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Rp 120,000'), findsNothing);
-    expect(find.text('Estimate Hidden'), findsWidgets);
+    expect(find.text('Estimate'), findsWidgets);
+    expect(find.text('Hidden'), findsWidgets);
   });
   test(
     'Early payoff requires a confirmed value and retains exact large amounts',
@@ -374,7 +438,8 @@ void main() {
       expect(repo.details, 1);
       expect(find.textContaining('Settled 1/6'), findsOneWidget);
       expect(find.text('Confirmed amount Unknown'), findsOneWidget);
-      expect(find.text('Estimate Rp 120,000'), findsOneWidget);
+      expect(find.text('Estimate'), findsOneWidget);
+      expect(find.text('Rp 120,000'), findsOneWidget);
     },
   );
   testWidgets(
@@ -521,6 +586,11 @@ void main() {
         home: BillPaymentForm(occurrence(actual: '50000', wallet: 'wallet')),
       );
       await tester.enterText(find.byType(TextField).at(1), '30000');
+      await tester.scrollUntilVisible(
+        find.text('Fee or interest paid'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.enterText(find.byType(TextField).at(2), '1500');
       final confirm = find.text('Confirm payment');
       await tester.scrollUntilVisible(

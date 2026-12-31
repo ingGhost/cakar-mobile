@@ -1,3 +1,4 @@
+import 'package:cakar/design_system/finance_surfaces.dart';
 import 'package:cakar/app/navigation/home_shell.dart';
 import 'package:cakar/core/network/private_api.dart';
 import 'package:cakar/design_system/balance_visibility.dart';
@@ -52,6 +53,7 @@ class _SignedInWithOptionalUpdate extends IdentityViewModel {
   @override
   Future<IdentityView> build() async => (
     stage: IdentityStage.profile,
+    displayName: 'Rani',
     registrationAllowed: false,
     email: 'fixture@example.invalid',
     signedIn: true,
@@ -67,6 +69,54 @@ class _SignedInWithOptionalUpdate extends IdentityViewModel {
 }
 
 void main() {
+  testWidgets('Narrow large-text summaries wrap and mask every amount', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        theme: CakarTheme.dark,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 288,
+              child: MediaQuery(
+                data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+                child: const BalanceVisibility(
+                  hidden: true,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        CakarBalancePanel(label: 'Cash', amount: '123456789'),
+                        CakarMetricPair(
+                          first: ('Income', '99999'),
+                          second: ('Expense', '88888'),
+                          cashFlow: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hidden'), findsNWidgets(3));
+    expect(
+      find.bySemanticsLabel(RegExp('Rp|123456789|99999|88888')),
+      findsNothing,
+    );
+    expect(
+      tester.getTopLeft(find.text('Expense')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Income')).dy),
+    );
+  });
   for (final locale in ['id', 'en']) {
     testWidgets('Dashboard accessibility at 200% in $locale', (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -313,6 +363,8 @@ void main() {
     expect(find.text('Rp 7,500,000'), findsOneWidget);
 
     final strings = AppLocalizations.of(tester.element(find.byType(HomePage)))!;
+    expect(find.text(strings.homeHello('Rani')), findsOneWidget);
+    expect(find.byTooltip(strings.announcementTitle), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, strings.updateLater));
     await tester.pumpAndSettle();
     expect(find.text('A newer build is available'), findsNothing);

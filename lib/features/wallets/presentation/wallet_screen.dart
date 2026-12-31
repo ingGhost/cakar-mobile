@@ -8,13 +8,15 @@ import 'package:uuid/uuid.dart';
 import '../../../core/network/connection_message.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../design_system/cakar_content_state.dart';
-import '../../../design_system/cakar_card.dart';
+
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../../transactions/presentation/transaction_view_model.dart';
+import '../../transactions/presentation/transaction_form.dart' show pickWallet;
 import '../data/wallet_repository.dart';
 import 'wallet_movement_dialog.dart';
 import 'wallet_action_gate.dart';
@@ -127,6 +129,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
           wallet.id: wallet,
     }.values.toList(growable: false);
     final last = pages.last;
+    final columns =
+        MediaQuery.sizeOf(context).width >= 350 &&
+            MediaQuery.textScalerOf(context).scale(16) < 22
+        ? 2
+        : 1;
     return RefreshIndicator(
       onRefresh: () async {
         setState(() => _page = 1);
@@ -141,28 +148,15 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
         key: PageStorageKey(_includeArchived),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
-        itemCount: wallets.length + 2,
+        itemCount: (wallets.length / columns).ceil() + 2,
         itemBuilder: (context, index) {
           if (index == 0) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CakarCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 8,
-                    children: [
-                      Text(
-                        strings.walletTotal,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      Text(
-                        BalanceVisibility.amount(context, first.value!.total),
-                        style: CakarTheme.amountEntry(context),
-                      ),
-                      Text(strings.reportArchivedIncluded),
-                    ],
-                  ),
+                CakarBalancePanel(
+                  label: strings.walletTotal,
+                  amount: first.value!.total,
                 ),
                 SwitchListTile(
                   title: Text(strings.walletIncludeArchived),
@@ -181,10 +175,27 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                     label: Text(strings.walletNew),
                   ),
                 ),
+                if (wallets.any((wallet) => !wallet.archived)) ...[
+                  const SizedBox(height: 8),
+                  WalletActionGate(
+                    action: 'transfer',
+                    label: strings.walletTransfer,
+                    child: OutlinedButton.icon(
+                      icon: Icon(CakarIcons.resolve('arrow-left-right')),
+                      label: Text(strings.walletTransfer),
+                      onPressed: () async {
+                        final source = await pickWallet(context);
+                        if (source != null && mounted) {
+                          await _movement(source, 'transfer', 'create');
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ],
             );
           }
-          if (index == wallets.length + 1) {
+          if (index == (wallets.length / columns).ceil() + 1) {
             final failed = pages.indexWhere((page) => page.hasError);
             return Column(
               children: [
@@ -211,36 +222,74 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
               ],
             );
           }
-          final wallet = wallets[index - 1];
-          return Card(
-            child: ListTile(
-              key: ValueKey(wallet.id),
-              leading: Icon(
-                CakarIcons.resolve(wallet.archived ? 'archive' : 'wallet'),
-              ),
-              title: Text(wallet.name),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
-                children: [
-                  Text(
-                    '${_type(strings, wallet.type)}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
-                  ),
-                  Text(
-                    BalanceVisibility.amount(context, wallet.balance),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+          return Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                for (final wallet
+                    in wallets.skip((index - 1) * columns).take(columns))
+                  Expanded(
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: ValueKey(wallet.id),
+                        onTap: () => setState(() => _selected = wallet.id),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 8, 8, 16),
+                          child: Column(
+                            spacing: 4,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  CakarIconTile(
+                                    CakarIcons.resolve(
+                                      wallet.archived ? 'archive' : 'wallet',
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  IconButton(
+                                    key: ValueKey('wallet-open-${wallet.id}'),
+                                    tooltip: strings.walletOpenDetail,
+                                    onPressed: () =>
+                                        setState(() => _selected = wallet.id),
+                                    icon: Icon(
+                                      CakarIcons.resolve('arrow-up-right'),
+                                      size: 18,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Text(
+                                wallet.name,
+                                style: Theme.of(context).textTheme.labelLarge,
+                              ),
+                              Text(
+                                '${_type(strings, wallet.type)}${wallet.archived ? ' · ${strings.walletArchived}' : ''}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                              Text(
+                                BalanceVisibility.amount(
+                                  context,
+                                  wallet.balance,
+                                ),
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ],
-              ),
-              trailing: IconButton(
-                key: ValueKey('wallet-open-${wallet.id}'),
-                tooltip: strings.walletOpenDetail,
-                onPressed: () => setState(() => _selected = wallet.id),
-                icon: Icon(CakarIcons.resolve('arrow-up-right')),
-              ),
-              onTap: () => setState(() => _selected = wallet.id),
+              ],
             ),
           );
         },
@@ -280,12 +329,12 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                   label: Text(strings.walletBack),
                 ),
               ),
-              Text(wallet.name, style: Theme.of(context).textTheme.titleLarge),
-              Text(
-                BalanceVisibility.amount(context, wallet.balance),
-                style: Theme.of(context).textTheme.headlineSmall,
+              CakarBalancePanel(
+                label: wallet.name,
+                amount: wallet.balance,
+                caption: '${strings.walletOpeningDate}: ${wallet.openingDate}',
               ),
-              Text('${strings.walletOpeningDate}: ${wallet.openingDate}'),
+              const SizedBox(height: 12),
               if (!wallet.archived)
                 Wrap(
                   spacing: 8,
@@ -293,7 +342,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                     WalletActionGate(
                       action: 'transfer',
                       label: strings.walletTransfer,
-                      child: TextButton.icon(
+                      child: OutlinedButton.icon(
                         key: const ValueKey('wallet-new-transfer'),
                         onPressed: () =>
                             _movement(wallet, 'transfer', 'create'),
@@ -304,7 +353,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                     WalletActionGate(
                       action: 'adjustment',
                       label: strings.walletAdjustment,
-                      child: TextButton.icon(
+                      child: OutlinedButton.icon(
                         key: const ValueKey('wallet-new-adjustment'),
                         onPressed: () =>
                             _movement(wallet, 'adjustment', 'create'),
@@ -651,8 +700,10 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
             if (operation == 'create' || operation == 'correct-opening') ...[
               TextFormField(
                 controller: _amount,
+                textAlign: TextAlign.center,
                 style: CakarTheme.amountEntry(context),
-                decoration: InputDecoration(labelText: s.walletOpeningBalance),
+                decoration: CakarTheme.amountDecoration(context)
+                    .copyWith(labelText: s.walletOpeningBalance),
                 keyboardType: const TextInputType.numberWithOptions(
                   signed: true,
                 ),

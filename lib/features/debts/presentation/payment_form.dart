@@ -5,6 +5,7 @@ import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
 import '../../transactions/presentation/transaction_form.dart';
@@ -230,13 +231,12 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  widget.loan.party,
-                  style: Theme.of(context).textTheme.titleLarge,
+                CakarBalancePanel(
+                  label: widget.loan.party,
+                  amount: widget.loan.remaining,
+                  caption: s.debtRemaining,
                 ),
-                Text(
-                  '${s.debtRemaining} ${BalanceVisibility.amount(context, widget.loan.remaining)}',
-                ),
+                const SizedBox(height: 16),
                 if (widget.cancelLoan)
                   Text(
                     '${widget.loan.date} · ${BalanceVisibility.amount(context, widget.loan.principal)}',
@@ -244,13 +244,13 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                 else ...[
                   TextField(
                     controller: amount,
+                    textAlign: TextAlign.center,
                     style: CakarTheme.amountEntry(context),
                     maxLength: 19,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: s.debtPrincipal,
-                      prefixText: 'Rp ',
-                    ),
+                    decoration: CakarTheme.amountDecoration(
+                      context,
+                    ).copyWith(labelText: s.debtPrincipal, prefixText: 'Rp '),
                   ),
                   if (widget.prior == null)
                     TextButton(

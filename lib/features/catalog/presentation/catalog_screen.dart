@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -282,32 +283,42 @@ class _ResultsState extends ConsumerState<_Results> {
           }
           final item = items[index];
           final action = item.archived ? 'restore' : 'archive';
-          final tile = ListTile(
-            key: ValueKey(item.id),
-            leading: Icon(
-              CakarIcons.resolve(
-                item.icon,
-                fallback: CakarIconFallback.category,
-              ),
-            ),
-            title: Text(item.name),
-            subtitle: item.archived ? Text(s.walletArchived) : null,
-            onTap: () => widget.picking
-                ? Navigator.pop(context, item)
-                : widget.edit(item: item),
-            trailing: widget.picking
-                ? null
-                : IconButton(
-                    tooltip: item.archived
-                        ? s.catalogRestore
-                        : s.catalogArchive,
-                    icon: Icon(
-                      CakarIcons.resolve(
-                        item.archived ? 'archive-restore' : 'archive',
-                      ),
+          final tile = Material(
+            color: Theme.of(context).colorScheme.surface,
+            child: Column(
+              children: [
+                if (index != 0 && index != frequent.length)
+                  const Divider(indent: 16, endIndent: 16),
+                ListTile(
+                  key: ValueKey(item.id),
+                  leading: CakarIconTile(
+                    CakarIcons.resolve(
+                      item.icon,
+                      fallback: CakarIconFallback.category,
                     ),
-                    onPressed: () => widget.edit(item: item, action: action),
                   ),
+                  title: Text(item.name),
+                  subtitle: item.archived ? Text(s.walletArchived) : null,
+                  onTap: () => widget.picking
+                      ? Navigator.pop(context, item)
+                      : widget.edit(item: item),
+                  trailing: widget.picking
+                      ? Icon(CakarIcons.resolve('arrow-up-right'))
+                      : IconButton(
+                          tooltip: item.archived
+                              ? s.catalogRestore
+                              : s.catalogArchive,
+                          icon: Icon(
+                            CakarIcons.resolve(
+                              item.archived ? 'archive-restore' : 'archive',
+                            ),
+                          ),
+                          onPressed: () =>
+                              widget.edit(item: item, action: action),
+                        ),
+                ),
+              ],
+            ),
           );
           if (frequent.isEmpty || (index != 0 && index != frequent.length)) {
             return tile;

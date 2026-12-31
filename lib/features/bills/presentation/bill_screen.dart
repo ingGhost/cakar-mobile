@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/load_retry.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../design_system/cakar_content_state.dart';
@@ -15,6 +16,7 @@ import 'bill_form.dart';
 import 'bill_payment_form.dart';
 import 'bill_view_model.dart';
 import 'schedule_screen.dart';
+import 'payoff_screen.dart';
 
 String billStatus(AppLocalizations s, Occurrence row) => [
   switch (row.status) {
@@ -30,8 +32,14 @@ String billAmount(BuildContext context, AppLocalizations s, Occurrence row) =>
     : '${row.target == null ? s.billEstimate : s.billLeft} ${BalanceVisibility.amount(context, row.left!)}';
 
 class BillScreen extends ConsumerStatefulWidget {
-  const BillScreen({super.key, this.template});
-  final String? template;
+  const BillScreen({super.key, this.template, this.selectedPeriod})
+    : schedule = null;
+  BillScreen.fromSchedule(Schedule source, {super.key})
+    : schedule = source,
+      template = source.id,
+      selectedPeriod = null;
+  final String? template, selectedPeriod;
+  final Schedule? schedule;
   @override
   ConsumerState<BillScreen> createState() => _BillScreenState();
 }
@@ -40,6 +48,139 @@ class _BillScreenState extends ConsumerState<BillScreen> {
   late DateTime month = businessToday(ref);
   int page = 1;
   bool arrears = false;
+  Widget _summary(AppLocalizations s, BillPage data, String period) {
+    final all = widget.template != null;
+    final first = data.items.firstOrNull;
+    if (all && first != null && first.count != null && first.count! > 0) {
+      final count = first.count!;
+      final current = data.items
+          .where((o) => o.period == (widget.selectedPeriod ?? period))
+          .firstOrNull;
+      return Container(
+        padding: const EdgeInsets.all(20),
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          gradient: cakarBalanceGradient,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            Text(
+              widget.schedule?.name ?? first.name,
+              style: Theme.of(context).textTheme.titleMedium!
+                  .copyWith(color: Colors.white),
+            ),
+            if (current?.position != null)
+              Text(
+                '${current!.period} · ${current.position}/$count',
+                style: Theme.of(context).textTheme.titleLarge!
+                    .copyWith(color: Colors.white),
+              ),
+            LinearProgressIndicator(
+              value: first.settled / count,
+              semanticsLabel: s.debtSettled,
+              color: const Color(0xFF43D1AC),
+              backgroundColor: const Color(0xFF3A4C48),
+              borderRadius: BorderRadius.circular(8),
+              minHeight: 7,
+            ),
+            Text(
+              '${s.debtSettled} ${first.settled}/$count',
+              style: Theme.of(context).textTheme.bodyMedium!
+                  .copyWith(color: Colors.white),
+            ),
+          ],
+        ),
+      );
+    }
+    final paidCount = data.items.where((item) => item.status == 'paid').length;
+    final complete =
+        !all && !arrears && page == 1 && !data.more && data.items.isNotEmpty;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                Text(
+                  all
+                      ? s.billSchedule
+                      : arrears
+                      ? s.billArrears
+                      : s.billChecklist,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (complete)
+                  CakarStatusPill(
+                    '$paidCount/${data.items.length} ${s.debtSettled}',
+                    tone: CakarStatusTone.positive,
+                  ),
+              ],
+            ),
+            if (complete)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: paidCount / data.items.length,
+                  semanticsLabel: s.debtSettled,
+                  minHeight: 7,
+                  color: Theme.of(context).colorScheme.tertiary,
+                  backgroundColor: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+            Wrap(
+              spacing: 20,
+              runSpacing: 8,
+              children: [
+                for (final (label, value, color) in [
+                  (
+                    s.billPaid,
+                    data.paid,
+                    Theme.of(context).colorScheme.secondary,
+                  ),
+                  (
+                    s.billLeft,
+                    data.remaining,
+                    Theme.of(context).colorScheme.onSurface,
+                  ),
+                ])
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: Theme.of(context).textTheme.bodySmall),
+                      Text(
+                        BalanceVisibility.amount(context, value),
+                        style: Theme.of(context).textTheme.titleMedium!
+                            .copyWith(color: color),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            Text(
+              '${s.billTotal} ${BalanceVisibility.amount(context, data.total)}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (data.estimated > 0 || data.unknown > 0)
+              Text(
+                '${s.billEstimate} ${data.estimated} · ${s.billUnknown} ${data.unknown}',
+              ),
+            if (arrears) Text(s.billIncludes),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
@@ -70,30 +211,39 @@ class _BillScreenState extends ConsumerState<BillScreen> {
             ),
           IconButton(
             tooltip: s.retryIdentity,
-            onPressed: () => ref.invalidate(provider),
+            onPressed: () {
+              if (widget.template case final id?) {
+                ref.invalidate(scheduleDetailProvider(id));
+              }
+              ref.invalidate(provider);
+            },
             icon: Icon(CakarIcons.resolve('refresh-cw')),
           ),
         ],
       ),
-      floatingActionButton: all
+      bottomNavigationBar: all
           ? null
-          : FloatingActionButton.extended(
-              label: Text(s.billAdd),
-              icon: Icon(CakarIcons.resolve('plus')),
-              onPressed: () async {
-                final created = await Navigator.push<String>(
-                  context,
-                  MaterialPageRoute(builder: (_) => BillForm(month: month)),
-                );
-                if (context.mounted && created != null) {
-                  await Navigator.push<void>(
+          : SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: FilledButton.icon(
+                label: Text(s.billAdd),
+                icon: Icon(CakarIcons.resolve('plus')),
+                onPressed: () async {
+                  final created = await Navigator.push<String>(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => BillScreen(template: created),
-                    ),
+                    MaterialPageRoute(builder: (_) => BillForm(month: month)),
                   );
-                }
-              },
+                  if (context.mounted && created != null) {
+                    await Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BillScreen(template: created),
+                      ),
+                    );
+                  }
+                },
+              ),
             ),
       body: SafeArea(
         child: Column(
@@ -137,7 +287,8 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                         ),
                         label: Text(
                           offset == 0
-                              ? period
+                              ? MaterialLocalizations.of(context)
+                                    .formatMonthYear(month)
                               : offset < 0
                               ? s.walletPrevious
                               : s.walletNext,
@@ -165,37 +316,11 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                     ),
                     data: (data) => ListView.builder(
                       key: ValueKey((period, arrears, page)),
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                       itemCount: data.items.length + 2,
                       itemBuilder: (context, index) {
                         if (index == 0) {
-                          return Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${s.billTotal} ${BalanceVisibility.amount(context, data.total)}',
-                                  ),
-                                  Text(
-                                    '${s.billLeft} ${BalanceVisibility.amount(context, data.remaining)}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge,
-                                  ),
-                                  Text(
-                                    '${s.billPaid} ${BalanceVisibility.amount(context, data.paid)}',
-                                  ),
-                                  if (data.estimated > 0 || data.unknown > 0)
-                                    Text(
-                                      '${s.billEstimate} ${data.estimated} · ${s.billUnknown} ${data.unknown}',
-                                    ),
-                                  if (arrears) Text(s.billIncludes),
-                                ],
-                              ),
-                            ),
-                          );
+                          return _summary(s, data, period);
                         }
                         if (index > data.items.length) {
                           return Wrap(
@@ -205,6 +330,20 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                                 CakarContentState(
                                   icon: 'calendar-check',
                                   message: s.billEmpty,
+                                ),
+                              if (widget.template case final id?
+                                  when data.items.isNotEmpty &&
+                                      data.items.first.kind == 'installment' &&
+                                      data.items.first.count != null &&
+                                      data.items.first.settled <
+                                          data.items.first.count!)
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: _PayoffLink(
+                                    id,
+                                    data.items,
+                                    widget.schedule,
+                                  ),
                                 ),
                               if (page > 1)
                                 TextButton(
@@ -277,6 +416,54 @@ class _BillScreenState extends ConsumerState<BillScreen> {
   }
 }
 
+class _PayoffLink extends ConsumerWidget {
+  const _PayoffLink(this.id, this.rows, this.loaded);
+  final String id;
+  final List<Occurrence> rows;
+  final Schedule? loaded;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppLocalizations.of(context)!;
+    Widget action(Schedule schedule) {
+      if (schedule.id != id ||
+          schedule.kind != 'installment' ||
+          rows.any(
+            (row) =>
+                row.template != id ||
+                row.templateRevision != schedule.revision ||
+                row.count != schedule.count,
+          )) {
+        return Text(s.billChanged);
+      }
+      if (!['active', 'paused'].contains(schedule.status)) {
+        return const SizedBox.shrink();
+      }
+      return FilledButton(
+        onPressed: () => Navigator.push<void>(
+          context,
+          MaterialPageRoute(builder: (_) => PayoffScreen(schedule)),
+        ),
+        child: Text(s.billPayoff),
+      );
+    }
+
+    if (loaded case final schedule?
+        when schedule.revision == rows.first.templateRevision) {
+      return action(schedule);
+    }
+    final provider = scheduleDetailProvider(id);
+    return ref
+        .watch(provider)
+        .when(
+          skipLoadingOnRefresh: false,
+          data: action,
+          loading: () => LinearProgressIndicator(semanticsLabel: s.billPayoff),
+          error: (error, _) =>
+              LoadRetry(error: error, retry: () => ref.invalidate(provider)),
+        );
+  }
+}
+
 class BillDetail extends ConsumerWidget {
   const BillDetail(this.id, {super.key});
   final String id;
@@ -302,10 +489,18 @@ class BillDetail extends ConsumerWidget {
               data: (row) => ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Text(
-                    row.name,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
+                  if (row.left != null)
+                    CakarBalancePanel(
+                      label: row.name,
+                      amount: row.left!,
+                      caption: row.target == null ? s.billEstimate : s.billLeft,
+                    )
+                  else
+                    Text(
+                      row.name,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                  const SizedBox(height: 16),
                   Text('${row.period} · ${billStatus(s, row)}'),
                   if (row.note != null) Text(row.note!),
                   if (row.count != null)
@@ -314,10 +509,11 @@ class BillDetail extends ConsumerWidget {
                     ),
                   if (row.due != null) Text('${s.debtDue} ${row.due}'),
                   const SizedBox(height: 16),
-                  Text(
-                    billAmount(context, s, row),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                  if (row.left == null)
+                    Text(
+                      billAmount(context, s, row),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   if (row.target != null)
                     Text(
                       '${s.billEstimate} ${row.estimate == null ? s.billUnknown : BalanceVisibility.amount(context, row.estimate!)}',
@@ -355,7 +551,10 @@ class BillDetail extends ConsumerWidget {
                     onPressed: () => Navigator.push<void>(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => BillScreen(template: row.template),
+                        builder: (_) => BillScreen(
+                          template: row.template,
+                          selectedPeriod: row.period,
+                        ),
                       ),
                     ),
                     icon: Icon(CakarIcons.resolve('calendar-range')),

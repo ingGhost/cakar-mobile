@@ -6,6 +6,7 @@ import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../debts/presentation/debt_form.dart';
 import '../../identity/presentation/identity_view_model.dart';
@@ -277,11 +278,13 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
       bool readOnly = false,
     }) => TextField(
       controller: c,
+      textAlign: TextAlign.center,
       style: CakarTheme.amountEntry(context),
       readOnly: readOnly,
       maxLength: 19,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(prefixText: 'Rp ', labelText: label),
+      decoration: CakarTheme.amountDecoration(context)
+          .copyWith(prefixText: 'Rp ', labelText: label),
     );
     return PopScope(
       canPop: !busy,
@@ -293,10 +296,20 @@ class _BillPaymentFormState extends ConsumerState<BillPaymentForm> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  '${widget.row.name} · ${widget.row.period}',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                if (widget.row.left != null)
+                  CakarBalancePanel(
+                    label: '${widget.row.name} · ${widget.row.period}',
+                    amount: widget.row.left!,
+                    caption: widget.row.target == null
+                        ? s.billEstimate
+                        : s.billLeft,
+                  )
+                else
+                  Text(
+                    '${widget.row.name} · ${widget.row.period}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                const SizedBox(height: 12),
                 Text(
                   '${s.billPaid} ${BalanceVisibility.amount(context, widget.row.paid)}',
                 ),

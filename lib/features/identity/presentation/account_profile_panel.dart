@@ -121,7 +121,8 @@ class _EditProfileState extends ConsumerState<_EditProfile> {
       await AccountProfile.save(api, name.text.trim(), timezone.text.trim());
       if (!mounted) return;
       ref.invalidate(accountProfileProvider);
-      if (widget.profile.timezone != timezone.text.trim()) {
+      if (widget.profile.timezone != timezone.text.trim() ||
+          (widget.profile.name ?? "") != name.text.trim()) {
         ref.invalidate(identityViewModelProvider);
       }
       Navigator.pop(context);

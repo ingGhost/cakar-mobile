@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../design_system/cakar_icons.dart';
 import '../../design_system/cakar_bottom_navigation.dart';
 import '../../design_system/cakar_card.dart';
+import '../../design_system/finance_surfaces.dart';
 import '../../features/announcements/announcement_panel.dart';
+import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/bills/presentation/bill_form.dart';
 import '../../features/bills/presentation/bill_screen.dart';
 import '../../features/catalog/data/catalog_repository.dart';
@@ -113,47 +115,80 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         ),
         showDragHandle: true,
         builder: (sheet) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  s.navRecord,
-                  style: Theme.of(sheet).textTheme.titleLarge,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          s.recordActivity,
+                          style: Theme.of(sheet).textTheme.titleLarge,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: MaterialLocalizations.of(sheet)
+                            .closeButtonTooltip,
+                        icon: Icon(CakarIcons.resolve('x')),
+                        onPressed: () => Navigator.pop(sheet),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              for (final (action, icon, label) in [
-                (QuickAction.expense, 'receipt', s.catalogExpense),
-                (QuickAction.income, 'plus', s.catalogIncome),
-                (QuickAction.transfer, 'arrow-left-right', s.walletTransfer),
-                (QuickAction.loan, 'hand-coins', s.debtTitle),
-                (QuickAction.bill, 'calendar-range', s.billAdd),
-                (QuickAction.payBill, 'calendar-check', s.billPay),
-                (
-                  QuickAction.adjustment,
-                  'sliders-horizontal',
-                  s.walletAdjustment,
-                ),
-              ])
-                Builder(
-                  builder: (context) {
-                    final tile = ListTile(
-                      leading: Icon(CakarIcons.resolve(icon)),
-                      title: Text(label),
-                      onTap: () => Navigator.pop(sheet, action),
-                    );
-                    return action == QuickAction.transfer ||
-                            action == QuickAction.adjustment
-                        ? WalletActionGate(
-                            action: action.name,
-                            label: label,
-                            child: tile,
-                          )
-                        : tile;
-                  },
-                ),
-            ],
+                for (final (action, icon, label) in [
+                  (QuickAction.expense, 'receipt', s.catalogExpense),
+                  (QuickAction.income, 'plus', s.catalogIncome),
+                  (QuickAction.transfer, 'arrow-left-right', s.walletTransfer),
+                  (QuickAction.loan, 'hand-coins', s.debtTitle),
+                  (QuickAction.bill, 'calendar-range', s.billAdd),
+                  (QuickAction.payBill, 'calendar-check', s.billPay),
+                  (
+                    QuickAction.adjustment,
+                    'sliders-horizontal',
+                    s.walletAdjustment,
+                  ),
+                ])
+                  Builder(
+                    builder: (context) {
+                      final tile = ListTile(
+                        leading: CakarIconTile(CakarIcons.resolve(icon)),
+                        title: Text(label),
+                        subtitle: Text(switch (action) {
+                          QuickAction.expense => s.recordExpenseHint,
+                          QuickAction.income => s.recordIncomeHint,
+                          QuickAction.transfer => s.recordTransferHint,
+                          QuickAction.loan => s.recordLoanHint,
+                          QuickAction.bill => s.recordBillHint,
+                          QuickAction.payBill => s.recordPaymentHint,
+                          QuickAction.adjustment => s.recordAdjustHint,
+                        }),
+                        trailing: Icon(
+                          CakarIcons.resolve('arrow-up-right'),
+                          size: 18,
+                        ),
+                        onTap: () => Navigator.pop(sheet, action),
+                      );
+                      return Column(
+                        children: [
+                          if (action != QuickAction.expense)
+                            const Divider(indent: 16, endIndent: 16),
+                          action == QuickAction.transfer ||
+                                  action == QuickAction.adjustment
+                              ? WalletActionGate(
+                                  action: action.name,
+                                  label: label,
+                                  child: tile,
+                                )
+                              : tile,
+                        ],
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
       );
@@ -231,29 +266,48 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = AppLocalizations.of(context)!;
+    final name = ref.watch(
+      identityViewModelProvider.select(
+        (state) => state.asData?.value.displayName,
+      ),
+    );
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
+        toolbarHeight: MediaQuery.textScalerOf(context)
+            .scale(48)
+            .clamp(76, 128)
+            .toDouble(),
+        titleSpacing: 16,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Image.asset(
-              Theme.of(context).brightness == Brightness.dark
-                  ? 'assets/brand/cakar-mark-reverse.png'
-                  : 'assets/brand/cakar-mark-primary.png',
-              width: 24,
-              height: 24,
-              excludeFromSemantics: true,
+            Text(
+              s.homeIntro,
+              style: theme.textTheme.bodySmall!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-            Text(s.appTitle),
+            Text(
+              name == null || name.isEmpty
+                  ? s.reportDashboard
+                  : s.homeHello(name),
+              style: theme.textTheme.headlineSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: s.profileTitle,
-            icon: Icon(CakarIcons.resolve('user')),
-            onPressed: () => context.push('/account'),
+            tooltip: s.announcementTitle,
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const AnnouncementList()),
+            ),
+            icon: CakarIconTile(CakarIcons.resolve('bell')),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: const SafeArea(
@@ -291,14 +345,20 @@ class MorePage extends StatelessWidget {
                     ('/account', 'user', s.profileTitle),
                     ('/settings', 'settings', s.settingsTitle),
                     ('/reminders', 'bell', s.remindersTitle),
-                  ])
+                  ]) ...[
+                    if (path != '/wallets') const Divider(),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(CakarIcons.resolve(icon)),
+                      leading: CakarIconTile(CakarIcons.resolve(icon)),
                       title: Text(label),
                       trailing: Icon(CakarIcons.resolve('arrow-up-right')),
                       onTap: () => context.push(path),
                     ),
+                  ],
+                  const Divider(),
+                  PinSettingsTile(
+                    leading: CakarIconTile(CakarIcons.resolve('lock')),
+                  ),
                 ],
               ),
             ),

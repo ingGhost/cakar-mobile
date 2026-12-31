@@ -182,14 +182,13 @@ class _BillFormState extends ConsumerState<BillForm> {
     );
     Widget money(TextEditingController c, String label) => TextField(
       controller: c,
+      textAlign: TextAlign.center,
       style: CakarTheme.amountEntry(context),
       keyboardType: TextInputType.number,
       maxLength: 19,
-      decoration: InputDecoration(
-        prefixText: 'Rp ',
-        labelText: label,
-        hintText: s.billUnknown,
-      ),
+      decoration: CakarTheme.amountDecoration(
+        context,
+      ).copyWith(prefixText: 'Rp ', labelText: label, hintText: s.billUnknown),
     );
     return PopScope(
       canPop: !busy,

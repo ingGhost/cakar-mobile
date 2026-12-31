@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -192,27 +191,44 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     };
     final showWordmark = stage != IdentityStage.profile;
     return Scaffold(
-      appBar: showWordmark ? null : AppBar(title: Text(strings.appTitle)),
+      appBar: stage == IdentityStage.login && !state.isLoading
+          ? AppBar(
+              title: Text(title),
+              leading: _mode == _Mode.signIn
+                  ? null
+                  : BackButton(onPressed: () => _select(_Mode.signIn)),
+            )
+          : null,
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(CakarGeometry.pagePadding),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
-              child: CakarCard(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (showWordmark)
                       const Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: Alignment.center,
                         child: CakarBrandMark(wordmark: true),
                       )
                     else
                       CakarIcon(icon, label: title),
                     const SizedBox(height: 16),
                     Text(
-                      state.isLoading ? strings.authLoading : title,
+                      state.isLoading
+                          ? strings.authLoading
+                          : stage == IdentityStage.login &&
+                                _mode == _Mode.signIn
+                          ? strings.welcomeTitle
+                          : stage == IdentityStage.login &&
+                                _mode == _Mode.register
+                          ? strings.createTitle
+                          : title,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 16),

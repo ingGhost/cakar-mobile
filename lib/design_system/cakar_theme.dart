@@ -9,6 +9,18 @@ abstract final class CakarGeometry {
 }
 
 abstract final class CakarTheme {
+  static InputDecoration amountDecoration(BuildContext context) =>
+      InputDecoration(
+        fillColor: Theme.of(context).colorScheme.surfaceContainer,
+        floatingLabelAlignment: FloatingLabelAlignment.center,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        labelStyle: Theme.of(context).textTheme.bodyLarge,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 24,
+        ),
+      );
+
   static TextStyle amountEntry(BuildContext context) =>
       Theme.of(context).textTheme.displaySmall!
           .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
@@ -86,6 +98,38 @@ abstract final class CakarTheme {
             labelLarge: _body(14, 20, bold: true),
           )
           .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
+      dividerTheme: DividerThemeData(
+        thickness: 1,
+        space: 1,
+        color: scheme.outlineVariant,
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: scheme.secondary,
+        titleTextStyle: _body(
+          14,
+          20,
+          bold: true,
+        ).copyWith(color: scheme.onSurface),
+        subtitleTextStyle: _body(
+          12,
+          16,
+        ).copyWith(color: scheme.onSurfaceVariant),
+        horizontalTitleGap: 12,
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.tertiary,
+        foregroundColor: scheme.onTertiary,
+        elevation: 1,
+        shape: controlShape,
+        extendedTextStyle: _body(14, 20, bold: true),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: scheme.surface,
+        selectedColor: scheme.surfaceContainer,
+        labelStyle: _body(12, 16, bold: true).copyWith(color: scheme.onSurface),
+        side: BorderSide(color: scheme.outlineVariant),
+        shape: controlShape,
+      ),
       cardTheme: CardThemeData(
         color: scheme.surface,
         elevation: 0,
@@ -119,11 +163,14 @@ abstract final class CakarTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.square(CakarGeometry.minimumTouchTarget),
           shape: controlShape,
-          side: BorderSide(color: scheme.outline),
+          side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: scheme.tertiary,
+          foregroundColor: scheme.onTertiary,
+          textStyle: _body(14, 20, bold: true),
           minimumSize: const Size.square(CakarGeometry.minimumTouchTarget),
           shape: controlShape,
         ),
@@ -131,6 +178,10 @@ abstract final class CakarTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surface,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(CakarGeometry.controlRadius),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
         prefixIconConstraints: const BoxConstraints(
           minWidth: CakarGeometry.minimumTouchTarget,
           minHeight: CakarGeometry.minimumTouchTarget,

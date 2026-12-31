@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/connection_message.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_content_state.dart';
@@ -50,24 +51,6 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
     final result = ref.watch(provider);
     final sections = <Widget>[
       ?widget.header,
-      Row(
-        children: [
-          Expanded(
-            child: Text(
-              s.reportDashboard,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-          ),
-          IconButton(
-            tooltip: result.hasError
-                ? s.retryIdentity
-                : MaterialLocalizations.of(context)
-                      .refreshIndicatorSemanticLabel,
-            icon: Icon(CakarIcons.resolve('refresh-cw')),
-            onPressed: result.isLoading ? null : () => ref.invalidate(provider),
-          ),
-        ],
-      ),
       ...result.when(
         skipLoadingOnRefresh: false,
         loading: () => [
@@ -89,10 +72,29 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
             ),
         ],
         data: (row) => [
-          OutlinedButton.icon(
-            icon: Icon(CakarIcons.resolve('calendar-days')),
-            onPressed: () => pick(row.month),
-            label: Text('${s.reportSelectedMonth} · ${row.month}'),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    alignment: Alignment.centerLeft,
+                  ),
+                  icon: Icon(CakarIcons.resolve('calendar-days')),
+                  onPressed: () => pick(row.month),
+                  label: Text(
+                    MaterialLocalizations.of(context)
+                        .formatMonthYear(DateTime.parse('${row.month}-01')),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: MaterialLocalizations.of(context)
+                    .refreshIndicatorSemanticLabel,
+                icon: Icon(CakarIcons.resolve('refresh-cw')),
+                onPressed: () => ref.invalidate(provider),
+              ),
+            ],
           ),
           if (selected != null)
             TextButton(
@@ -214,7 +216,7 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
       ),
     ];
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, widget.header == null ? 16 : 0, 16, 16),
       itemCount: sections.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (_, index) => sections[index],
@@ -375,7 +377,7 @@ class _BalanceHero extends ConsumerWidget {
     final hidden = BalanceVisibility.isHidden(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFF222B2A),
+        gradient: cakarBalanceGradient,
         border: Border.all(color: const Color(0xFF3A4C48)),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -387,7 +389,7 @@ class _BalanceHero extends ConsumerWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
+            spacing: 4,
             children: [
               Row(
                 children: [
@@ -427,7 +429,9 @@ class _BalanceHero extends ConsumerWidget {
                 ),
               ),
               Text('$asOf · ${s.reportArchivedIncluded}'),
+              const SizedBox(height: 8),
               const Divider(color: Color(0xFF3A4C48)),
+              const SizedBox(height: 8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 16,
