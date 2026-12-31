@@ -163,6 +163,7 @@
   "trxDelete": "Cancel transaction",
   "trxCancelAsk": "Reverse this entry and its effect on the wallet?",
   "trxSource": "Manage this entry through its original source.",
+  "trxUnconfirmed": "Transaction unconfirmed. Reconnect and check history before retrying.",
   "trxFailed": "Unable to confirm. Check the details and retry.",
   "trxFilter": "Filter",
   "trxAll": "All",

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/connection_message.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
@@ -380,11 +381,15 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
       final provider = historyProvider((filter: widget.filter, cursor: cursor));
       final value = ref.watch(provider);
       if (value.hasError) {
+        final message = connectionMessage(value.error, s);
         footer = Center(
           child: TextButton.icon(
             onPressed: () => ref.invalidate(provider),
             icon: Icon(CakarIcons.resolve('refresh-cw')),
-            label: Text('${s.trxLoadFailed} ${s.retryIdentity}'),
+            label: Semantics(
+              liveRegion: true,
+              child: Text(message ?? '${s.trxLoadFailed} ${s.retryIdentity}'),
+            ),
           ),
         );
         if (first == null) return footer;

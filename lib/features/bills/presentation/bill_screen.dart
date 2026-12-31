@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/load_retry.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
@@ -158,11 +159,9 @@ class _BillScreenState extends ConsumerState<BillScreen> {
                   .watch(provider)
                   .when(
                     loading: () => CollectionLoading(label: s.billTitle),
-                    error: (_, _) => Center(
-                      child: TextButton(
-                        onPressed: () => ref.invalidate(provider),
-                        child: Text(s.retryIdentity),
-                      ),
+                    error: (error, _) => LoadRetry(
+                      error: error,
+                      retry: () => ref.invalidate(provider),
                     ),
                     data: (data) => ListView.builder(
                       key: ValueKey((period, arrears, page)),
@@ -296,11 +295,9 @@ class BillDetail extends ConsumerWidget {
             .watch(provider)
             .when(
               loading: () => CollectionLoading(label: s.billTitle),
-              error: (_, _) => Center(
-                child: TextButton(
-                  onPressed: () => ref.invalidate(provider),
-                  child: Text(s.retryIdentity),
-                ),
+              error: (error, _) => LoadRetry(
+                error: error,
+                retry: () => ref.invalidate(provider),
               ),
               data: (row) => ListView(
                 padding: const EdgeInsets.all(16),

@@ -64,6 +64,7 @@ class _Transactions extends TransactionRepository {
   bool failHistory = false;
   bool emptyHistory = false;
   bool conflict = false;
+  bool offline = false;
   final inputs = <Map<String, Object?>>[];
   final filters = <HistoryFilter>[];
   final uploads = <String>[];
@@ -112,6 +113,12 @@ class _Transactions extends TransactionRepository {
     String? confirmation,
   }) async {
     inputs.add(input);
+    if (offline) {
+      throw DioException.connectionError(
+        requestOptions: RequestOptions(path: '/transactions'),
+        reason: 'offline',
+      );
+    }
     if (conflict) {
       final request = RequestOptions(path: '/transactions/${prior!.id}');
       throw DioException.badResponse(
@@ -174,33 +181,46 @@ Future<void> _launch(
 }
 
 void main() {
-  testWidgets(
-    'Revision conflict keeps the draft without resending or reporting success',
-    (tester) async {
-      final server = _Transactions()..conflict = true;
-      await _launch(tester, server);
-      await tester.tap(find.text('Lunch'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit'));
-      await tester.pumpAndSettle();
-      final notes = find.widgetWithText(TextField, 'Notes (optional)');
-      await tester.ensureVisible(notes);
-      await tester.enterText(notes, 'Keep my draft');
-      await tester.ensureVisible(find.text('Save'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      expect(find.text('This entry changed. Refresh history.'), findsOneWidget);
-      expect(find.text('Transaction saved'), findsNothing);
-      expect(find.text('Keep my draft'), findsOneWidget);
-      expect(server.inputs.single['note'], 'Keep my draft');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('Discard unsaved transaction changes?'), findsOneWidget);
-      expect(server.inputs, hasLength(1));
-    },
-  );
-
+  for (final offline in [false, true]) {
+    testWidgets(
+      '${offline ? "Connection loss" : "Revision conflict"} keeps the draft without resending or reporting success',
+      (tester) async {
+        final server = _Transactions()
+          ..conflict = !offline
+          ..offline = offline;
+        await _launch(tester, server);
+        await tester.tap(find.text('Lunch'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Edit'));
+        await tester.pumpAndSettle();
+        final notes = find.widgetWithText(TextField, 'Notes (optional)');
+        await tester.ensureVisible(notes);
+        await tester.enterText(notes, 'Keep my draft');
+        await tester.ensureVisible(find.text('Save'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            offline
+                ? 'Transaction unconfirmed. Reconnect and check history before retrying.'
+                : 'This entry changed. Refresh history.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Transaction saved'), findsNothing);
+        expect(find.text('Keep my draft'), findsOneWidget);
+        expect(server.inputs.single['note'], 'Keep my draft');
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Discard unsaved transaction changes?'),
+          findsOneWidget,
+        );
+        expect(server.inputs, hasLength(1));
+      },
+    );
+  }
   testWidgets('An empty period is distinct from an unmatched search', (
     tester,
   ) async {

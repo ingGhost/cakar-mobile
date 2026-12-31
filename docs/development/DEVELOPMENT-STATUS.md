@@ -1,5 +1,13 @@
 # Status pengembangan CAKAR
 
+**B09-001 · AC-NFR-07 · M-90** Kegagalan koneksi dan timeout dibedakan dari respons HTTP. Riwayat, tagihan, pinjaman, dompet, ringkasan serta laporan memakai pesan pemulihan sesuai jenis gangguan. Simpan transaksi manual tanpa respons meminta pengguna memeriksa riwayat setelah tersambung kembali. Identitas operasi, validasi server dan kebijakan akses tidak berubah.
+
+- Flutter analyze bersih. 64 tes transaksi, retry, tagihan, pinjaman, dashboard, laporan dan dompet lulus. Dua tes klasifikasi tambahan lulus untuk Indonesia dan Inggris, termasuk pembatalan dan HTTP 401/403/409/422/503.
+- APK local debug di AVD read-only API 37, Auth Emulator dan cakar_test. Radio Wi-Fi dan data AVD dimatikan. Riwayat dan tagihan menunjukkan koneksi tidak tersedia. Setelah kedua radio diaktifkan, retry memuat tagihan dan riwayat, lalu force-stop dan buka ulang memulihkan beranda tanpa login ulang, saldo Rp64.150.
+- [Bukti kehilangan respons setelah commit](https://github.com/ingGhost/cakar-backend/issues/49#issuecomment-8189861654) tetap berlaku untuk jalur replay yang tidak diubah. Tidak ada antrean tulis offline.
+- Koreksi sintetis Rp19 dengan catatan QAOffline07 saat kedua radio mati menunjukkan Transaction unconfirmed, mempertahankan draf setelah tersambung, lalu dibuang secara eksplisit. Saldo setelah refresh Rp64.150. PostgreSQL 17, cakar_test, skema cakar, cakar_test_app non-superuser, READ ONLY menghasilkan nol baris dengan penanda tersebut. Uji widget memeriksa satu panggilan simpan dan tanpa pesan sukses.
+- SHA-256 APK terpasang dan berkas debug sama, `78474776ada8492f542369e801ff684f949a4ea68d711eff60cbd24db28dfeed`. Bukti perangkat mencakup riwayat, tagihan, koreksi manual dan sesi. Modul lain diuji otomatis. Distribusi pembaruan wajib dan QA target tetap terpisah.
+
 **B07-R · M-20/M-90 · #50 · B09** Riwayat transaksi sekarang membedakan periode kosong dari hasil pencarian atau filter jenis, kategori dan dompet tanpa kecocokan. Aksi Hapus filter memakai reset yang sama dengan tombol silang. Pada AVD API 37, pencarian sintetis tanpa hasil sebelumnya menampilkan periode kosong. APK baru menampilkan No matches dan Clear filters, lalu mengembalikan riwayat dan total pengeluaran terfilter Rp1.650 setelah reset.
 
 - Format dan Flutter analyze bersih. 13 tes transaksi lulus, termasuk pemulihan filter, live region, retry dan pagination. Satu tes konflik 409 tambahan lulus terpisah dengan repository uji. Draf tetap ada, tidak ada pesan berhasil atau kirim ulang dan keluar meminta konfirmasi.

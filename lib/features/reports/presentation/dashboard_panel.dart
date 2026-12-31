@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/connection_message.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
@@ -72,10 +73,10 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
         loading: () => [
           CakarCard(child: CakarCardLoading(label: s.authLoading)),
         ],
-        error: (_, _) => [
+        error: (error, _) => [
           CakarContentState(
             icon: 'refresh-cw',
-            message: s.reportUnavailable,
+            message: connectionMessage(error, s) ?? s.reportUnavailable,
             action: TextButton(
               onPressed: () => ref.invalidate(provider),
               child: Text(s.retryIdentity),
@@ -233,8 +234,8 @@ class _WalletPreview extends ConsumerWidget {
           .watch(provider)
           .when(
             loading: () => [CakarCardLoading(label: s.walletLoading)],
-            error: (_, _) => [
-              Text(s.walletLoadFailed),
+            error: (error, _) => [
+              Text(connectionMessage(error, s) ?? s.walletLoadFailed),
               TextButton(
                 onPressed: () => ref.invalidate(provider),
                 child: Text(s.retryIdentity),
@@ -286,8 +287,8 @@ class _BillPreview extends ConsumerWidget {
           .watch(provider)
           .when(
             loading: () => [CakarCardLoading(label: s.billTitle)],
-            error: (_, _) => [
-              Text(s.reportUnavailable),
+            error: (error, _) => [
+              Text(connectionMessage(error, s) ?? s.reportUnavailable),
               TextButton(
                 onPressed: () => ref.invalidate(provider),
                 child: Text(s.retryIdentity),
