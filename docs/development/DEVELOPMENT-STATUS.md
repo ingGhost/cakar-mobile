@@ -1,5 +1,12 @@
 # Status pengembangan CAKAR
 
+**B09-002 · M-10 · AC-NFR-09** Kartu dompet dan pintasan beranda sekarang menyatakan peran tombol. Pada pembesaran 150% ke atas kedua kelompok disusun vertikal. Di 320 dp label navigasi sebelumnya terpecah di tengah kata, termasuk Transactions pada 130%. Label kini memakai satu baris dengan penyesuaian ukuran jika ruang sempit dan tooltip saat ditekan lama. Label semantik tetap lengkap.
+
+- Flutter analyze bersih. Dashboard, navigasi dan laporan lulus 19 tes. Setelah koreksi navigasi, 4 tes navigasi dan design system lulus, termasuk pemeriksaan Inter dua bahasa pada 100%, 130%, 150% dan 200%, posisi Catat dan target sentuh 48 dp.
+- Tes widget 320 dp pada 200% memeriksa bahasa Indonesia mode terang dan Inggris mode gelap, ukuran dan label target Android, peran tombol, serta penyamaran nominal.
+- Setelah penambahan jarak antarlabel, dua tes navigasi lulus kembali. Pada AVD read-only Android API 26, 320×640, skala 150%, UI Automator mengenali kedua kartu dompet sebagai android.widget.Button yang dapat diketuk. Instalasi pembaruan lokal memulihkan sesi sintetis dan menu Catat terbuka. SHA-256 APK dan base.apk sama, `f10ea008aaa861fdb7f7a99773ee11e049ef65697a8a869a11e911ebf9e87578`.
+- Pengujian ini memakai Auth Emulator dan cakar_test. Belum memverifikasi narasi TalkBack pada seluruh layar, perangkat fisik atau kanal pembaruan wajib. Kartu ingGhost/cakar-backend#63 dan #38 tetap terbuka.
+
 **B07-R · M-10 · #38 #51** Logo sesuai tema, ringkasan saldo dan arus kas, estimasi, pintasan, kartu dompet serta tagihan dari API. Rasio lunas hanya tampil bila semua target diketahui dan seluruh bulan termuat. Dialog konfirmasi pembayaran dapat menumpuk tombol pada lebar 320 dp dan teks 200%. Label aksesibilitas untuk memuat ulang saat data tersedia diperbaiki dari Try again ke Refresh.
 
 Flutter analyze bersih. Sebanyak 33 tes di dashboard, home_navigation, reports dan bills lulus. Lima tes dashboard lulus kembali setelah perubahan label. Pada APK debug lokal API 26, Auth Emulator dan cakar_test, daftar dompet serta detail tagihan terbuka dari dashboard. Nominal tersembunyi pada empat posisi gulir di hierarki Android. APK setelah koreksi label mempertahankan sesi dan penyamaran saat diperbarui, memuat ulang melalui Refresh dan menampilkan kembali saldo Rp64.150. SHA-256 berkas dan instalasi sama, `2ea200aff758c1d19098b8130d29d3a64e2d19283e5c2c2d2dbc6193f67e0297`. Kanal pembaruan wajib tetap DEFERRED.
