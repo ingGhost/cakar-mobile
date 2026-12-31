@@ -115,7 +115,7 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
                   },
           ),
           if (GoRouter.maybeOf(context) case final router?)
-            Row(
+            _DashboardTiles(
               spacing: 8,
               children: [
                 for (final (icon, label, location) in [
@@ -123,15 +123,13 @@ class _DashboardPanelState extends ConsumerState<DashboardPanel> {
                   ('hand-coins', s.debtTitle, '/debts'),
                   ('chart-pie', s.reportsTitle, '/reports?month=${row.month}'),
                 ])
-                  Expanded(
-                    child: _ShortcutTile(
-                      icon: icon,
-                      label: label,
-                      onTap: () async {
-                        await router.push(location);
-                        if (mounted) ref.invalidate(dashboardProvider);
-                      },
-                    ),
+                  _ShortcutTile(
+                    icon: icon,
+                    label: label,
+                    onTap: () async {
+                      await router.push(location);
+                      if (mounted) ref.invalidate(dashboardProvider);
+                    },
                   ),
               ],
             ),
@@ -245,21 +243,17 @@ class _WalletPreview extends ConsumerWidget {
             data: (page) => [
               if (page.wallets.isEmpty) Text(s.walletEmpty),
               if (page.wallets.isNotEmpty)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                _DashboardTiles(
                   spacing: 10,
                   children: [
                     for (final wallet in page.wallets.take(2))
-                      Expanded(
-                        child: _WalletMiniCard(
-                          name: wallet.name,
-                          balance: BalanceVisibility.amount(
-                            context,
-                            wallet.balance,
-                          ),
-                          onTap: () =>
-                              context.push('/wallets?open=${wallet.id}'),
+                      _WalletMiniCard(
+                        name: wallet.name,
+                        balance: BalanceVisibility.amount(
+                          context,
+                          wallet.balance,
                         ),
+                        onTap: () => context.push('/wallets?open=${wallet.id}'),
                       ),
                   ],
                 ),
@@ -569,6 +563,28 @@ class _AvailableBalanceCard extends StatelessWidget {
   }
 }
 
+class _DashboardTiles extends StatelessWidget {
+  const _DashboardTiles({required this.children, required this.spacing});
+  final List<Widget> children;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(16) >= 24) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing,
+        children: children,
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: spacing,
+      children: [for (final child in children) Expanded(child: child)],
+    );
+  }
+}
+
 class _ShortcutTile extends StatelessWidget {
   const _ShortcutTile({
     required this.icon,
@@ -583,36 +599,39 @@ class _ShortcutTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Material(
-      color: scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 68),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 6,
-              children: [
-                Icon(
-                  CakarIcons.resolve(icon),
-                  size: 20,
-                  color: scheme.secondary,
-                ),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+    return Semantics(
+      button: true,
+      child: Material(
+        color: scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 68),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 6,
+                children: [
+                  Icon(
+                    CakarIcons.resolve(icon),
+                    size: 20,
+                    color: scheme.secondary,
                   ),
-                ),
-              ],
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -635,60 +654,63 @@ class _WalletMiniCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Material(
-      color: scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: scheme.outlineVariant),
+    return Semantics(
+      button: true,
+      child: Material(
+        color: scheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: scheme.outlineVariant),
+                      ),
+                      child: Icon(
+                        CakarIcons.resolve('wallet'),
+                        size: 16,
+                        color: scheme.secondary,
+                      ),
                     ),
-                    child: Icon(
-                      CakarIcons.resolve('wallet'),
+                    const Spacer(),
+                    Icon(
+                      CakarIcons.resolve('arrow-up-right'),
                       size: 16,
-                      color: scheme.secondary,
+                      color: scheme.onSurfaceVariant,
                     ),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    CakarIcons.resolve('arrow-up-right'),
-                    size: 16,
+                  ],
+                ),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
-                ],
-              ),
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
                 ),
-              ),
-              Text(
-                balance,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                Text(
+                  balance,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -20,7 +20,7 @@ void main() {
         ..addFont(rootBundle.load('assets/fonts/Inter.ttf'));
       await tester.runAsync(loader.load);
       await tester.pumpAndSettle();
-      for (final scale in [1.0, 1.3, 2.0]) {
+      for (final scale in [1.0, 1.3, 1.5, 2.0]) {
         for (final labels in [
           ['Home', 'Transactions', 'Record', 'Bills', 'More'],
           ['Beranda', 'Transaksi', 'Catat', 'Tagihan', 'Lainnya'],
@@ -58,6 +58,16 @@ void main() {
           for (final label in labels) {
             final text = find.text(label);
             final paragraph = tester.renderObject<RenderParagraph>(text);
+            expect(
+              paragraph
+                  .getBoxesForSelection(
+                    TextSelection(baseOffset: 0, extentOffset: label.length),
+                  )
+                  .map((box) => box.top)
+                  .toSet(),
+              hasLength(1),
+              reason: "$label at $scale",
+            );
             expect(
               paragraph.didExceedMaxLines,
               isFalse,

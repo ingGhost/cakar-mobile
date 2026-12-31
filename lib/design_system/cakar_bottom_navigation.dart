@@ -156,16 +156,27 @@ class _Destination extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    label,
-                    maxLines: MediaQuery.textScalerOf(context).scale(12) > 12
-                        ? null
-                        : 1,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: foreground,
-                      letterSpacing: 0,
-                      fontWeight: active || record ? FontWeight.w700 : null,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Tooltip(
+                      message: label,
+                      excludeFromSemantics: true,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: foreground,
+                            letterSpacing: 0,
+                            fontWeight: active || record
+                                ? FontWeight.w700
+                                : null,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],

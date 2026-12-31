@@ -67,6 +67,105 @@ class _SignedInWithOptionalUpdate extends IdentityViewModel {
 }
 
 void main() {
+  for (final locale in ['id', 'en']) {
+    testWidgets('Dashboard accessibility at 200% in $locale', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 7000);
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => const Scaffold(body: DashboardPanel()),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      final reports = _Reports()..fail = false;
+      final hidden = ValueNotifier(false);
+      addTearDown(hidden.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dashboardRepositoryProvider.overrideWith((ref) async => reports),
+            walletListProvider.overrideWith(
+              (ref, _) async => (
+                wallets: [
+                  for (final id in ['1', '2'])
+                    Wallet.fromJson({
+                      'id': id,
+                      'name': 'Dompet operasional $id',
+                      'balance': '3750000',
+                      'type': 'cash',
+                      'opening_date': '2026-04-01',
+                      'revision': 1,
+                      'archived': false,
+                    }),
+                ],
+                total: '7500000',
+                hasMore: false,
+              ),
+            ),
+            checklistProvider.overrideWith(
+              (ref, _) async => (
+                more: false,
+                paid: '0',
+                remaining: '0',
+                total: '0',
+                unknown: 0,
+                estimated: 0,
+                items: <Occurrence>[],
+              ),
+            ),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: Locale(locale),
+            theme: locale == 'id' ? CakarTheme.light : CakarTheme.dark,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            builder: (context, child) => ValueListenableBuilder(
+              valueListenable: hidden,
+              builder: (context, value, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(2)),
+                child: BalanceVisibility(hidden: value, child: child!),
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Dompet operasional 2'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Dompet operasional 2')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Dompet operasional 1')).dy),
+      );
+      final strings = AppLocalizations.of(
+        tester.element(find.byType(DashboardPanel)),
+      )!;
+      for (final label in [
+        strings.walletsTitle,
+        strings.debtTitle,
+        strings.reportsTitle,
+      ]) {
+        final shortcut = find.widgetWithText(InkWell, label).first;
+        expect(tester.getSemantics(shortcut).flagsCollection.isButton, isTrue);
+      }
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      for (final label in ['Dompet operasional 1', 'Dompet operasional 2']) {
+        final node = tester.getSemantics(find.text(label));
+        expect(node.flagsCollection.isButton, isTrue);
+        expect(node.label, contains(label));
+        expect(node.label, contains('Rp'));
+      }
+      hidden.value = true;
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(RegExp('Rp')), findsNothing);
+    });
+  }
   for (final more in [true, false]) {
     testWidgets('Bill progress requires the complete month, more=$more', (
       tester,
