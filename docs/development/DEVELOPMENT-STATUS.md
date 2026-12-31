@@ -323,3 +323,6 @@ Larastan 3.16.0 dan PHPStan 2.4.1 ditambahkan hanya untuk development. `composer
 - Branch kerja B01 lokal adalah `feat/b01-admin-identity` (backend) dan `feat/b01-mobile-authentication` (mobile). Gunakan `git log -1 --format='%H %s'` pada branch terkait untuk hash terkini.
 
 Bukti B09 tambahan: pembayaran utang dan penerimaan piutang melalui APK API 26 lulus pencatatan, koreksi dan reversal pada dua fixture. Runner dan pemeriksaan rekonsiliasi dicatat di [B09-LOCAL-QA.md](B09-LOCAL-QA.md).
+
+## B10 · Android
+Checkout baru 442c4aa, Flutter analyze dan build debug lokal lulus. [Prosedur](B10-ANDROID.md) dan konfigurasi signing disiapkan. Verifikasi kunci, kanal pembaruan dan rilis tetap tertunda. Backend #65 melacak hash akhir.

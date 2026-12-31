@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("dev.flutter.flutter-gradle-plugin")
@@ -41,6 +43,17 @@ android {
         }
     }
 
+    // Never sign a release with the debug key. The operator supplies a private file.
+    providers.environmentVariable("CAKAR_SIGNING_PROPERTIES").orNull?.let { path ->
+        val credentials = Properties().apply { file(path).inputStream().use { load(it) } }
+        val productionKey = signingConfigs.create("productionKey") {
+            storeFile = file(credentials.getProperty("storeFile"))
+            storePassword = credentials.getProperty("storePassword")
+            keyAlias = credentials.getProperty("keyAlias")
+            keyPassword = credentials.getProperty("keyPassword")
+        }
+        productFlavors.getByName("prod").signingConfig = productionKey
+    }
 }
 
 kotlin {

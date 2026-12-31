@@ -1,4 +1,6 @@
 # CAKAR Mobile
+[Mulai dari clone dan build APK B10](docs/development/B10-ANDROID.md) · Panduan di bawah juga memuat riwayat fase awal.
+
 
 Aplikasi Android untuk **Catat Keuangan Harian**. B00-004 menyediakan bootstrap aplikasi, satu rute layar awal, dan empat flavor. Layar awal menampilkan nama produk dengan warna graphite, teal, mint, dan ink dari design token CAKAR.
 

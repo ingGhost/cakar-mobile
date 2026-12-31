@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+fail(){ echo "$*" >&2; exit 1; }
+tools=${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/36.0.0
+for tool in aapt apksigner; do [[ -x $tools/$tool ]] || fail "Missing $tools/$tool"; done
+case ${1:-} in
+local)
+  unset CAKAR_SIGNING_PROPERTIES
+  mode=debug; extra=(--dart-define=CAKAR_ACCOUNT_DELETION_ENABLED=true); config=config/local.emulator.json; id=id.cakar.app.local;;
+prod)
+  mode=release; extra=(); config=${2:?Supply private client JSON}; id=id.cakar.app
+  [[ -z $(git status --porcelain) ]] || fail 'Production build requires a clean checkout'
+  : "${CAKAR_SIGNING_PROPERTIES:?Supply private signing file}" "${CAKAR_CERT_SHA256:?Expected certificate fingerprint required}"
+  python3 - "$config" "$CAKAR_SIGNING_PROPERTIES" <<'PY'
+import json, os, sys, urllib.parse
+from pathlib import Path
+for arg in sys.argv[1:]:
+    p = Path(arg).resolve(strict=True)
+    if not Path(arg).is_absolute() or p.is_relative_to(Path.cwd()) or p.stat().st_uid != os.getuid() or p.stat().st_mode & 0o077:
+        sys.exit('Use absolute private paths outside the repository')
+d=json.loads(Path(sys.argv[1]).read_text())
+keys={'API_BASE_URL','CAKAR_FIREBASE_PROJECT_ID','CAKAR_FIREBASE_APP_ID','CAKAR_FIREBASE_API_KEY','CAKAR_FIREBASE_SENDER_ID'}
+if not isinstance(d,dict) or not keys <= d.keys() <= keys|{'CAKAR_ACCOUNT_DELETION_ENABLED'} or any(not isinstance(d[k],str) or not d[k].strip() for k in keys):
+    sys.exit('Invalid client fields')
+u=urllib.parse.urlsplit(d['API_BASE_URL'])
+if d.get("CAKAR_ACCOUNT_DELETION_ENABLED") not in ("true",True): sys.exit("Enable deletion only after verifying the privacy worker")
+if u.scheme!='https' or not u.hostname or u.username is not None or u.query or u.fragment:
+    sys.exit('Invalid HTTPS origin')
+PY
+  ;;
+*) fail 'Usage: bin/apk local | prod /absolute/client.json';;
+esac
+flutter pub get --enforce-lockfile
+flutter build apk --no-pub --flavor "$1" "--$mode" --dart-define-from-file="$config" "${extra[@]}"
+apk="build/app/outputs/flutter-apk/app-$1-$mode.apk"
+badging=$("$tools/aapt" dump badging "$apk")
+grep -F "package: name='$id'" <<<"$badging"
+grep -Fx "sdkVersion:'26'" <<<"$badging"
+grep -Fx "targetSdkVersion:'36'" <<<"$badging"
+grep -Fq "uses-permission: name='android.permission.INTERNET'" <<<"$badging" || fail "No Android network permission"
+cert=$("$tools/apksigner" verify --print-certs "$apk")
+if [[ $mode == release ]]; then
+  grep -Fxq "Signer #1 certificate SHA-256 digest: ${CAKAR_CERT_SHA256,,}" <<<"$cert" || fail 'Signing certificate mismatch'
+fi
+{ git rev-parse HEAD; stat -c '%s bytes' "$apk"; sha256sum "$apk"; } | tee "$apk.manifest"
