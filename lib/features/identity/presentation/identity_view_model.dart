@@ -21,6 +21,7 @@ enum IdentityStage {
 
 typedef IdentityView = ({
   IdentityStage stage,
+  String? displayName,
   bool registrationAllowed,
   String? email,
   String? timezone,
@@ -148,6 +149,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
         registrationAllowed: access.registrationAllowed,
         email: null,
         timezone: null,
+        displayName: null,
         signedIn: false,
         access: access,
       );
@@ -158,6 +160,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
         registrationAllowed: false,
         email: user.email,
         timezone: null,
+        displayName: null,
         signedIn: true,
         access: access,
       );
@@ -175,6 +178,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
         registrationAllowed: false,
         email: profile.email,
         timezone: profile.timezone,
+        displayName: profile.displayName,
         signedIn: true,
         access: access,
       );
@@ -227,6 +231,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
       registrationAllowed: false,
       email: null,
       timezone: null,
+      displayName: null,
       signedIn: signedIn,
       access: access,
     );
@@ -277,6 +282,7 @@ class IdentityViewModel extends AsyncNotifier<IdentityView> {
       registrationAllowed: false,
       email: current.email,
       timezone: current.timezone,
+      displayName: current.displayName,
       signedIn: true,
       access: current.access,
     ));

@@ -23,6 +23,7 @@ final class _Profile extends IdentityViewModel {
   @override
   Future<IdentityView> build() async => (
     stage: IdentityStage.profile,
+    displayName: null,
     registrationAllowed: false,
     email: 'fixture@example.invalid',
     signedIn: true,
@@ -424,7 +425,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Lunch'), findsNWidgets(2));
       expect(find.text('Filtered manual transactions'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -230));
+      await tester.pumpAndSettle();
       expect(find.text('Bills · Lunch'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, 300));
+      await tester.pumpAndSettle();
       expect(find.textContaining('9,223,372,036,854,775,808'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'eat');
       await tester.pump(const Duration(milliseconds: 350));
@@ -442,14 +447,22 @@ void main() {
       await tester.tap(find.text('New transaction'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '0');
-      await tester.ensureVisible(find.text('Save'));
+      await tester.scrollUntilVisible(
+        find.text('Save'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(server.inputs, isEmpty);
       await tester.enterText(find.byType(TextField).first, '70000');
       await tester.tap(find.text('Lunch'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Save'));
+      await tester.scrollUntilVisible(
+        find.text('Save'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(server.inputs.single, containsPair('amount', '70000'));

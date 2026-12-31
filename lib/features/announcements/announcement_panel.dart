@@ -91,7 +91,7 @@ class AnnouncementPanel extends ConsumerWidget {
             leading: Icon(CakarIcons.resolve('bell')),
             onTap: () => Navigator.push<void>(
               context,
-              MaterialPageRoute(builder: (_) => const _AnnouncementList()),
+              MaterialPageRoute(builder: (_) => const AnnouncementList()),
             ),
           ),
         );
@@ -100,8 +100,8 @@ class AnnouncementPanel extends ConsumerWidget {
   }
 }
 
-class _AnnouncementList extends ConsumerWidget {
-  const _AnnouncementList();
+class AnnouncementList extends ConsumerWidget {
+  const AnnouncementList({super.key});
 
   String _period(BuildContext context, Announcement item) {
     final labels = MaterialLocalizations.of(context);

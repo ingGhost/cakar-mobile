@@ -151,7 +151,7 @@ class _ScheduleState extends ConsumerState<ScheduleScreen> {
                               onTap: () => Navigator.push<void>(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => BillScreen(template: row.id),
+                                  builder: (_) => BillScreen.fromSchedule(row),
                                 ),
                               ),
                             ),
@@ -344,13 +344,12 @@ class _EditState extends ConsumerState<ScheduleEdit> {
                 ),
                 TextField(
                   controller: estimate,
+                  textAlign: TextAlign.center,
                   style: CakarTheme.amountEntry(context),
                   maxLength: 19,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: s.billEstimate,
-                    prefixText: 'Rp ',
-                  ),
+                  decoration: CakarTheme.amountDecoration(context)
+                      .copyWith(labelText: s.billEstimate, prefixText: 'Rp '),
                 ),
                 TextField(
                   controller: day,

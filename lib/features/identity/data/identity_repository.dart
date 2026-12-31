@@ -111,10 +111,10 @@ class IdentityRepository {
     await auth.signOut();
   }
 
-  Future<({String email, String timezone, bool provisioned})> profile(
-    User user, {
-    CancelToken? cancelToken,
-  }) async {
+  Future<
+    ({String email, String? displayName, String timezone, bool provisioned})
+  >
+  profile(User user, {CancelToken? cancelToken}) async {
     var provisioned = false;
     Future<Response<Map<String, dynamic>>> load(bool forceRefresh) async {
       final token = await user.getIdToken(forceRefresh);
@@ -172,6 +172,9 @@ class IdentityRepository {
     }
     return (
       email: profile['email'] as String,
+      displayName: profile['display_name'] is String
+          ? (profile['display_name'] as String).trim()
+          : null,
       timezone: profile['timezone'] as String,
       provisioned: provisioned,
     );

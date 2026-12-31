@@ -6,6 +6,7 @@ import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_content_state.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../design_system/cakar_status_pill.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -174,30 +175,31 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
           data: (row) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              CakarCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${s.reportSelectedPeriod} · ${row.month}',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    _money(s.catalogIncome, row.income),
-                    _money(s.catalogExpense, row.expense),
-                    _history(s, row.month),
-                  ],
-                ),
+              Text(
+                '${s.reportSelectedPeriod} · ${row.month}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              CakarMetricPair(
+                first: (s.catalogIncome, row.income),
+                second: (s.catalogExpense, row.expense),
+                cashFlow: true,
+              ),
+              const SizedBox(height: 12),
+              CakarBalancePanel(
+                label: s.reportCurrentCash,
+                amount: row.cash,
+                caption: '${row.asOf} · ${s.reportArchivedIncluded}',
               ),
               const SizedBox(height: 12),
               CakarCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _money(s.reportCurrentCash, row.cash),
-                    Text('${row.asOf} · ${s.reportArchivedIncluded}'),
                     _money(s.reportAvailable, row.available),
                     Text('${s.reportCurrentMonth} · ${row.currentMonth}'),
                     ObligationBreakdown(row),
+                    _history(s, row.month),
                   ],
                 ),
               ),
@@ -279,7 +281,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                     '${percentage.isNegative ? '-' : ''}${absolute ~/ BigInt.from(10)}.${absolute % BigInt.from(10)}';
                 return Card(
                   child: ListTile(
-                    leading: Icon(CakarIcons.resolve(row.icon)),
+                    leading: CakarIconTile(CakarIcons.resolve(row.icon)),
                     title: Text(row.name),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,11 +321,16 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
             final scale = largestMagnitude(
               items.expand((r) => [r.income, r.expense]),
             );
+            final showChart =
+                items.length > 1 &&
+                scale > BigInt.zero &&
+                !BalanceVisibility.isHidden(context);
             return ListView.builder(
               padding: const EdgeInsets.all(16),
-              itemCount: items.length,
+              itemCount: items.length + (showChart ? 1 : 0),
               itemBuilder: (context, i) {
-                final row = items[i];
+                if (showChart && i == 0) return _TrendChart(items, scale);
+                final row = items[showChart ? i - 1 : i];
                 return Card(
                   child: ListTile(
                     onTap: () => selectView(_View.overview, period: row.month),
@@ -426,7 +433,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
   );
 
   Widget _reportLink(String label, String icon, _View destination) => ListTile(
-    leading: Icon(CakarIcons.resolve(icon)),
+    leading: CakarIconTile(CakarIcons.resolve(icon)),
     title: Text(label),
     trailing: Icon(CakarIcons.resolve('arrow-up-right')),
     onTap: () => selectView(destination),
@@ -519,6 +526,91 @@ class _CategoryDetailState extends ConsumerState<_CategoryDetail> {
                 },
               ),
             ),
+      ),
+    );
+  }
+}
+
+// Exact, accessible amounts and the month drill-down remain in the list.
+/// The chart uses the same data as the open trend, without prefetching it.
+class _TrendChart extends StatelessWidget {
+  const _TrendChart(this.items, this.scale);
+  final List<ReportTotals> items;
+  final BigInt scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final s = AppLocalizations.of(context)!;
+    final income = CakarStatusTone.positive.foreground(colors);
+    final expense = CakarStatusTone.negative.foreground(colors);
+    final sorted = [...items]..sort((a, b) => a.month.compareTo(b.month));
+    Widget bar(String value, Color color) => Container(
+      width: 15,
+      height: 88 * barFraction(value, scale),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+      ),
+    );
+    return ExcludeSemantics(
+      child: CakarCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Wrap(
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                for (final (name, color) in [
+                  (s.catalogIncome, income),
+                  (s.catalogExpense, expense),
+                ])
+                  Text(
+                    name,
+                    style: Theme.of(context).textTheme.labelLarge!
+                        .copyWith(color: color),
+                  ),
+              ],
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final item in sorted)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            height: 88,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              spacing: 5,
+                              children: [
+                                bar(item.income, income),
+                                bar(item.expense, expense),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            MaterialLocalizations.of(context).formatMonthYear(
+                              DateTime.parse('${item.month}-01'),
+                            ),
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

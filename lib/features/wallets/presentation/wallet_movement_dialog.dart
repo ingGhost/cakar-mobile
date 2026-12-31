@@ -273,8 +273,9 @@ class _WalletMovementDialogState extends ConsumerState<WalletMovementDialog> {
                 ),
               TextFormField(
                 controller: _amount,
+                textAlign: TextAlign.center,
                 style: CakarTheme.amountEntry(context),
-                decoration: InputDecoration(
+                decoration: CakarTheme.amountDecoration(context).copyWith(
                   labelText: _transfer
                       ? s.walletMovementAmount
                       : s.walletActualBalance,

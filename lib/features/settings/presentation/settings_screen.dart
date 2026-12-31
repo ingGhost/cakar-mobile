@@ -39,7 +39,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
-    final lock = ref.watch(lockProvider).asData?.value;
+
     return Scaffold(
       appBar: AppBar(title: Text(s.settingsTitle)),
       body: SafeArea(
@@ -144,25 +144,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            CakarCard(
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(CakarIcons.resolve('lock')),
-                title: Text(s.pinSettings),
-                subtitle: Text(
-                  lock?.enabled == true ? s.pinEnabled : s.pinDisabled,
-                ),
-                onTap: lock == null
-                    ? null
-                    : () => Navigator.push<void>(
-                        context,
-                        MaterialPageRoute(builder: (_) => _PinSettings(lock)),
-                      ),
-              ),
-            ),
+            CakarCard(child: const PinSettingsTile()),
           ],
         ),
       ),
+    );
+  }
+}
+
+class PinSettingsTile extends ConsumerWidget {
+  const PinSettingsTile({this.leading, super.key});
+  final Widget? leading;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppLocalizations.of(context)!;
+    final lock = ref.watch(lockProvider).asData?.value;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: leading ?? Icon(CakarIcons.resolve('lock')),
+      title: Text(s.pinSettings),
+      subtitle: Text(lock?.enabled == true ? s.pinEnabled : s.pinDisabled),
+      onTap: lock == null
+          ? null
+          : () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => _PinSettings(lock)),
+            ),
     );
   }
 }

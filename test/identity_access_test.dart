@@ -32,6 +32,7 @@ final class OptionalUpdateModel extends IdentityViewModel {
   @override
   Future<IdentityView> build() async => (
     stage: IdentityStage.login,
+    displayName: null,
     registrationAllowed: true,
     email: null,
     signedIn: false,
@@ -46,6 +47,7 @@ final class DeletionModel extends IdentityViewModel {
   @override
   Future<IdentityView> build() async => (
     stage: IdentityStage.profile,
+    displayName: null,
     registrationAllowed: false,
     email: 'fixture@example.invalid',
     signedIn: true,
@@ -64,6 +66,7 @@ class VerifyModel extends IdentityViewModel {
   @override
   Future<IdentityView> build() async => (
     stage: IdentityStage.verify,
+    displayName: null,
     registrationAllowed: false,
     email: 'fixture@example.invalid',
     signedIn: true,

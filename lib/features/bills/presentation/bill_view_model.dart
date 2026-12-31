@@ -28,6 +28,13 @@ final schedulesProvider = FutureProvider.autoDispose.family<SchedulePage, int>(
       (await ref.watch(billRepositoryProvider.future)).templates(page),
   retry: (_, _) => null,
 );
+final scheduleDetailProvider = FutureProvider.autoDispose
+    .family<Schedule, String>(
+      (ref, id) async =>
+          (await ref.watch(billRepositoryProvider.future)).template(id),
+      retry: (_, _) => null,
+    );
+
 final remainingProvider = FutureProvider.autoDispose
     .family<List<Occurrence>, Schedule>(
       (ref, schedule) async =>

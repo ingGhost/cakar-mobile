@@ -20,6 +20,7 @@ class _Profile extends IdentityViewModel {
   @override
   Future<IdentityView> build() async => (
     stage: IdentityStage.profile,
+    displayName: null,
     registrationAllowed: false,
     email: 'test@example.invalid',
     signedIn: true,
@@ -44,6 +45,7 @@ class _Reports extends ReportRepository {
   final filters = <HistoryFilter>[];
   bool offline = false;
   bool emptyTrend = false;
+  bool multipleMonths = false;
   String difference = '0';
   final CategoryTotal food = CategoryTotal.fromJson({
     'category_id': 'c',
@@ -88,6 +90,14 @@ class _Reports extends ReportRepository {
     if (offline) throw StateError("offline");
     if (emptyTrend) return [];
     return [
+      if (multipleMonths)
+        ReportTotals.fromJson({
+          'month': '2026-02',
+          'income': '223',
+          'expense': '67',
+          'net': '156',
+          'month_end_balance': '156',
+        }),
       ReportTotals.fromJson({
         'month': '2026-01',
         'income': '0',
@@ -243,11 +253,15 @@ void main() {
       expect(find.text('Selected period · 2026-01'), findsOneWidget);
       expect(find.text('Current month · 2026-02'), findsOneWidget);
       expect(repo.queries.last.month, '2026-02');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -270));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Transactions'));
       await tester.pumpAndSettle();
       expect(repo.filters.single.month, '2026-01');
       expect(repo.filters.single.wallet, isNull);
       await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).last, const Offset(0, 320));
       await tester.pumpAndSettle();
       expect(find.text('Selected period · 2026-01'), findsOneWidget);
     },
@@ -365,6 +379,31 @@ void main() {
       );
     },
   );
+
+  for (final hidden in [true, false]) {
+    testWidgets('Paired monthly bars respect balance privacy, hidden=$hidden', (
+      tester,
+    ) async {
+      final repo = _Reports()..multipleMonths = true;
+      await _mountReports(tester, repo, hidden: hidden);
+      expect(repo.trends, 0);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Monthly trend'));
+      await tester.pumpAndSettle();
+      expect(repo.trends, 1);
+      expect(
+        find.text('February 2026'),
+        hidden ? findsNothing : findsOneWidget,
+      );
+      expect(
+        find.textContaining('Rp 223'),
+        hidden ? findsNothing : findsOneWidget,
+      );
+      expect(
+        find.byType(LinearProgressIndicator),
+        hidden ? findsNothing : findsNWidgets(4),
+      );
+    });
+  }
 
   testWidgets('Empty trend provides a distinct message', (tester) async {
     await _mountReports(tester, _Reports()..emptyTrend = true);

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/connection_message.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../design_system/cakar_content_state.dart';
@@ -88,15 +89,22 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(label(s, row), style: Theme.of(sheet).textTheme.titleLarge),
-            Text(
-              BalanceVisibility.amount(sheet, row.amount),
-              style: Theme.of(sheet).textTheme.headlineSmall,
-            ),
-            Text(row.day),
-            if (row.walletName != null) Text(row.walletName!),
-            if (row.merchantName != null) Text(row.merchantName!),
-            if (row.note != null) Text(row.note!),
+            CakarBalancePanel(label: kindLabel(s, row), amount: row.amount),
+            const SizedBox(height: 8),
+            for (final (icon, title, value) in [
+              ('tag', s.trxCategory, row.categoryName),
+              ('calendar-days', s.walletEffectiveDate, row.day),
+              ('wallet', s.trxWallet, row.walletName),
+              ('tag', s.catalogPlace, row.merchantName),
+              ('pencil', s.walletNote, row.note),
+            ])
+              if (value != null)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CakarIconTile(CakarIcons.resolve(icon)),
+                  title: Text(title),
+                  subtitle: Text(value),
+                ),
             const SizedBox(height: 16),
             if (row.source == 'manual' &&
                 ['expense', 'income'].contains(row.kind))
@@ -194,19 +202,21 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   static String label(AppLocalizations s, Entry entry) =>
       entry.kind == 'bill_payment' && entry.categoryName != null
       ? '${s.billTitle} · ${entry.categoryName}'
-      : entry.categoryName ??
-            switch (entry.kind) {
-              'debt' => s.debtPayable,
-              'receivable' => s.debtReceivable,
-              'debt_payment' => s.debtHistory,
-              'bill_payment' => s.billTitle,
-              'transfer' => s.walletTransfer,
-              'adjustment' => s.walletAdjustment,
-              'opening' => s.walletOpeningBalance,
-              'income' => s.catalogIncome,
-              'expense' => s.catalogExpense,
-              _ => s.walletMovement,
-            };
+      : entry.categoryName ?? kindLabel(s, entry);
+
+  static String kindLabel(AppLocalizations s, Entry entry) =>
+      switch (entry.kind) {
+        'debt' => s.debtPayable,
+        'receivable' => s.debtReceivable,
+        'debt_payment' => s.debtHistory,
+        'bill_payment' => s.billTitle,
+        'transfer' => s.walletTransfer,
+        'adjustment' => s.walletAdjustment,
+        'opening' => s.walletOpeningBalance,
+        'income' => s.catalogIncome,
+        'expense' => s.catalogExpense,
+        _ => s.walletMovement,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -226,15 +236,64 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       wallet: wallet?.id,
     );
     return Scaffold(
-      appBar: AppBar(title: Text(s.trxTitle)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => edit(),
-        label: Text(s.trxNew),
-        icon: Icon(CakarIcons.resolve('plus')),
+      appBar: AppBar(
+        title: Text(s.trxTitle),
+        actions: [
+          if (MediaQuery.sizeOf(context).width >= 600 &&
+              MediaQuery.textScalerOf(context).scale(16) < 24)
+            TextButton.icon(
+              onPressed: () => edit(),
+              icon: Icon(CakarIcons.resolve('plus')),
+              label: Text(s.trxNew),
+            )
+          else
+            IconButton.filledTonal(
+              tooltip: s.trxNew,
+              onPressed: () => edit(),
+              icon: Icon(CakarIcons.resolve('plus')),
+            ),
+          const SizedBox(width: 12),
+        ],
       ),
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    alignment: Alignment.centerLeft,
+                  ),
+                  icon: Icon(CakarIcons.resolve('calendar-range')),
+                  label: Text(
+                    from == null
+                        ? MaterialLocalizations.of(context).formatMonthYear(
+                            DateTime.parse('${filter.month}-01'),
+                          )
+                        : from == to
+                        ? from!
+                        : '$from – $to',
+                  ),
+                  onPressed: () async {
+                    final range = await showDateRangePicker(
+                      context: context,
+                      firstDate: DateTime(1),
+                      lastDate: now,
+                      currentDate: now,
+                    );
+                    if (range != null && mounted) {
+                      setState(() {
+                        from = dayKey(range.start);
+                        to = dayKey(range.end);
+                      });
+                    }
+                  },
+                ),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: TextField(
@@ -265,30 +324,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               child: Row(
                 spacing: 8,
                 children: [
-                  ActionChip(
-                    avatar: Icon(CakarIcons.resolve('calendar-range')),
-                    label: Text(
-                      from == null
-                          ? month ?? s.trxMonth
-                          : from == to
-                          ? from!
-                          : '$from – $to',
-                    ),
-                    onPressed: () async {
-                      final range = await showDateRangePicker(
-                        context: context,
-                        firstDate: DateTime(1),
-                        lastDate: now,
-                        currentDate: now,
-                      );
-                      if (range != null && mounted) {
-                        setState(() {
-                          from = dayKey(range.start);
-                          to = dayKey(range.end);
-                        });
-                      }
-                    },
-                  ),
                   ActionChip(
                     label: Text(s.trxToday),
                     onPressed: () => setState(() => from = to = dayKey(now)),
@@ -423,36 +458,26 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
       },
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 96),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         itemCount: entries.length + 2,
         itemBuilder: (context, index) {
           if (index == 0) {
-            return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    Text(
-                      s.trxManualTotals,
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    Wrap(
-                      spacing: 20,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          '${s.catalogIncome}  ${BalanceVisibility.amount(context, first!.income)}',
-                        ),
-                        Text(
-                          '${s.catalogExpense}  ${BalanceVisibility.amount(context, first.expense)}',
-                        ),
-                      ],
-                    ),
-                  ],
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 8),
+                  child: Text(
+                    s.trxManualTotals,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
-              ),
+                CakarMetricPair(
+                  first: (s.catalogIncome, first!.income),
+                  second: (s.catalogExpense, first.expense),
+                  cashFlow: true,
+                ),
+              ],
             );
           }
           if (index > entries.length) {
@@ -499,40 +524,78 @@ class _HistoryListState extends ConsumerState<_HistoryList> {
             children: [
               if (index == 1 || entry.day != entries[index - 2].day)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+                  padding: const EdgeInsets.only(top: 20, bottom: 8),
                   child: Text(
-                    entry.day,
+                    MaterialLocalizations.of(context)
+                        .formatMediumDate(DateTime.parse(entry.day)),
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                 ),
-              ListTile(
-                key: ValueKey(entry.id),
-                leading: Icon(
-                  CakarIcons.resolve(
-                    icon,
-                    fallback: CakarIconFallback.category,
+              Material(
+                color: Theme.of(context).colorScheme.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(
+                    top: index == 1 || entry.day != entries[index - 2].day
+                        ? const Radius.circular(16)
+                        : Radius.zero,
+                    bottom:
+                        index == entries.length ||
+                            entry.day != entries[index].day
+                        ? const Radius.circular(16)
+                        : Radius.zero,
                   ),
                 ),
-                title: Text(_HistoryScreenState.label(s, entry)),
-                subtitle: Text(
-                  [
-                    entry.walletName,
-                    entry.merchantName,
-                    entry.note,
-                  ].whereType<String>().join(' · '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    if (index > 1 && entry.day == entries[index - 2].day)
+                      const Divider(indent: 12, endIndent: 12),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                      ),
+                      key: ValueKey(entry.id),
+                      leading: CakarIconTile(
+                        CakarIcons.resolve(
+                          icon,
+                          fallback: CakarIconFallback.category,
+                        ),
+                      ),
+                      title: Text(_HistoryScreenState.label(s, entry)),
+                      subtitle: Text(
+                        [
+                          entry.walletName,
+                          entry.merchantName,
+                          entry.note,
+                        ].whereType<String>().join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * .38,
+                        ),
+                        child: Text(
+                          BalanceVisibility.amount(context, entry.amount),
+                          textAlign: TextAlign.end,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: switch (entry.kind) {
+                                  'income' => Theme.of(
+                                    context,
+                                  ).colorScheme.secondary,
+                                  'expense' => Theme.of(
+                                    context,
+                                  ).colorScheme.error,
+                                  _ => Theme.of(context).colorScheme.onSurface,
+                                },
+                              ),
+                        ),
+                      ),
+                      onTap: () => widget.open(entry),
+                    ),
+                  ],
                 ),
-                trailing: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width * .38,
-                  ),
-                  child: Text(
-                    BalanceVisibility.amount(context, entry.amount),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-                onTap: () => widget.open(entry),
               ),
             ],
           );

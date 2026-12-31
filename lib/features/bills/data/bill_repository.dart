@@ -138,6 +138,13 @@ class BillRepository {
     return BillPayment.fromJson(result['data'] as Map<String, dynamic>);
   }
 
+  Future<Schedule> template(String id) async {
+    final response = await api.request('GET', '$schedules/$id');
+    final result = Schedule.fromJson(response['data'] as Map<String, dynamic>);
+    if (result.id != id) throw StateError('Unexpected schedule');
+    return result;
+  }
+
   Future<SchedulePage> templates(int page) async {
     final body = await api.request('GET', schedules, query: {'page': page});
     return (

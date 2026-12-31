@@ -8,6 +8,7 @@ import '../../../core/network/connection_message.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/presentation/catalog_screen.dart';
@@ -89,7 +90,8 @@ class _WalletPickerState extends ConsumerState<_WalletPicker> {
                 if (list.wallets.isEmpty) Center(child: Text(s.trxNeedWallet)),
                 for (final wallet in list.wallets)
                   ListTile(
-                    leading: Icon(CakarIcons.resolve('wallet')),
+                    leading: CakarIconTile(CakarIcons.resolve('wallet')),
+                    trailing: Icon(CakarIcons.resolve('arrow-up-right')),
                     title: Text(wallet.name),
                     subtitle: Text(
                       BalanceVisibility.amount(context, wallet.balance),
@@ -350,51 +352,40 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                     '${widget.prior!.day} · ${widget.prior!.categoryName} · ${BalanceVisibility.amount(context, widget.prior!.amount)}',
                   ),
                 ] else ...[
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final k in [CatalogKind.expense, CatalogKind.income])
-                        ChoiceChip(
-                          label: Text(k.label(s)),
-                          avatar: Icon(CakarIcons.resolve(k.symbol)),
-                          selected: kind == k,
-                          onSelected: (_) {
-                            if (k != kind) {
-                              setState(() {
-                                kind = k;
-                                category = null;
-                              });
-                            }
-                          },
-                        ),
-                    ],
+                  CakarChoicePair<CatalogKind>(
+                    selected: kind,
+                    choices: (CatalogKind.expense, CatalogKind.income),
+                    label: (option) => option.label(s),
+                    icon: (option) => CakarIcons.resolve(option.symbol),
+                    onSelected: (option) => setState(() {
+                      kind = option;
+                      category = null;
+                    }),
                   ),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: amount,
                     onChanged: (_) => setState(() {}),
+                    textAlign: TextAlign.center,
                     style: CakarTheme.amountEntry(context),
                     keyboardType: TextInputType.number,
                     maxLength: 19,
-                    decoration: InputDecoration(
+                    decoration: CakarTheme.amountDecoration(context).copyWith(
                       labelText: s.trxAmount,
                       prefixText: 'Rp ',
                       counterText: '',
                     ),
                   ),
+                  const SizedBox(height: 8),
                   ListTile(
-                    leading: Icon(CakarIcons.resolve('wallet')),
-                    title: Text(walletName ?? s.trxWallet),
-                    onTap: () async {
-                      final selected = await pickWallet(context);
-                      if (selected != null && mounted) {
-                        setState(() {
-                          wallet = selected.id;
-                          walletName = selected.name;
-                        });
-                      }
-                    },
-                  ),
-                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    ),
+                    tileColor: Theme.of(context).colorScheme.surface,
+                    trailing: Icon(CakarIcons.resolve('arrow-up-right')),
                     leading: Icon(
                       CakarIcons.resolve(
                         category?.icon ?? 'tag',
@@ -402,6 +393,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                       ),
                     ),
                     title: Text(category?.name ?? s.trxCategory),
+                    subtitle: category == null ? null : Text(s.trxCategory),
                     onTap: () async {
                       final selected = await pickCatalog(context, kind);
                       if (selected != null && mounted) {
@@ -426,7 +418,39 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
                           ),
                       ],
                     ),
+                  const SizedBox(height: 8),
                   ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    ),
+                    tileColor: Theme.of(context).colorScheme.surface,
+                    trailing: Icon(CakarIcons.resolve('arrow-up-right')),
+                    leading: Icon(CakarIcons.resolve('wallet')),
+                    title: Text(walletName ?? s.trxWallet),
+                    subtitle: walletName == null ? null : Text(s.trxWallet),
+                    onTap: () async {
+                      final selected = await pickWallet(context);
+                      if (selected != null && mounted) {
+                        setState(() {
+                          wallet = selected.id;
+                          walletName = selected.name;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    ),
+                    tileColor: Theme.of(context).colorScheme.surface,
+                    trailing: Icon(CakarIcons.resolve('arrow-up-right')),
                     leading: Icon(CakarIcons.resolve('calendar-days')),
                     title: Text(dayKey(day)),
                     subtitle: Text(s.trxDay),

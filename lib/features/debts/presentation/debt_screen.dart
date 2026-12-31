@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/load_retry.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/finance_surfaces.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
 import '../../../design_system/cakar_content_state.dart';
-import '../../../design_system/cakar_card.dart';
+
 import '../../../design_system/cakar_status_pill.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../bills/presentation/bill_screen.dart';
@@ -70,41 +71,43 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: Icon(CakarIcons.resolve('plus')),
-        label: Text(s.debtAdd),
-        onPressed: () async {
-          final created = await Navigator.push<Loan>(
-            context,
-            MaterialPageRoute(builder: (_) => DebtForm(kind)),
-          );
-          if (created != null && mounted) {
-            setState(() {
-              kind = created.kind;
-              page = 1;
-              status = null;
-            });
-            await open(created.id);
-          }
-        },
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: FilledButton.icon(
+          icon: Icon(CakarIcons.resolve('plus')),
+          label: Text(s.debtAdd),
+          onPressed: () async {
+            final created = await Navigator.push<Loan>(
+              context,
+              MaterialPageRoute(builder: (_) => DebtForm(kind)),
+            );
+            if (created != null && mounted) {
+              setState(() {
+                kind = created.kind;
+                page = 1;
+                status = null;
+              });
+              await open(created.id);
+            }
+          },
+        ),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final k in ['payable', 'receivable'])
-                  ChoiceChip(
-                    avatar: Icon(CakarIcons.resolve(loanIcon(k))),
-                    label: Text(loanLabel(s, k)),
-                    selected: k == kind,
-                    onSelected: (_) => setState(() {
-                      kind = k;
-                      page = 1;
-                    }),
-                  ),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: CakarChoicePair<String>(
+                selected: kind,
+                choices: ('payable', 'receivable'),
+                label: (option) => loanLabel(s, option),
+                icon: (option) => CakarIcons.resolve(loanIcon(option)),
+                onSelected: (option) => setState(() {
+                  kind = option;
+                  page = 1;
+                }),
+              ),
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -158,7 +161,7 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
                         final loan = list.rows[i - 1];
                         return Card(
                           child: ListTile(
-                            leading: Icon(
+                            leading: CakarIconTile(
                               CakarIcons.resolve(loanIcon(loan.kind)),
                             ),
                             title: Text(loan.party),
@@ -211,31 +214,9 @@ class _DebtTotals extends ConsumerWidget {
     final totals = ref.watch(dashboardProvider(null)).asData?.value;
     if (totals == null) return const SizedBox.shrink();
     final s = AppLocalizations.of(context)!;
-    final theme = Theme.of(context).textTheme;
-    return CakarCard(
-      child: Wrap(
-        spacing: 24,
-        runSpacing: 8,
-        children: [
-          for (final (label, total) in [
-            (s.debtPayable, totals.payable),
-            (s.debtReceivable, totals.receivable),
-          ])
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                Text('${s.debtRemaining} · $label'),
-                Text(
-                  BalanceVisibility.amount(context, total),
-                  style: theme.titleMedium?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
+    return CakarMetricPair(
+      first: ('${s.debtRemaining} · ${s.debtPayable}', totals.payable),
+      second: ('${s.debtRemaining} · ${s.debtReceivable}', totals.receivable),
     );
   }
 }
@@ -315,17 +296,18 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                       if (loan.overdue) s.debtOverdue,
                     ].join(' · '),
                   ),
+                  const SizedBox(height: 12),
+                  CakarBalancePanel(
+                    label: s.debtRemaining,
+                    amount: loan.remaining,
+                  ),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 12,
                         children: [
-                          Text(s.debtRemaining),
-                          Text(
-                            BalanceVisibility.amount(context, loan.remaining),
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
                           Text(
                             '${s.debtPrincipal} ${BalanceVisibility.amount(context, loan.principal)}',
                           ),

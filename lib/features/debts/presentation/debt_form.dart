@@ -145,10 +145,11 @@ class _DebtFormState extends ConsumerState<DebtForm> {
                 ),
                 TextField(
                   controller: amount,
+                  textAlign: TextAlign.center,
                   style: CakarTheme.amountEntry(context),
                   maxLength: 19,
                   keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
+                  decoration: CakarTheme.amountDecoration(context).copyWith(
                     prefixText: 'Rp ',
                     labelText: existing ? s.debtRemaining : s.debtPrincipal,
                   ),
