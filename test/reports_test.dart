@@ -46,6 +46,7 @@ class _Reports extends ReportRepository {
   bool offline = false;
   bool emptyTrend = false;
   bool multipleMonths = false;
+  bool earlierMonths = false;
   String difference = '0';
   final CategoryTotal food = CategoryTotal.fromJson({
     'category_id': 'c',
@@ -90,6 +91,15 @@ class _Reports extends ReportRepository {
     if (offline) throw StateError("offline");
     if (emptyTrend) return [];
     return [
+      if (earlierMonths)
+        for (final month in ['2025-12', '2025-11'])
+          ReportTotals.fromJson({
+            'month': month,
+            'income': '45',
+            'expense': '45',
+            'net': '0',
+            'month_end_balance': '0',
+          }),
       if (multipleMonths)
         ReportTotals.fromJson({
           'month': '2026-02',
@@ -403,6 +413,56 @@ void main() {
         hidden ? findsNothing : findsNWidgets(4),
       );
     });
+  }
+
+  for (final hidden in [true, false]) {
+    testWidgets(
+      'Summary loads the preview only in view and shares trend data, hidden=$hidden',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 680));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final repo = _Reports()
+          ..multipleMonths = true
+          ..earlierMonths = true;
+        await _mountReports(tester, repo, hidden: hidden);
+        expect(repo.trends, 0);
+        final link = find.widgetWithText(ListTile, 'Monthly trend');
+        await tester.scrollUntilVisible(
+          link,
+          150,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        expect(repo.trends, hidden ? 0 : 1);
+        expect(find.text('Feb'), hidden ? findsNothing : findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp('Rp 223')),
+          hidden ? findsNothing : findsWidgets,
+        );
+        expect(find.text('Dec'), hidden ? findsNothing : findsOneWidget);
+        expect(find.text('Nov'), findsNothing);
+        if (!hidden) {
+          final first = tester.getCenter(find.text('Dec'));
+          final last = tester.getCenter(find.text('Feb'));
+          expect(last.dx - first.dx, greaterThan(180));
+        }
+        await tester.ensureVisible(link);
+        await tester.pumpAndSettle();
+        await tester.tap(link);
+        await tester.pumpAndSettle();
+        expect(repo.trends, 1);
+        final list = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(list.position.pixels, 0);
+        expect(find.widgetWithText(ListTile, '2026-02'), findsOneWidget);
+      },
+    );
   }
 
   testWidgets('Empty trend provides a distinct message', (tester) async {
