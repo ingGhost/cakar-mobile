@@ -121,7 +121,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('QA Initial'), findsOneWidget);
       expect(find.text('Active account'), findsOneWidget);
-      expect(find.text('Plan · Free'), findsOneWidget);
+      expect(find.text('Plan'), findsOneWidget);
+      expect(find.text('Free'), findsOneWidget);
       await tester.tap(find.text('Edit profile'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, 'QA Updated');
@@ -138,7 +139,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('QA Updated'), findsOneWidget);
-      expect(find.text('Time zone · Asia/Makassar'), findsOneWidget);
+      expect(find.text('Time zone'), findsOneWidget);
+      expect(find.text('Asia/Makassar'), findsOneWidget);
       expect(changes.last.headers['Idempotency-Key'], isA<String>());
       expect(changes.last.data, {
         'display_name': 'QA Updated',

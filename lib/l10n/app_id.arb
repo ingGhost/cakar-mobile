@@ -431,5 +431,13 @@
         "type": "int"
       }
     }
+  },
+  "debtEstimate": "Estimasi sisa pokok: {amount}",
+  "@debtEstimate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

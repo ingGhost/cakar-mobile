@@ -40,3 +40,13 @@
 - Onboarding memeriksa akses sebelum membuka editor pembuatan dompet. Simpan memakai jalur yang sama dengan M-42. Saat kuota habis pengguna tetap bisa melewati langkah ini. Tombol hapus digit di M-08 tidak membuka isi privat. Dialog M-86 memerlukan pengakuan dampak.
 - Jalankan `flutter analyze --no-pub` dan `flutter test --no-pub --concurrency=3 --dart-define=CAKAR_ACCOUNT_DELETION_ENABLED=true --dart-define=CAKAR_VISUAL_EVIDENCE=true -r expanded`. Hasil lokal bersih dan 140 tes lulus. Gambar tersimpan di `build/visual-evidence/`, di luar Git. Nama berkas mengikuti ID dan tema.
 - M-02 tetap mengunci akses saat build tidak memenuhi ambang. Tombol unduh hanya muncul bila kebijakan server menyertakan URL HTTPS valid. Kanal pembaruan nyata masih DEFERRED.
+
+## Rincian M-51, M-53 dan M-82 · #52, #54
+
+Rincian memakai pasangan label dan nilai yang dapat membungkus ke baris berikutnya. Histori muncul sebelum aksi penerimaan atau pembayaran. Estimasi sisa pokok hanya untuk pratinjau, berdasarkan sisa server ditambah pokok yang digantikan saat koreksi, dikurangi pokok baru. Bunga tidak mengurangi pokok. Tidak ditampilkan ketika nominal disembunyikan atau input di luar batas. Hasil tersimpan tetap berdasarkan respons API.
+
+Analyzer bersih dan 34 tes terkait lulus dengan kedua flag render di atas untuk `test/debts_test.dart test/account_profile_test.dart test/mobile_surfaces_test.dart`. Regresi membedakan baris pembayaran dari total terbayar yang nominalnya sama.
+
+## Smoke APK #108
+
+Pada API 37, SHA-256 APK terpasang cocok dengan build lokal development 9a18e46. Login sintetis dengan Auth Emulator dan backend uji, pengalihan tema, restart proses, pemulihan sesi dan tema, serta pengumuman kosong berhasil. Pada akun baru, M-07 membuat dompet tunai bersaldo nol. M-41 memperlihatkan nama yang sesuai dan riwayat kosong. Tidak menggunakan Firebase nyata. Percobaan pertama gagal karena koordinat input pada AVD, kemudian berhasil memakai node aksesibilitas.

@@ -1,4 +1,5 @@
 import 'package:cakar/core/network/private_api.dart';
+import 'package:cakar/design_system/balance_visibility.dart';
 import 'package:cakar/features/debts/data/debt_repository.dart';
 import 'package:cakar/features/debts/presentation/debt_screen.dart';
 import 'package:cakar/features/debts/presentation/payment_form.dart';
@@ -209,6 +210,21 @@ void main() {
     },
   );
 
+  testWidgets('Hidden balances keep principal estimate private', (
+    tester,
+  ) async {
+    final repo = _Loans();
+    await _launch(
+      tester,
+      repo,
+      home: BalanceVisibility(hidden: true, child: PaymentForm(repo.item)),
+    );
+    await tester.enterText(find.byType(TextField).first, '1');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Estimated remaining principal'), findsNothing);
+    expect(find.textContaining('9,007,199,254,740,991'), findsNothing);
+  });
+
   testWidgets(
     'correction checks the remaining principal plus the original payment exactly',
     (tester) async {
@@ -216,8 +232,8 @@ void main() {
       await _launch(tester, repo);
       await tester.tap(find.text('Fixture'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Rp 1'));
-      await tester.tap(find.text('Rp 1'));
+      await tester.ensureVisible(find.widgetWithText(ListTile, 'Rp 1'));
+      await tester.tap(find.widgetWithText(ListTile, 'Rp 1'));
       await tester.pumpAndSettle();
       Future<void> preview(String value) async {
         await tester.ensureVisible(find.byType(TextField).first);
@@ -251,7 +267,9 @@ void main() {
       final repo = _Loans();
       await _launch(tester, repo);
       Future<void> tapText(String value) async {
-        final target = find.text(value);
+        final target = value == 'Rp 1'
+            ? find.widgetWithText(ListTile, value)
+            : find.text(value);
         await tester.scrollUntilVisible(
           target,
           130,

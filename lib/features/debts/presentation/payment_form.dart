@@ -48,23 +48,25 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
     super.dispose();
   }
 
+  // A correction replaces principal only. The server confirms the recorded balance.
+  BigInt get _principalLimit =>
+      BigInt.parse(widget.loan.remaining) +
+      BigInt.parse(widget.prior?.principal ?? '0');
+  static final _principalPattern = RegExp(r'^[1-9][0-9]{0,18}$');
+
   Future<void> submit({bool cancel = false, String? displayedWallet}) async {
     if (busy || reviewing) return;
     final s = AppLocalizations.of(context)!;
     if (!cancel &&
         (wallet == null ||
-            !RegExp(r'^[1-9][0-9]{0,18}$').hasMatch(amount.text) ||
+            !_principalPattern.hasMatch(amount.text) ||
             fee.text.isNotEmpty &&
                 !RegExp(r'^(0|[1-9][0-9]{0,18})$').hasMatch(fee.text))) {
       setState(() => error = s.debtBadPayment);
       return;
     }
     if (!cancel) {
-      // A correction replaces the previous principal, excluding its fee.
-      final limit =
-          BigInt.parse(widget.loan.remaining) +
-          BigInt.parse(widget.prior?.principal ?? '0');
-      if (BigInt.parse(amount.text) > limit) {
+      if (BigInt.parse(amount.text) > _principalLimit) {
         setState(() => error = s.debtExceeded);
         return;
       }
@@ -301,6 +303,31 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                     decoration: InputDecoration(labelText: s.trxNote),
                   ),
                 ],
+                if (!widget.cancelLoan && !BalanceVisibility.isHidden(context))
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: amount,
+                    builder: (context, input, _) {
+                      if (!_principalPattern.hasMatch(input.text)) {
+                        return const SizedBox.shrink();
+                      }
+                      final estimate =
+                          _principalLimit - BigInt.parse(input.text);
+                      if (estimate.isNegative) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: CakarCard(
+                          child: Text(
+                            s.debtEstimate(
+                              BalanceVisibility.amount(
+                                context,
+                                estimate.toString(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 if (error != null)
                   Semantics(
                     liveRegion: true,

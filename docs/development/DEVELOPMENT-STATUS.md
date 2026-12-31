@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**B07-R · #52 / #54** Rincian pinjaman dan profil memakai baris adaptif. Estimasi sisa pokok M-53 hanya untuk pratinjau. Analyzer bersih dan 34 tes terarah lulus. Smoke Android #108 mencakup pembuatan dompet pertama di lingkungan uji.
+
 **B07-R · #38 / #50 · Review** Bootstrap, akses, dompet pertama, PIN, profil, preferensi, konfirmasi hapus dan status pengumuman diselaraskan. Analyzer bersih, 140 tes lulus. [Cakupan per layar dan batas bukti](../qa/B07-R-MOBILE-PREVIEW.md). Kanal pembaruan wajib belum tersedia.
 
 **M-70 dan M-72 · #38 / #53** [PR #106](https://github.com/ingGhost/cakar-mobile/pull/106) terintegrasi di development pada 3307423. Ringkasan laporan kini memuat grafik tiga bulan saat area grafik terlihat. Detail tren membuka bagian teratas tanpa membawa posisi gulir ringkasan. Flutter analyze bersih dan 14 tes laporan lulus. [Cakupan bukti Android](../qa/B07-R-MOBILE-PREVIEW.md). MQA-04 tetap PARTIAL.
