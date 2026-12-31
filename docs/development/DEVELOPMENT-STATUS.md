@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+**M-70 dan M-72 · #38 / #53** [PR #106](https://github.com/ingGhost/cakar-mobile/pull/106) terintegrasi di development pada 3307423. Ringkasan laporan kini memuat grafik tiga bulan saat area grafik terlihat. Detail tren membuka bagian teratas tanpa membawa posisi gulir ringkasan. Flutter analyze bersih dan 14 tes laporan lulus. [Cakupan bukti Android](../qa/B07-R-MOBILE-PREVIEW.md). MQA-04 tetap PARTIAL.
+
 **B07-R · #38 · PARTIAL** [Penyelarasan mobile dengan 46 referensi HTML](../qa/B07-R-MOBILE-PREVIEW.md). Hierarki beranda, menu Catat, kartu keuangan, kontrol formulir dan navigasi diperbarui. Jalur detail tagihan ke pelunasan dini diverifikasi sampai formulir pada APK lokal API 37. 19 tes tagihan lulus. MQA-04 tetap terbuka.
 
 **B09-001 · AC-NFR-07 · M-90** Kegagalan koneksi dan timeout dibedakan dari respons HTTP. Riwayat, tagihan, pinjaman, dompet, ringkasan serta laporan memakai pesan pemulihan sesuai jenis gangguan. Simpan transaksi manual tanpa respons meminta pengguna memeriksa riwayat setelah tersambung kembali. Identitas operasi, validasi server dan kebijakan akses tidak berubah.

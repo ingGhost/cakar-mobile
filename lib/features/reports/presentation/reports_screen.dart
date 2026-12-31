@@ -126,6 +126,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
               ],
             ),
             Expanded(
+              key: ValueKey((view, month)),
               child: switch (view) {
                 _View.overview => _overview(s),
                 _View.categories => _categories(s),
@@ -173,6 +174,8 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
           loading: () => CollectionLoading(label: s.reportDashboard),
           error: (error, _) => _Retry(error, () => ref.invalidate(provider)),
           data: (row) => ListView(
+            // Do not start the trend request while its preview is off screen.
+            scrollCacheExtent: const ScrollCacheExtent.pixels(0),
             padding: const EdgeInsets.all(16),
             children: [
               Text(
@@ -204,15 +207,16 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (!BalanceVisibility.isHidden(context)) _TrendPreview(month),
               CakarCard(
                 child: Column(
                   children: [
+                    _reportLink(s.reportTrend, 'arrow-up-right', _View.trend),
                     _reportLink(
                       s.reportCategories,
                       'chart-pie',
                       _View.categories,
                     ),
-                    _reportLink(s.reportTrend, 'arrow-up-right', _View.trend),
                     _reportLink(
                       s.reportReconciliation,
                       'clipboard-list',
@@ -531,10 +535,59 @@ class _CategoryDetailState extends ConsumerState<_CategoryDetail> {
   }
 }
 
-// Exact, accessible amounts and the month drill-down remain in the list.
-/// The chart uses the same data as the open trend, without prefetching it.
+class _TrendPreview extends ConsumerStatefulWidget {
+  const _TrendPreview(this.month);
+  final String? month;
+
+  @override
+  ConsumerState<_TrendPreview> createState() => _TrendPreviewState();
+}
+
+class _TrendPreviewState extends ConsumerState<_TrendPreview>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final s = AppLocalizations.of(context)!;
+    final provider = trendReportProvider(widget.month);
+    return ref
+        .watch(provider)
+        .when(
+          loading: () => LinearProgressIndicator(semanticsLabel: s.reportTrend),
+          error: (error, _) => _Retry(error, () => ref.invalidate(provider)),
+          data: (items) {
+            if (items.isEmpty) return Text(s.reportNoTrend);
+            final sorted = [...items]
+              ..sort((a, b) => b.month.compareTo(a.month));
+            final recent = sorted.take(3).toList();
+            final scale = largestMagnitude(
+              recent.expand((r) => [r.income, r.expense]),
+            );
+            if (scale == BigInt.zero) return const SizedBox.shrink();
+            final summary = recent.reversed
+                .map(
+                  (r) =>
+                      '${r.month} · ${s.catalogIncome} ${BalanceVisibility.amount(context, r.income)} · ${s.catalogExpense} ${BalanceVisibility.amount(context, r.expense)}',
+                )
+                .join('\n');
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Semantics(
+                label: summary,
+                child: _TrendChart(recent, scale, preview: true),
+              ),
+            );
+          },
+        );
+  }
+}
+
 class _TrendChart extends StatelessWidget {
-  const _TrendChart(this.items, this.scale);
+  const _TrendChart(this.items, this.scale, {this.preview = false});
+  final bool preview;
   final List<ReportTotals> items;
   final BigInt scale;
 
@@ -559,6 +612,11 @@ class _TrendChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
+            if (preview)
+              Text(
+                s.reportTrend,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             Wrap(
               spacing: 16,
               runSpacing: 4,
@@ -574,39 +632,50 @@ class _TrendChart extends StatelessWidget {
                   ),
               ],
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              reverse: true,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final item in sorted)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Column(
-                        children: [
-                          SizedBox(
-                            height: 88,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              spacing: 5,
-                              children: [
-                                bar(item.income, income),
-                                bar(item.expense, expense),
-                              ],
-                            ),
+            LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: box.maxWidth),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final item in sorted)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Column(
+                            children: [
+                              SizedBox(
+                                height: 88,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  spacing: 5,
+                                  children: [
+                                    bar(item.income, income),
+                                    bar(item.expense, expense),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                preview
+                                    ? s.trendMonth(
+                                        DateTime.parse('${item.month}-01'),
+                                      )
+                                    : MaterialLocalizations.of(context)
+                                          .formatMonthYear(
+                                            DateTime.parse('${item.month}-01'),
+                                          ),
+                                style: Theme.of(context).textTheme.labelMedium,
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            MaterialLocalizations.of(context).formatMonthYear(
-                              DateTime.parse('${item.month}-01'),
-                            ),
-                            style: Theme.of(context).textTheme.labelMedium,
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

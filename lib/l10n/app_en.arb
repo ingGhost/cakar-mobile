@@ -307,6 +307,12 @@
   "reportUnavailable": "Could not load the overview.",
   "reportsTitle": "Reports",
   "reportCategories": "Spending categories",
+  "trendMonth": "{month}",
+  "@trendMonth": {
+    "placeholders": {
+      "month": {"type": "DateTime", "format": "MMM"}
+    }
+  },
   "reportTrend": "Monthly trend",
   "reportReconciliation": "Cash reconciliation",
   "reportAllWallets": "All wallets",

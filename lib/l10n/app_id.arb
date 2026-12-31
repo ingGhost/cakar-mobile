@@ -301,6 +301,12 @@
   "reportUnavailable": "Ringkasan gagal dimuat.",
   "reportsTitle": "Laporan",
   "reportCategories": "Kategori pengeluaran",
+  "trendMonth": "{month}",
+  "@trendMonth": {
+    "placeholders": {
+      "month": {"type": "DateTime", "format": "MMM"}
+    }
+  },
   "reportTrend": "Tren bulanan",
   "reportReconciliation": "Rekonsiliasi kas",
   "reportAllWallets": "Semua dompet",
