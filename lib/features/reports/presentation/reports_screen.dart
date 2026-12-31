@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/connection_message.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_content_state.dart';
@@ -169,7 +170,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
         .watch(provider)
         .when(
           loading: () => CollectionLoading(label: s.reportDashboard),
-          error: (_, _) => _Retry(() => ref.invalidate(provider)),
+          error: (error, _) => _Retry(error, () => ref.invalidate(provider)),
           data: (row) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -233,7 +234,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
         .watch(provider)
         .when(
           loading: () => CollectionLoading(label: s.reportCategories),
-          error: (_, _) => _Retry(() => ref.invalidate(provider)),
+          error: (error, _) => _Retry(error, () => ref.invalidate(provider)),
           data: (group) {
             final total = group.totals.fold(
               BigInt.zero,
@@ -310,7 +311,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
         .watch(provider)
         .when(
           loading: () => CollectionLoading(label: s.reportTrend),
-          error: (_, _) => _Retry(() => ref.invalidate(provider)),
+          error: (error, _) => _Retry(error, () => ref.invalidate(provider)),
           data: (items) {
             if (items.isEmpty) {
               return _ReportState(icon: 'inbox', message: s.reportNoTrend);
@@ -354,7 +355,7 @@ class _ReportsState extends ConsumerState<ReportsScreen> {
     final row = ref.watch(provider);
     return row.when(
       loading: () => CollectionLoading(label: s.reportReconciliation),
-      error: (_, _) => _Retry(() => ref.invalidate(provider)),
+      error: (error, _) => _Retry(error, () => ref.invalidate(provider)),
       data: (data) {
         final balanced = BigInt.parse(data.difference) == BigInt.zero;
         return ListView(
@@ -463,7 +464,8 @@ class _CategoryDetailState extends ConsumerState<_CategoryDetail> {
             .watch(provider)
             .when(
               loading: () => CollectionLoading(label: widget.category.name),
-              error: (_, _) => _Retry(() => ref.invalidate(provider)),
+              error: (error, _) =>
+                  _Retry(error, () => ref.invalidate(provider)),
               data: (data) => ListView.builder(
                 key: ValueKey(page),
                 padding: const EdgeInsets.all(16),
@@ -543,7 +545,8 @@ class _Bar extends StatelessWidget {
 }
 
 class _Retry extends StatelessWidget {
-  const _Retry(this.retry);
+  const _Retry(this.error, this.retry);
+  final Object error;
   final VoidCallback retry;
 
   @override
@@ -551,7 +554,7 @@ class _Retry extends StatelessWidget {
     final s = AppLocalizations.of(context)!;
     return _ReportState(
       icon: 'refresh-cw',
-      message: s.reportLoadError,
+      message: connectionMessage(error, s) ?? s.reportLoadError,
       action: TextButton(onPressed: retry, child: Text(s.retryIdentity)),
     );
   }

@@ -157,6 +157,7 @@
   "trxDelete": "Batalkan transaksi",
   "trxCancelAsk": "Batalkan transaksi dan balikkan dampaknya pada saldo dompet?",
   "trxSource": "Kelola transaksi ini melalui sumber asalnya.",
+  "trxUnconfirmed": "Status transaksi belum terkonfirmasi. Pulihkan koneksi dan periksa riwayat sebelum mencoba lagi.",
   "trxFailed": "Belum dapat dikonfirmasi. Periksa data dan coba lagi.",
   "trxFilter": "Filter",
   "trxAll": "Semua",

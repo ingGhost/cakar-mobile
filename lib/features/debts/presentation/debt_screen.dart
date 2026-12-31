@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/load_retry.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
@@ -128,7 +129,10 @@ class _DebtScreenState extends ConsumerState<DebtScreen> {
                   .watch(provider)
                   .when(
                     loading: () => CollectionLoading(label: s.debtTitle),
-                    error: (_, _) => _Retry(() => ref.invalidate(provider)),
+                    error: (error, _) => LoadRetry(
+                      error: error,
+                      retry: () => ref.invalidate(provider),
+                    ),
                     data: (list) => ListView.builder(
                       key: ValueKey((kind, status, page)),
                       padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
@@ -236,19 +240,6 @@ class _DebtTotals extends ConsumerWidget {
   }
 }
 
-class _Retry extends StatelessWidget {
-  const _Retry(this.retry);
-  final VoidCallback retry;
-  @override
-  Widget build(BuildContext context) => Center(
-    child: TextButton.icon(
-      onPressed: retry,
-      icon: Icon(CakarIcons.resolve('refresh-cw')),
-      label: Text(AppLocalizations.of(context)!.retryIdentity),
-    ),
-  );
-}
-
 class _Pages extends StatelessWidget {
   const _Pages(this.page, this.more, this.go);
   final int page;
@@ -308,7 +299,8 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
             .watch(detail)
             .when(
               loading: () => CollectionLoading(label: s.debtTitle),
-              error: (_, _) => _Retry(() => ref.invalidate(detail)),
+              error: (error, _) =>
+                  LoadRetry(error: error, retry: () => ref.invalidate(detail)),
               data: (loan) => ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
@@ -409,7 +401,10 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                       .watch(history)
                       .when(
                         loading: () => const LinearProgressIndicator(),
-                        error: (_, _) => _Retry(() => ref.invalidate(history)),
+                        error: (error, _) => LoadRetry(
+                          error: error,
+                          retry: () => ref.invalidate(history),
+                        ),
                         data: (list) => Column(
                           children: [
                             if (list.rows.isEmpty) Text(s.debtNoPayment),

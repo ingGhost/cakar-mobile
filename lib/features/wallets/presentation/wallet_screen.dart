@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/network/connection_message.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
 import '../../../design_system/balance_visibility.dart';
@@ -99,11 +100,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
           .watch(detail)
           .when(
             loading: () => CollectionLoading(label: strings.walletLoading),
-            error: (_, _) => Center(
+            error: (error, _) => Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _retry(strings, () => ref.invalidate(detail)),
+                  _retry(strings, error, () => ref.invalidate(detail)),
                   TextButton(
                     onPressed: () => setState(() => _selected = null),
                     child: Text(strings.walletBack),
@@ -117,7 +118,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     final first = pages.first;
     if (!first.hasValue) {
       return first.hasError
-          ? _retry(strings, () => ref.invalidate(requested.first))
+          ? _retry(strings, first.error, () => ref.invalidate(requested.first))
           : CollectionLoading(label: strings.walletLoading);
     }
     final wallets = <String, Wallet>{
@@ -193,7 +194,11 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                     message: strings.walletEmpty,
                   ),
                 if (failed >= 0)
-                  _retry(strings, () => ref.invalidate(requested[failed]))
+                  _retry(
+                    strings,
+                    pages[failed].error,
+                    () => ref.invalidate(requested[failed]),
+                  )
                 else if (pages.any((page) => page.isLoading))
                   LinearProgressIndicator(semanticsLabel: strings.walletLoading)
                 else if (last.value?.hasMore == true)
@@ -243,13 +248,14 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     );
   }
 
-  Widget _retry(AppLocalizations strings, VoidCallback retry) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(strings.walletLoadFailed),
-      TextButton(onPressed: retry, child: Text(strings.retryIdentity)),
-    ],
-  );
+  Widget _retry(AppLocalizations strings, Object? error, VoidCallback retry) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(connectionMessage(error, strings) ?? strings.walletLoadFailed),
+          TextButton(onPressed: retry, child: Text(strings.retryIdentity)),
+        ],
+      );
 
   Widget _detail(
     AppLocalizations strings,

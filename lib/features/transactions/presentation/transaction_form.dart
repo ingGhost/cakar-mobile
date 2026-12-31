@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/connection_message.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/cakar_theme.dart';
 import '../../../design_system/cakar_icons.dart';
@@ -284,7 +285,8 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
           () => error = switch (data is Map ? data['code'] : null) {
             'REVISION_CONFLICT' => s.trxChanged,
             'SOURCE_CORRECTION_REQUIRED' => s.trxSource,
-            _ => s.trxFailed,
+            _ =>
+              connectionMessage(e, s) == null ? s.trxFailed : s.trxUnconfirmed,
           },
         );
       }
