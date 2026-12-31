@@ -439,5 +439,13 @@
         "type": "int"
       }
     }
+  },
+  "debtEstimate": "Estimated remaining principal: {amount}",
+  "@debtEstimate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

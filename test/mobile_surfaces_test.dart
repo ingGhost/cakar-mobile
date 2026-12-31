@@ -290,7 +290,15 @@ void main() {
       await t.tap(find.text(s.debtCollect));
       await t.pumpAndSettle();
       expect(find.byType(TextField), findsNWidgets(3));
+      final fields = find.byType(TextField);
+      await t.enterText(fields.first, '200000');
+      await t.enterText(fields.at(1), '5000');
+      await t.pumpAndSettle();
+      expect(find.text(s.debtEstimate('Rp 400.000')), findsOneWidget);
       await _capture(t, '53', dark);
+      await t.enterText(fields.first, '600001');
+      await t.pump();
+      expect(find.textContaining('Estimasi sisa pokok'), findsNothing);
     });
     testWidgets('M-00 bootstrap dark=$dark', (t) async {
       await _render(

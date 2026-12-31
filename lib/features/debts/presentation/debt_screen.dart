@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/load_retry.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/detail_row.dart';
 import '../../../design_system/finance_surfaces.dart';
 import '../../../design_system/balance_visibility.dart';
 import '../../../design_system/collection_loading.dart';
@@ -301,70 +302,21 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                     label: s.debtRemaining,
                     amount: loan.remaining,
                   ),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 12,
-                        children: [
-                          Text(
-                            '${s.debtPrincipal} ${BalanceVisibility.amount(context, loan.principal)}',
-                          ),
-                          Text(
-                            '${s.debtPaid} ${BalanceVisibility.amount(context, loan.paid)}',
-                          ),
-                          if (loan.due != null)
-                            Text('${s.debtDue} ${loan.due}'),
-                        ],
-                      ),
-                    ),
+                  const SizedBox(height: 16),
+                  CakarDetailRow(
+                    s.debtPrincipal,
+                    BalanceVisibility.amount(context, loan.principal),
                   ),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      if (loan.status != 'settled')
-                        FilledButton.icon(
-                          onPressed: () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PaymentForm(loan),
-                            ),
-                          ),
-                          icon: Icon(CakarIcons.resolve('hand-coins')),
-                          label: Text(
-                            loan.kind == 'payable' ? s.debtPay : s.debtCollect,
-                          ),
-                        ),
-                      TextButton.icon(
-                        onPressed: () => Navigator.push<Loan>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DebtForm(loan.kind, prior: loan),
-                          ),
-                        ),
-                        icon: Icon(CakarIcons.resolve('pencil')),
-                        label: Text(s.catalogEdit),
-                      ),
-                      if (loan.paid == '0')
-                        TextButton.icon(
-                          onPressed: () async {
-                            final removed = await Navigator.push<bool>(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    PaymentForm(loan, cancelLoan: true),
-                              ),
-                            );
-                            if (context.mounted && removed == true) {
-                              Navigator.pop(context);
-                            }
-                          },
-                          icon: Icon(CakarIcons.resolve('undo-2')),
-                          label: Text(s.debtCancel),
-                        ),
-                    ],
+                  const Divider(height: 24),
+                  CakarDetailRow(
+                    s.debtPaid,
+                    BalanceVisibility.amount(context, loan.paid),
                   ),
+                  if (loan.due case final due?) ...[
+                    const Divider(height: 24),
+                    CakarDetailRow(s.debtDue, due),
+                  ],
+                  const SizedBox(height: 12),
                   if (loan.note != null) Text(loan.note!),
                   ListTile(
                     leading: Icon(CakarIcons.resolve(loanIcon(loan.kind))),
@@ -430,6 +382,51 @@ class _DebtDetailState extends ConsumerState<DebtDetail> {
                           ],
                         ),
                       ),
+                  const SizedBox(height: 16),
+                  if (loan.status != 'settled')
+                    FilledButton.icon(
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(builder: (_) => PaymentForm(loan)),
+                      ),
+                      icon: Icon(CakarIcons.resolve('hand-coins')),
+                      label: Text(
+                        loan.kind == 'payable' ? s.debtPay : s.debtCollect,
+                      ),
+                    ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => Navigator.push<Loan>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DebtForm(loan.kind, prior: loan),
+                          ),
+                        ),
+                        icon: Icon(CakarIcons.resolve('pencil')),
+                        label: Text(s.catalogEdit),
+                      ),
+                      if (loan.paid == '0')
+                        TextButton.icon(
+                          onPressed: () async {
+                            final removed = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PaymentForm(loan, cancelLoan: true),
+                              ),
+                            );
+                            if (context.mounted && removed == true) {
+                              Navigator.pop(context);
+                            }
+                          },
+                          icon: Icon(CakarIcons.resolve('undo-2')),
+                          label: Text(s.debtCancel),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),

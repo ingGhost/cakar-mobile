@@ -6,6 +6,7 @@ import '../../../core/network/private_api.dart';
 import '../../../design_system/cakar_card.dart';
 import '../../../design_system/cakar_content_state.dart';
 import '../../../design_system/cakar_icons.dart';
+import '../../../design_system/detail_row.dart';
 import '../../../design_system/cakar_status_pill.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/account_profile.dart';
@@ -50,11 +51,7 @@ class AccountProfilePanel extends ConsumerWidget {
                     profile.name ?? s.profileTitle,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: 12,
-                    children: [Text(s.emailLabel), Text(profile.email)],
-                  ),
+                  CakarDetailRow(s.emailLabel, profile.email),
                   const Divider(height: 1),
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
@@ -71,14 +68,13 @@ class AccountProfilePanel extends ConsumerWidget {
                     ],
                   ),
                   const Divider(height: 1),
-                  Text('${s.profileTimezone} · ${profile.timezone}'),
-                  Text(
-                    '${s.profilePlan} · ${switch (profile.planKey) {
-                      'free' => 'Free',
-                      final String key => key,
-                      null => s.profilePlanUnavailable,
-                    }}',
-                  ),
+                  CakarDetailRow(s.profileTimezone, profile.timezone),
+                  const Divider(height: 1),
+                  CakarDetailRow(s.profilePlan, switch (profile.planKey) {
+                    'free' => 'Free',
+                    final String key => key,
+                    null => s.profilePlanUnavailable,
+                  }),
                   if (active)
                     OutlinedButton.icon(
                       onPressed: () => showDialog<void>(
