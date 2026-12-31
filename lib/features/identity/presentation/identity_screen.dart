@@ -168,6 +168,32 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
     }
   }
 
+  bool _fitsToolbar(BuildContext context, String title) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: title,
+        style: Theme.of(context).appBarTheme.titleTextStyle,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    try {
+      final width =
+          MediaQuery.sizeOf(context).width -
+          MediaQuery.paddingOf(context).horizontal;
+      painter.layout(
+        maxWidth: (width - 2 * CakarGeometry.pagePadding).clamp(
+          0.0,
+          double.infinity,
+        ),
+      );
+      return !painter.didExceedMaxLines && painter.height <= kToolbarHeight;
+    } finally {
+      painter.dispose();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
@@ -203,14 +229,22 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
       IdentityStage.updateRequired => strings.newBuildHeading,
       null => null,
     };
+    final screenTitle = state.hasError ? strings.recoveryHeading : title;
+    // These states have no navigation controls. Let their full titles scroll
+    // with the content when they cannot fit the single-line toolbar.
+    final inlineTitle =
+        (stage == IdentityStage.onboarding || state.hasError) &&
+        !_fitsToolbar(context, screenTitle);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(state.hasError ? strings.recoveryHeading : title),
-        leading: stage == IdentityStage.login && _mode != _Mode.signIn
-            ? BackButton(onPressed: () => _select(_Mode.signIn))
-            : null,
-        automaticallyImplyLeading: stage == IdentityStage.profile,
-      ),
+      appBar: inlineTitle
+          ? null
+          : AppBar(
+              title: Text(screenTitle),
+              leading: stage == IdentityStage.login && _mode != _Mode.signIn
+                  ? BackButton(onPressed: () => _select(_Mode.signIn))
+                  : null,
+              automaticallyImplyLeading: stage == IdentityStage.profile,
+            ),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -223,6 +257,17 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (inlineTitle) ...[
+                      Semantics(
+                        header: true,
+                        namesRoute: true,
+                        child: Text(
+                          screenTitle,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     if (showWordmark) ...[
                       const Center(child: CakarBrandMark(wordmark: true)),
                       const SizedBox(height: 20),

@@ -1,8 +1,17 @@
 # CAKAR Mobile
-[Mulai dari clone dan build APK B10](docs/development/B10-ANDROID.md) · Panduan di bawah juga memuat riwayat fase awal.
 
+Aplikasi Android Catat Keuangan Harian. [Setup Flutter, APK, signing](docs/development/B10-ANDROID.md) · [Instalasi backend](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/Fresh-Clone.md) · [Launcher dan akun uji](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/Local-UAT.md) · [Bukti B09](https://github.com/ingGhost/cakar-backend/blob/development/docs/development/B10-NATIVE-QA.md) · [Matriks](docs/qa/Requirement-Acceptance-Matrix.csv) · [Deploy dan rollback](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/VPS.md).
 
-Aplikasi Android untuk **Catat Keuangan Harian**. B00-004 menyediakan bootstrap aplikasi, satu rute layar awal, dan empat flavor. Layar awal menampilkan nama produk dengan warna graphite, teal, mint, dan ink dari design token CAKAR.
+## Mulai dengan data sintetis
+
+Setelah setup PostgreSQL dan API, jalankan `bin/local start` di backend. Buka AVD dengan Android 26 atau lebih baru lalu dari root mobile gunakan SDK yang sudah aktif.
+
+```bash
+flutter pub get --enforce-lockfile
+flutter run --flavor local --dart-define-from-file=config/local.emulator.json --dart-define=CAKAR_ACCOUNT_DELETION_ENABLED=true
+```
+
+Tekan q untuk menghentikan Flutter. Untuk APK debug mandiri gunakan `bin/apk local`. Hentikan backend dengan `bin/local stop`. Gunakan hanya akun fixture di direktori yang dilaporkan launcher.
 
 ## Dokumentasi repository
 
@@ -13,7 +22,7 @@ Mulai dari [indeks dokumen dan checksum](docs/README.md), [keputusan dan urutan 
 Jalankan dari root repository pada Ubuntu 24.04. Perintah aktivasi mengatur PATH, JDK, Android SDK, dan Flutter untuk sesi shell saat ini.
 
 ```bash
-source ~/.local/share/cakar-mobile-tools/env.sh
+# Gunakan Flutter, JAVA_HOME dan ANDROID_HOME yang aktif
 flutter --version
 flutter doctor -v
 flutter pub get
@@ -49,9 +58,9 @@ Pilih perangkat Android dari `flutter devices`. Setiap flavor mempunyai ID insta
 `config/local.emulator.json` adalah konfigurasi publik khusus AVD untuk `localDebug`. Jalankan Firebase Auth Emulator proyek `demo-cakar` di host port `19099` dan Laravel native di host port `19080`; emulator Android mengaksesnya melalui `10.0.2.2`. Laravel harus punya konfigurasi nonproduksi yang benar, role runtime yang sesuai, dan baseline skema siap. Skema `cakar_local` sudah pulih. Gunakan `bin/serve-local` di backend untuk runtime lokal dan konfigurasi terbit. Verifikasi ulang dengan APK dijadwalkan B09. Verifikasi terisolasi memakai koneksi `pgsql_test` yang dipilih secara eksplisit oleh penguji.
 
 ```bash
-source ~/.local/share/cakar-mobile-tools/env.sh
+# Gunakan Flutter, JAVA_HOME dan ANDROID_HOME yang aktif
 flutter run --flavor local --dart-define-from-file=config/local.emulator.json
-flutter build apk --debug --flavor local --dart-define-from-file=config/local.emulator.json
+bin/apk local
 adb install -r build/app/outputs/flutter-apk/app-local-debug.apk
 adb shell am start -W -n id.cakar.app.local/id.cakar.app.MainActivity
 ```
@@ -94,7 +103,7 @@ dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test
 flutter devices
-flutter build apk --debug --flavor local
+bin/apk local
 ```
 
 Target output lokal adalah `build/app/outputs/flutter-apk/app-local-debug.apk`. Untuk menguji peluncuran dengan perangkat yang sudah disetujui, tambahkan `-d <device-id>` pada perintah `flutter run` di atas. Verifikasi runtime Android 8.0 memerlukan perangkat atau emulator API 26.
@@ -127,9 +136,9 @@ Inter.ttf    29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031
 Aktifkan toolchain CAKAR lalu pilih serial emulator atau perangkat Android dari `adb devices -l`. Untuk verifikasi versi minimum, pastikan `adb -s <serial> shell getprop ro.build.version.sdk` mengembalikan `26`. Gunakan image x86_64 pada host ini agar ABI kompatibel dengan APK Flutter.
 
 ```sh
-source ~/.local/share/cakar-mobile-tools/env.sh
+# Gunakan Flutter, JAVA_HOME dan ANDROID_HOME yang aktif
 flutter test --no-pub -d <serial> --flavor local integration_test/foundation_android_test.dart
-flutter build apk --debug --flavor local --no-pub
+bin/apk local
 ```
 
 Tes menjalankan entrypoint aplikasi dan memeriksa dua konfigurasi UI pada perangkat. Bahasa, brightness, dan skala teks diberikan melalui dispatcher tes. Label ikon diperiksa melalui semantik Flutter. Verifikasi narasi dan urutan fokus dengan TalkBack tetap merupakan pemeriksaan manual sesuai ADR-017. Build terakhir menghasilkan APK aplikasi reguler setelah runner integrasi memakai varian debug untuk tes.

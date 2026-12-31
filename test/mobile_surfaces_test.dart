@@ -140,8 +140,9 @@ Future<void> _render(
   _Wallets? wallets,
   _Device? device,
   bool loading = false,
+  Size viewport = const Size(390, 844),
 }) async {
-  await t.binding.setSurfaceSize(const Size(390, 844));
+  await t.binding.setSurfaceSize(viewport);
   addTearDown(() => t.binding.setSurfaceSize(null));
   await t.pumpWidget(
     ProviderScope(
@@ -239,6 +240,40 @@ void main() {
       ('82', IdentityStage.profile),
       ('90', null),
     ]) {
+      testWidgets('M-$id compact 180% dark=$dark', (t) async {
+        final dispatcher = t.binding.platformDispatcher;
+        dispatcher.textScaleFactorTestValue = 1.8;
+        addTearDown(dispatcher.clearTextScaleFactorTestValue);
+        final semantics = t.ensureSemantics();
+        try {
+          await _render(
+            t,
+            stage: stage,
+            dark: dark,
+            viewport: const Size(320, 640),
+          );
+          expect(t.takeException(), isNull);
+          if (stage == IdentityStage.onboarding || stage == null) {
+            final s = AppLocalizations.of(
+              t.element(find.byType(IdentityScreen)),
+            )!;
+            final title = stage == null ? s.recoveryHeading : s.onboardingTitle;
+            expect(
+              find.descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.text(title),
+              ),
+              findsOneWidget,
+            );
+          }
+          await _capture(t, "compact-$id", dark);
+          await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+        } finally {
+          semantics.dispose();
+        }
+      });
+
       testWidgets('M-$id localized surface dark=$dark', (t) async {
         await _render(t, stage: stage, dark: dark);
         final s = AppLocalizations.of(t.element(find.byType(IdentityScreen)))!;

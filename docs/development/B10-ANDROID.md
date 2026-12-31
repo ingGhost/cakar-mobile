@@ -2,12 +2,12 @@
 
 Dari direktori kosong, jalankan `git clone -b development https://github.com/ingGhost/cakar-mobile.git` lalu `cd cakar-mobile`. Siapkan [layanan lokal](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/Fresh-Clone.md) untuk login. Tetapkan SERIAL dari adb devices sebelum menginstal APK.
 
-APK lokal menggunakan sumber f51839b57deb1bc3f5bd1cafd8e7be027a48493c. Perubahan berikutnya hanya dokumentasi. Instalasi API 26 mencapai Sign in. Lihat [manifest](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/b10-local.json). Rujukan Backend dalam kolom evidence matriks mengacu ke [laporan dan dokumen backend](https://github.com/ingGhost/cakar-backend/tree/development/docs/development). Bukti lama tetap dicantumkan. Signing rilis dan distribusi masih tertunda.
+Versi dan checksum terakhir tercantum di [manifest backend](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/b10-local.json). Untuk membangun ulang, gunakan commit mobileSource yang dicatat. Perbedaan sertifikat debug lokal dan toolchain dapat mengubah hash. Untuk UAT gunakan bin/local start pada backend dan konfigurasi emulator yang dilacak Git. Android Emulator menjangkau API host melalui 10.0.2.2. Perangkat fisik memerlukan konfigurasi jaringan tersendiri.
 
-Gunakan checkout development bersih. Di Ubuntu 24.04 pasang Git, curl, unzip, xz-utils, zip, libglu1-mesa dan unduh Flutter stable 3.50.4 dari arsip resmi Flutter (Dart 3.14.4 sudah disertakan). Pasang JDK 25 terpisah dan Android Studio dari developer.android.com. Di SDK Manager pilih command-line tools, platform-tools, emulator, platform 34 untuk plugin, platform dan build-tools 36.0.0 untuk aplikasi, serta image Google APIs 26 dan 37 jika tersedia. Terima lisensi setelah peninjauan. Siapkan JAVA_HOME, ANDROID_HOME dan PATH hanya untuk terminal proyek. Di mesin PO gunakan:
+Gunakan checkout development bersih. Di Ubuntu 24.04 pasang Git, curl, unzip, xz-utils, zip, libglu1-mesa dan unduh Flutter stable 3.50.4 dari arsip resmi Flutter (Dart 3.14.4 sudah disertakan). Pasang JDK 25 terpisah dan Android Studio dari developer.android.com. Di SDK Manager pilih command-line tools, platform-tools, emulator, platform 34 untuk plugin, platform dan build-tools 36.0.0 untuk aplikasi, serta image Google APIs 26 dan 37 jika tersedia. Terima lisensi setelah peninjauan. Siapkan JAVA_HOME, ANDROID_HOME dan PATH hanya untuk terminal proyek. Contoh setelah SDK aktif di PATH.
 
 ```bash
-source ~/.local/share/cakar-mobile-tools/env.sh
+flutter --version
 flutter doctor -v
 flutter pub get --enforce-lockfile
 flutter analyze --no-pub
