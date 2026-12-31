@@ -1,5 +1,9 @@
 # Changelog CAKAR Mobile
 
+## 2027-01-01
+
+Sinkronisasi status B09 dengan backend dan panduan APK B10. Tidak ada perubahan runtime.
+
 ## Belum dirilis
 
 - B08-003. Pengumuman bertarget, audit Console dan pemantauan antrean.

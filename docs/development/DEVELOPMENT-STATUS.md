@@ -1,5 +1,7 @@
 # Status pengembangan CAKAR
 
+B10 · [Matriks](../qa/Requirement-Acceptance-Matrix.csv) selaras dengan backend untuk 90 kriteria. 78 PASS, 11 PARTIAL, 1 DEFERRED. [Kandidat Android dan batas bukti](B10-ANDROID.md).
+
 **B07-R · #52 / #54** Rincian pinjaman dan profil memakai baris adaptif. Estimasi sisa pokok M-53 hanya untuk pratinjau. Analyzer bersih dan 34 tes terarah lulus. Smoke Android #108 mencakup pembuatan dompet pertama di lingkungan uji.
 
 **B07-R · #38 / #50 · Review** Bootstrap, akses, dompet pertama, PIN, profil, preferensi, konfirmasi hapus dan status pengumuman diselaraskan. Analyzer bersih, 140 tes lulus. [Cakupan per layar dan batas bukti](../qa/B07-R-MOBILE-PREVIEW.md). Kanal pembaruan wajib belum tersedia.
