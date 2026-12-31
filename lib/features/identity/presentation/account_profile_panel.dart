@@ -50,16 +50,27 @@ class AccountProfilePanel extends ConsumerWidget {
                     profile.name ?? s.profileTitle,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  Text(profile.email),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: CakarStatusPill(
-                      active ? s.profileActive : s.accountUnavailable,
-                      tone: active
-                          ? CakarStatusTone.positive
-                          : CakarStatusTone.warning,
-                    ),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 12,
+                    children: [Text(s.emailLabel), Text(profile.email)],
                   ),
+                  const Divider(height: 1),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    children: [
+                      Text(s.profileStateLabel),
+                      CakarStatusPill(
+                        active ? s.profileActive : s.accountUnavailable,
+                        tone: active
+                            ? CakarStatusTone.positive
+                            : CakarStatusTone.warning,
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 1),
                   Text('${s.profileTimezone} · ${profile.timezone}'),
                   Text(
                     '${s.profilePlan} · ${switch (profile.planKey) {

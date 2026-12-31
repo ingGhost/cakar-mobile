@@ -402,5 +402,42 @@
   "@announcementSince": {"placeholders": {"start": {"type": "String"}}},
   "announcementTitle": "Announcements",
   "announcementRetry": "Retry announcements",
-  "announcementEmpty": "No active announcements."
+  "announcementEmpty": "No active announcements.",
+  "firstWalletTitle": "Start with your first wallet",
+  "createAndGo": "Create and continue",
+  "walletKindLabel": "Wallet type",
+  "checkYourEmail": "Check your email",
+  "resetIntro": "Enter your email to request a reset link.",
+  "loadCakar": "Loading CAKAR",
+  "startupChecks": "Checking session, configuration and app version.",
+  "enterPinTitle": "Enter your PIN",
+  "removePinDigit": "Delete last digit",
+  "displayCurrency": "Currency",
+  "profileExitQuestion": "Delete CAKAR account?",
+  "profileStateLabel": "Account status",
+  "noticeHeading": "CAKAR news",
+  "recoveryHeading": "Unable to continue",
+  "pinFilled": "{count} of 6 digits entered",
+  "@pinFilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maintenanceHeading": "Under maintenance",
+  "newBuildHeading": "New version available",
+  "resetHeading": "Reset your password",
+  "sendReset": "Send reset link",
+  "buildSummary": "Installed build {current} · Latest build {latest}",
+  "@buildSummary": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "latest": {
+        "type": "int"
+      }
+    }
+  }
 }

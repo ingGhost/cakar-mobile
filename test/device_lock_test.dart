@@ -48,8 +48,14 @@ Future<void> _open(WidgetTester tester, _Device device) async {
 }
 
 Future<void> _attempt(WidgetTester tester, String pin) async {
-  await tester.enterText(find.byType(TextField).first, pin);
-  await tester.tap(find.text('Unlock'));
+  for (final digit in pin.split('')) {
+    await tester.ensureVisible(find.text(digit));
+    await tester.tap(find.text(digit));
+    await tester.pump();
+  }
+  expect(find.text(pin), findsNothing);
+  await tester.ensureVisible(find.byTooltip('Unlock'));
+  await tester.tap(find.byTooltip('Unlock'));
   await tester.pumpAndSettle();
 }
 
@@ -63,12 +69,12 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await _attempt(tester, '000000');
       }
-      expect(find.text('Unlock'), findsNothing);
+      expect(find.byTooltip('Unlock'), findsNothing);
       expect(find.text('Reset PIN'), findsOneWidget);
       expect(find.text('Private content'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await _open(tester, device);
-      expect(find.text('Unlock'), findsNothing);
+      expect(find.byTooltip('Unlock'), findsNothing);
       expect(find.text('Private content'), findsNothing);
       expect(device.attempts, 5);
     },

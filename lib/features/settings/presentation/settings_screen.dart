@@ -62,58 +62,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ],
                       data: (value) => [
-                        DropdownButtonFormField<String>(
-                          initialValue: value.theme,
-                          decoration: InputDecoration(
-                            labelText: s.settingsTheme,
-                          ),
-                          items: [
-                            DropdownMenuItem(
-                              value: 'system',
-                              child: Text(s.settingsSystem),
-                            ),
-                            DropdownMenuItem(
-                              value: 'light',
-                              child: Text(s.settingsLight),
-                            ),
-                            DropdownMenuItem(
-                              value: 'dark',
-                              child: Text(s.settingsDark),
-                            ),
-                          ],
-                          onChanged: saving
+                        _SettingChoices(
+                          label: s.settingsTheme,
+                          current: value.theme,
+                          options: {
+                            'light': s.settingsLight,
+                            'dark': s.settingsDark,
+                            'system': s.settingsSystem,
+                          },
+                          onSelected: saving
                               ? null
-                              : (theme) {
-                                  if (theme != null) {
-                                    save((
-                                      locale: value.locale,
-                                      theme: theme,
-                                      hide: value.hide,
-                                    ));
-                                  }
-                                },
+                              : (theme) => save((
+                                  locale: value.locale,
+                                  theme: theme,
+                                  hide: value.hide,
+                                )),
                         ),
                         const SizedBox(height: 16),
-                        DropdownButtonFormField<String>(
-                          initialValue: value.locale ?? 'system',
-                          decoration: InputDecoration(
-                            labelText: s.settingsLanguage,
-                          ),
-                          items: [
-                            DropdownMenuItem(
-                              value: 'system',
-                              child: Text(s.settingsSystem),
-                            ),
-                            const DropdownMenuItem(
-                              value: 'id',
-                              child: Text('Bahasa Indonesia'),
-                            ),
-                            const DropdownMenuItem(
-                              value: 'en',
-                              child: Text('English'),
-                            ),
-                          ],
-                          onChanged: saving
+                        _SettingChoices(
+                          label: s.settingsLanguage,
+                          current: value.locale ?? 'system',
+                          options: {
+                            'id': 'Indonesia',
+                            'en': 'English',
+                            'system': s.settingsSystem,
+                          },
+                          onSelected: saving
                               ? null
                               : (locale) => save((
                                   locale: locale == 'system' ? null : locale,
@@ -121,6 +95,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   hide: value.hide,
                                 )),
                         ),
+                        const SizedBox(height: 12),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(s.settingsHideBalance),
@@ -132,6 +107,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   theme: value.theme,
                                   hide: hide,
                                 )),
+                        ),
+                        const Divider(),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(s.displayCurrency),
+                          trailing: const Text('IDR'),
                         ),
                         if (saving)
                           LinearProgressIndicator(
@@ -252,6 +233,7 @@ class _PinSettingsState extends ConsumerState<_PinSettings> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(s.pinReauth),
+                const SizedBox(height: 16),
                 TextField(
                   controller: password,
                   obscureText: true,
@@ -259,6 +241,7 @@ class _PinSettingsState extends ConsumerState<_PinSettings> {
                   autocorrect: false,
                   decoration: InputDecoration(labelText: s.passwordLabel),
                 ),
+                const SizedBox(height: 16),
                 digits(pin, s.pinCode),
                 digits(confirm, s.pinConfirm),
                 DropdownButtonFormField<int>(
@@ -273,6 +256,7 @@ class _PinSettingsState extends ConsumerState<_PinSettings> {
                     if (value != null) setState(() => seconds = value);
                   },
                 ),
+                const SizedBox(height: 16),
                 if (error != null)
                   Semantics(liveRegion: true, child: Text(error!)),
                 if (busy)
@@ -291,6 +275,77 @@ class _PinSettingsState extends ConsumerState<_PinSettings> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SettingChoices extends StatelessWidget {
+  const _SettingChoices({
+    required this.label,
+    required this.current,
+    required this.options,
+    required this.onSelected,
+  });
+  final String label, current;
+  final Map<String, String> options;
+  final ValueChanged<String>? onSelected;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text(label, style: theme.textTheme.titleSmall),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final optionsList = [
+                for (final entry in options.entries)
+                  Semantics(
+                    selected: current == entry.key,
+                    inMutuallyExclusiveGroup: true,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        textStyle: theme.textTheme.labelMedium,
+                        backgroundColor: current == entry.key
+                            ? theme.colorScheme.surface
+                            : Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: onSelected == null
+                          ? null
+                          : () {
+                              if (entry.key != current) onSelected!(entry.key);
+                            },
+                      child: Text(entry.value, textAlign: TextAlign.center),
+                    ),
+                  ),
+              ];
+              if (box.maxWidth < MediaQuery.textScalerOf(context).scale(244)) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: optionsList,
+                );
+              }
+              return Row(
+                children: [
+                  for (final item in optionsList) Expanded(child: item),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

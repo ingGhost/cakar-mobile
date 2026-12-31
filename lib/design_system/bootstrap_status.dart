@@ -67,3 +67,54 @@ class ConfigurationRecoveryScreen extends StatelessWidget {
     );
   }
 }
+
+/// Common private-data-free first frame for device lock and identity startup.
+class BootstrapProgress extends StatelessWidget {
+  const BootstrapProgress({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  const Center(child: CakarBrandMark(wordmark: true)),
+                  Text(s.loadCakar, style: theme.textTheme.headlineSmall),
+                  Text(
+                    s.startupChecks,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  CakarCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 10,
+                      children: [
+                        Semantics(liveRegion: true, child: Text(s.authLoading)),
+                        LinearProgressIndicator(
+                          color: theme.colorScheme.tertiary,
+                          borderRadius: BorderRadius.circular(8),
+                          minHeight: 6,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

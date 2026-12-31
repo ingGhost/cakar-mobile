@@ -530,8 +530,58 @@ String _type(AppLocalizations strings, String value) => switch (value) {
   _ => strings.walletOther,
 };
 
+/// Reuse the wallet editor and its idempotent save path for M-07.
+class FirstWalletForm extends ConsumerWidget {
+  const FirstWalletForm({super.key, required this.onDone});
+  final VoidCallback onDone;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = AppLocalizations.of(context)!;
+    final access = ref.watch(walletAccessProvider);
+    final repository = ref.watch(walletRepositoryProvider);
+    final repo = repository.asData?.value;
+    if (access.asData?.value.allows('create') == true && repo != null) {
+      return _WalletDialog(
+        repository: repo,
+        operation: 'create',
+        current: null,
+        onDone: onDone,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        if (access.hasError || repository.hasError)
+          CakarContentState(
+            icon: 'wallet',
+            message: s.walletSaveFailed,
+            action: TextButton(
+              onPressed: () {
+                ref.invalidate(walletRepositoryProvider);
+                ref.invalidate(walletAccessProvider);
+              },
+              child: Text(s.retryIdentity),
+            ),
+          )
+        else if (access.isLoading || repository.isLoading)
+          LinearProgressIndicator(semanticsLabel: s.walletLoading)
+        else
+          Text(
+            access.asData?.value.atLimit == true
+                ? s.walletQuota
+                : s.walletActionDenied,
+          ),
+        TextButton(onPressed: onDone, child: Text(s.onboardingSkip)),
+      ],
+    );
+  }
+}
+
 class _WalletDialog extends ConsumerStatefulWidget {
+  final VoidCallback? onDone;
   const _WalletDialog({
+    this.onDone,
     required this.repository,
     required this.operation,
     required this.current,
@@ -606,7 +656,14 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
         id: wallet?.id,
         confirmation: _confirmation,
       );
-      if (mounted) Navigator.of(context).pop(saved);
+      if (!mounted) return;
+      if (widget.onDone case final done?) {
+        ref.invalidate(walletAccessProvider);
+        refreshFinancialActivity(ref);
+        done();
+      } else {
+        Navigator.of(context).pop(saved);
+      }
     } on DioException catch (error) {
       final body = error.response?.data;
       if (mounted) {
@@ -632,7 +689,10 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
     final s = AppLocalizations.of(context)!;
     final operation = widget.operation;
     final stage = ref.watch(identityViewModelProvider);
-    if (stage.asData?.value.stage != IdentityStage.profile) {
+    if (stage.asData?.value.stage !=
+        (widget.onDone == null
+            ? IdentityStage.profile
+            : IdentityStage.onboarding)) {
       return AlertDialog(
         content: Text(s.accountUnavailable),
         actions: [
@@ -661,86 +721,107 @@ class _WalletDialogState extends ConsumerState<_WalletDialog> {
       null => null,
       _ => s.walletSaveFailed,
     };
+    final form = Form(
+      key: _form,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
+        children: [
+          if (const {
+            'create',
+            'update',
+            'correct-opening',
+          }.contains(operation)) ...[
+            TextFormField(
+              controller: _name,
+              decoration: InputDecoration(labelText: s.walletName),
+              maxLength: 120,
+              validator: (value) =>
+                  (value?.trim().isEmpty ?? true) ? s.walletRequired : null,
+            ),
+            DropdownButtonFormField<String>(
+              decoration: InputDecoration(labelText: s.walletKindLabel),
+              initialValue: _typeValue,
+              isExpanded: true,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _typeValue = value!),
+              items: ['cash', 'bank', 'ewallet', 'other']
+                  .map(
+                    (type) => DropdownMenuItem(
+                      value: type,
+                      child: Text(_type(s, type)),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+          if (operation == 'create' || operation == 'correct-opening') ...[
+            TextFormField(
+              controller: _amount,
+              textAlign: TextAlign.center,
+              style: CakarTheme.amountEntry(context),
+              decoration: CakarTheme.amountDecoration(context)
+                  .copyWith(labelText: s.walletOpeningBalance),
+              keyboardType: const TextInputType.numberWithOptions(signed: true),
+              validator: (value) =>
+                  RegExp(r'^(0|-?[1-9][0-9]{0,18})$')
+                      .hasMatch(value?.trim() ?? '')
+                  ? null
+                  : s.walletInvalidAmount,
+            ),
+            TextFormField(
+              controller: _date,
+              decoration: InputDecoration(
+                labelText: s.walletOpeningDate,
+                hintText: 'YYYY-MM-DD',
+              ),
+              validator: (value) =>
+                  RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value?.trim() ?? '')
+                  ? null
+                  : s.walletRequired,
+            ),
+          ],
+          if (operation == 'correct-opening')
+            TextFormField(
+              controller: _reason,
+              maxLength: 500,
+              decoration: InputDecoration(labelText: s.walletReason),
+              validator: (value) =>
+                  (value?.trim().isEmpty ?? true) ? s.walletRequired : null,
+            ),
+          if (problem != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(problem),
+            ),
+        ],
+      ),
+    );
+    if (widget.onDone case final done?) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          AbsorbPointer(absorbing: _busy, child: form),
+          if (_busy) LinearProgressIndicator(semanticsLabel: s.walletLoading),
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(
+              _confirmation == null ? s.createAndGo : s.walletConfirm,
+            ),
+          ),
+          TextButton(
+            onPressed: _busy ? null : done,
+            child: Text(s.onboardingSkip),
+          ),
+        ],
+      );
+    }
     return AlertDialog(
       title: Text(title),
       scrollable: true,
-      content: Form(
-        key: _form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (const {
-              'create',
-              'update',
-              'correct-opening',
-            }.contains(operation)) ...[
-              TextFormField(
-                controller: _name,
-                decoration: InputDecoration(labelText: s.walletName),
-                maxLength: 120,
-                validator: (value) =>
-                    (value?.trim().isEmpty ?? true) ? s.walletRequired : null,
-              ),
-              DropdownButton<String>(
-                value: _typeValue,
-                isExpanded: true,
-                onChanged: _busy
-                    ? null
-                    : (value) => setState(() => _typeValue = value!),
-                items: ['cash', 'bank', 'ewallet', 'other']
-                    .map(
-                      (type) => DropdownMenuItem(
-                        value: type,
-                        child: Text(_type(s, type)),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-            if (operation == 'create' || operation == 'correct-opening') ...[
-              TextFormField(
-                controller: _amount,
-                textAlign: TextAlign.center,
-                style: CakarTheme.amountEntry(context),
-                decoration: CakarTheme.amountDecoration(context)
-                    .copyWith(labelText: s.walletOpeningBalance),
-                keyboardType: const TextInputType.numberWithOptions(
-                  signed: true,
-                ),
-                validator: (value) =>
-                    RegExp(r'^(0|-?[1-9][0-9]{0,18})$')
-                        .hasMatch(value?.trim() ?? '')
-                    ? null
-                    : s.walletInvalidAmount,
-              ),
-              TextFormField(
-                controller: _date,
-                decoration: InputDecoration(
-                  labelText: s.walletOpeningDate,
-                  hintText: 'YYYY-MM-DD',
-                ),
-                validator: (value) =>
-                    RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value?.trim() ?? '')
-                    ? null
-                    : s.walletRequired,
-              ),
-            ],
-            if (operation == 'correct-opening')
-              TextFormField(
-                controller: _reason,
-                maxLength: 500,
-                decoration: InputDecoration(labelText: s.walletReason),
-                validator: (value) =>
-                    (value?.trim().isEmpty ?? true) ? s.walletRequired : null,
-              ),
-            if (problem != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(problem),
-              ),
-          ],
-        ),
-      ),
+      content: form,
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),

@@ -394,5 +394,42 @@
   "@announcementSince": {"placeholders": {"start": {"type": "String"}}},
   "announcementTitle": "Pengumuman",
   "announcementRetry": "Muat ulang pengumuman",
-  "announcementEmpty": "Tidak ada pengumuman aktif."
+  "announcementEmpty": "Tidak ada pengumuman aktif.",
+  "firstWalletTitle": "Mulai dengan dompet pertama",
+  "createAndGo": "Buat dan lanjutkan",
+  "walletKindLabel": "Jenis dompet",
+  "checkYourEmail": "Periksa email Anda",
+  "resetIntro": "Masukkan alamat email untuk meminta tautan reset.",
+  "loadCakar": "Memuat CAKAR",
+  "startupChecks": "Memeriksa sesi, konfigurasi, dan versi aplikasi.",
+  "enterPinTitle": "Masukkan PIN",
+  "removePinDigit": "Hapus digit terakhir",
+  "displayCurrency": "Mata uang",
+  "profileExitQuestion": "Hapus akun CAKAR?",
+  "profileStateLabel": "Status akun",
+  "noticeHeading": "Informasi CAKAR",
+  "recoveryHeading": "Tidak dapat melanjutkan",
+  "pinFilled": "{count} dari 6 digit terisi",
+  "@pinFilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maintenanceHeading": "Sedang dalam pemeliharaan",
+  "newBuildHeading": "Versi baru tersedia",
+  "resetHeading": "Atur ulang kata sandi",
+  "sendReset": "Kirim tautan reset",
+  "buildSummary": "Build terpasang {current} · Build terbaru {latest}",
+  "@buildSummary": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "latest": {
+        "type": "int"
+      }
+    }
+  }
 }
