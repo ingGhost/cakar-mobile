@@ -32,3 +32,15 @@ unset CAKAR_SIGNING_PROPERTIES CAKAR_CERT_SHA256
 ```
 
 Skrip memverifikasi signature, sertifikat, application ID, minSdk 26, targetSdk 36 dan INTERNET. Manifest berdampingan dengan APK mencatat Git SHA, ukuran dan SHA-256. Simpan juga versi dari output aapt, provenance SDK, catatan perubahan, persetujuan dan hasil install/update. Naikkan build number di pubspec.yaml melalui PR sebelum distribusi berikutnya. Jangan menaikkan minimum sebelum kanal unduhan nyata terverifikasi. Jika verifikasi gagal, jangan mendistribusikan keluaran. APK debug lokal tidak dapat menguji upgrade id.cakar.app.
+
+## Development dengan Firebase nyata
+
+Gunakan langkah README dan file klien privat mode 0600. Hanya dev debug menerima origin HTTP persis 127.0.0.1 port 8002. Reverse ADB meneruskan trafik ke host tanpa membuka Console ke LAN. Ulangi reverse setelah koneksi putus. Untuk APK mandiri jalankan perintah berikut setelah reverse aktif.
+
+```bash
+bin/apk dev
+adb -s "$SERIAL" install -r build/app/outputs/flutter-apk/app-dev-debug.apk
+sha256sum build/app/outputs/flutter-apk/app-dev-debug.apk
+```
+
+Setelah selesai gunakan `adb -s "$SERIAL" reverse --remove tcp:8002`. Untuk ponsel melalui Wi-Fi gunakan wireless debugging yang dipasangkan secara privat dan reverse yang sama. Tanpa ADB gunakan origin HTTPS Development tepercaya yang hanya meneruskan API, lalu ganti API_BASE_URL saat flutter run. Jangan membuka Console, menggunakan HTTP LAN atau menonaktifkan validasi TLS. Prod dan staging tetap HTTPS. UAT local hanya memakai Auth Emulator serta API 10.0.2.2 port 19080.

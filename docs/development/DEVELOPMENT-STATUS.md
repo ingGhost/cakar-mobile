@@ -1,5 +1,9 @@
 # Status pengembangan CAKAR
 
+## B10 · Development harian
+
+Dev debug mendukung reverse ADB ke API 8002 dengan Firebase Development. Profil UAT local tetap terisolasi. Flutter analyze bersih dan 156 tes lulus dengan penghapusan akun diaktifkan untuk pengujian.
+
 B10 · M-07 dan M-90 kini menempatkan judul panjang di area gulir ketika toolbar tidak cukup. Flutter analyze bersih. 50 tes identitas, desain dan permukaan lulus, termasuk 14 kombinasi terang/gelap pada 320 × 640 dan teks 180%. Reproduksi dengan `flutter test --dart-define=CAKAR_VISUAL_EVIDENCE=true --dart-define=CAKAR_ACCOUNT_DELETION_ENABLED=true test/mobile_surfaces_test.dart test/identity_access_test.dart test/design_system_test.dart`. Hasil render widget ada di build/visual-evidence. [Status QA dan batas pengujian](https://github.com/ingGhost/cakar-backend/blob/development/docs/development/B10-NATIVE-QA.md).
 
 

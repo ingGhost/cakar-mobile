@@ -2,6 +2,20 @@
 
 Aplikasi Android Catat Keuangan Harian. [Setup Flutter, APK, signing](docs/development/B10-ANDROID.md) · [Instalasi backend](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/Fresh-Clone.md) · [Launcher dan akun uji](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/Local-UAT.md) · [Bukti B09](https://github.com/ingGhost/cakar-backend/blob/development/docs/development/B10-NATIVE-QA.md) · [Matriks](docs/qa/Requirement-Acceptance-Matrix.csv) · [Deploy dan rollback](https://github.com/ingGhost/cakar-backend/blob/development/docs/deployment/VPS.md).
 
+## Development harian
+
+Jalankan `composer run dev` di backend. Siapkan berkas klien Android Firebase Development seperti di bawah, tanpa kredensial Admin SDK. Pilih serial AVD atau ponsel USB yang Anda percayai.
+
+```bash
+flutter pub get --enforce-lockfile
+adb devices
+read -rp 'Serial Android? ' SERIAL
+adb -s "$SERIAL" reverse tcp:8002 tcp:8002
+flutter run -d "$SERIAL" --flavor dev --dart-define-from-file="$HOME/.config/cakar/firebase-dev-client.json" --dart-define=API_BASE_URL=http://127.0.0.1:8002
+```
+
+`bin/apk dev` menghasilkan APK debug untuk jalur yang sama. Lihat [instalasi dan jaringan](docs/development/B10-ANDROID.md). Profil ini menggunakan cakar_local dan Firebase Development nyata. Untuk fixture gunakan profil local di bawah.
+
 ## Mulai dengan data sintetis
 
 Setelah setup PostgreSQL dan API, jalankan `bin/local start` di backend. Buka AVD dengan Android 26 atau lebih baru lalu dari root mobile gunakan SDK yang sudah aktif.
