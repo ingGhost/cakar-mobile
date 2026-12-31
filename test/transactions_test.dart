@@ -62,6 +62,8 @@ class _Transactions extends TransactionRepository {
   _Transactions() : super(PrivateApi(Dio(), (_) async => null));
   Entry? single;
   bool failHistory = false;
+  bool emptyHistory = false;
+  bool conflict = false;
   final inputs = <Map<String, Object?>>[];
   final filters = <HistoryFilter>[];
   final uploads = <String>[];
@@ -74,6 +76,9 @@ class _Transactions extends TransactionRepository {
   @override
   Future<HistoryPage> history(HistoryFilter filter, String? cursor) async {
     filters.add(filter);
+    if (emptyHistory || filter.query == 'Missing') {
+      return (income: '0', expense: '0', items: <Entry>[], next: null);
+    }
     if (failHistory) throw StateError('Interrupted');
     return (
       income: '0',
@@ -107,6 +112,18 @@ class _Transactions extends TransactionRepository {
     String? confirmation,
   }) async {
     inputs.add(input);
+    if (conflict) {
+      final request = RequestOptions(path: '/transactions/${prior!.id}');
+      throw DioException.badResponse(
+        statusCode: 409,
+        requestOptions: request,
+        response: Response(
+          requestOptions: request,
+          statusCode: 409,
+          data: {'code': 'REVISION_CONFLICT'},
+        ),
+      );
+    }
     return entry('new');
   }
 }
@@ -157,6 +174,57 @@ Future<void> _launch(
 }
 
 void main() {
+  testWidgets(
+    'Revision conflict keeps the draft without resending or reporting success',
+    (tester) async {
+      final server = _Transactions()..conflict = true;
+      await _launch(tester, server);
+      await tester.tap(find.text('Lunch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      final notes = find.widgetWithText(TextField, 'Notes (optional)');
+      await tester.ensureVisible(notes);
+      await tester.enterText(notes, 'Keep my draft');
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('This entry changed. Refresh history.'), findsOneWidget);
+      expect(find.text('Transaction saved'), findsNothing);
+      expect(find.text('Keep my draft'), findsOneWidget);
+      expect(server.inputs.single['note'], 'Keep my draft');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard unsaved transaction changes?'), findsOneWidget);
+      expect(server.inputs, hasLength(1));
+    },
+  );
+
+  testWidgets('An empty period is distinct from an unmatched search', (
+    tester,
+  ) async {
+    final server = _Transactions()..emptyHistory = true;
+    await _launch(tester, server);
+    expect(find.text('No transactions in this period'), findsOneWidget);
+    expect(find.text('No matches'), findsNothing);
+    server.emptyHistory = false;
+    await tester.enterText(find.byType(TextField), 'Missing');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('No transactions in this period'), findsNothing);
+    expect(find.text('No matches'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text('No matches')).flagsCollection.isLiveRegion,
+      isTrue,
+    );
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch'), findsOneWidget);
+    expect(find.text('Missing'), findsNothing);
+    expect(server.filters.map((filter) => filter.query), ['', 'Missing', '']);
+  });
+
   testWidgets('Retry preserves the first page and does not duplicate rows', (
     tester,
   ) async {
