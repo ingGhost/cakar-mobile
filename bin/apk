@@ -8,6 +8,21 @@ case ${1:-} in
 local)
   unset CAKAR_SIGNING_PROPERTIES
   mode=debug; extra=(--dart-define=CAKAR_ACCOUNT_DELETION_ENABLED=true); config=config/local.emulator.json; id=id.cakar.app.local;;
+dev)
+  unset CAKAR_SIGNING_PROPERTIES
+  mode=debug; id=id.cakar.app.dev
+  config=${2:-"$HOME/.config/cakar/firebase-dev-client.json"}
+  python3 - "$config" <<'PYDEV'
+import json, os, sys
+from pathlib import Path
+p=Path(sys.argv[1]).resolve(strict=True)
+if p.is_relative_to(Path.cwd()) or p.stat().st_uid!=os.getuid() or p.stat().st_mode & 0o077:
+    sys.exit("Expected private Firebase client file outside the repository")
+d=json.loads(p.read_text())
+if not isinstance(d,dict) or set(d)!={'CAKAR_FIREBASE_'+k for k in ['PROJECT_ID','APP_ID','API_KEY','SENDER_ID']} or not all(isinstance(v,str) and v.strip() for v in d.values()) or d['CAKAR_FIREBASE_PROJECT_ID'].startswith('demo-'):
+    sys.exit("Expected only Firebase Development Android client fields")
+PYDEV
+  extra=(--dart-define=API_BASE_URL=http://127.0.0.1:8002 --dart-define=CAKAR_FIREBASE_AUTH_EMULATOR=false);;
 prod)
   mode=release; extra=(); config=${2:?Supply private client JSON}; id=id.cakar.app
   [[ -z $(git status --porcelain) ]] || fail 'Production build requires a clean checkout'
@@ -29,7 +44,7 @@ if u.scheme!='https' or not u.hostname or u.username is not None or u.query or u
     sys.exit('Invalid HTTPS origin')
 PY
   ;;
-*) fail 'Usage: bin/apk local | prod /absolute/client.json';;
+*) fail 'Usage: bin/apk local | dev [client.json] | prod /absolute/client.json';;
 esac
 flutter pub get --enforce-lockfile
 flutter build apk --no-pub --flavor "$1" "--$mode" --dart-define-from-file="$config" "${extra[@]}"

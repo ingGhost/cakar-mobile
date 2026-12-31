@@ -32,7 +32,35 @@ void main() {
     );
   });
 
-  test('Development, staging and production require HTTPS', () {
+  test(
+    'only the exact Android debug bridge is a valid development HTTP origin',
+    () {
+      const origin = 'http://127.0.0.1:8002';
+      expect(AppEnvironment.parse('dev', origin).apiBaseUrl.toString(), origin);
+      for (final invalid in [
+        'http://127.0.0.1:8001',
+        'http://127.0.0.1:19080',
+        'http://192.168.1.2:8002',
+        'http://10.0.2.2:8002',
+        '$origin/api',
+        '$origin?next=other',
+        'http://user@127.0.0.1:8002',
+      ]) {
+        expect(
+          () => AppEnvironment.parse('dev', invalid),
+          throwsFormatException,
+        );
+      }
+      for (final stage in ['prod', 'staging']) {
+        expect(
+          () => AppEnvironment.parse(stage, origin),
+          throwsFormatException,
+        );
+      }
+    },
+  );
+
+  test('Remote development, staging and production require HTTPS', () {
     for (final flavor in [Flavor.dev, Flavor.staging, Flavor.prod]) {
       expect(
         () => AppEnvironment.parse(flavor.name, 'http://example.invalid'),

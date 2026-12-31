@@ -20,8 +20,10 @@ bool identityConfigured(AppEnvironment env) =>
     (_useEmulator
         ? kDebugMode &&
               env.flavor == Flavor.local &&
-              env.apiBaseUrl!.host == '10.0.2.2'
-        : env.apiBaseUrl!.scheme == 'https' &&
+              env.apiBaseUrl.toString() == 'http://10.0.2.2:19080'
+        : env.flavor != Flavor.local &&
+              (env.apiBaseUrl!.scheme == 'https' ||
+                  AppEnvironment.devLoopback(env.flavor, env.apiBaseUrl!)) &&
               _project.isNotEmpty &&
               _appId.isNotEmpty &&
               _apiKey.isNotEmpty &&
