@@ -1,5 +1,8 @@
 # Status pengembangan CAKAR
 
+B10 · M-07 dan M-90 kini menempatkan judul panjang di area gulir ketika toolbar tidak cukup. Flutter analyze bersih. 50 tes identitas, desain dan permukaan lulus, termasuk 14 kombinasi terang/gelap pada 320 × 640 dan teks 180%. Reproduksi dengan `flutter test --dart-define=CAKAR_VISUAL_EVIDENCE=true --dart-define=CAKAR_ACCOUNT_DELETION_ENABLED=true test/mobile_surfaces_test.dart test/identity_access_test.dart test/design_system_test.dart`. Hasil render widget ada di build/visual-evidence. [Status QA dan batas pengujian](https://github.com/ingGhost/cakar-backend/blob/development/docs/development/B10-NATIVE-QA.md).
+
+
 B10 · [Matriks](../qa/Requirement-Acceptance-Matrix.csv) selaras dengan backend untuk 90 kriteria. 78 PASS, 11 PARTIAL, 1 DEFERRED. [Kandidat Android dan batas bukti](B10-ANDROID.md).
 
 **B07-R · #52 / #54** Rincian pinjaman dan profil memakai baris adaptif. Estimasi sisa pokok M-53 hanya untuk pratinjau. Analyzer bersih dan 34 tes terarah lulus. Smoke Android #108 mencakup pembuatan dompet pertama di lingkungan uji.
